@@ -127,3 +127,14 @@ python3 -m json.tool .claude-plugin/marketplace.json >/dev/null
 ```
 
 If any of these fail, do not push.
+
+## ofouol-studio/ (separate project)
+
+- `ofouol-studio/` is a self-contained video production system (OFOUOL Studio)
+  that only shares this repository. It is not part of the skill bundle: it is
+  not in any plugin manifest, `scripts/sync_codex_marketplace.py` does not copy
+  it, and it does not count toward the 10 skills.
+- Changes confined to `ofouol-studio/` need no version bump, tag or release.
+  Its own rules, workflow and checks live in `ofouol-studio/CLAUDE.md`
+  (agent playbook), `ofouol-studio/IDENTITY.md` (brand rules) and
+  `ofouol-studio/README.md`; verify with `bash ofouol-studio/tests/smoke.sh`.

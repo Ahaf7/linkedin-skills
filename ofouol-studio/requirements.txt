@@ -1,0 +1,6 @@
+# OFOUOL Studio. System tools: ffmpeg >= 6 (with libx264), and Pillow built with libraqm (Arabic shaping).
+numpy>=1.26
+pillow>=10.1
+fonttools>=4.40
+# optional, for `studio transcribe` and `studio align`:
+# faster-whisper>=1.0

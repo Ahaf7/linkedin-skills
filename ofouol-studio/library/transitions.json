@@ -1,0 +1,68 @@
+{
+ "cut": {
+  "label": "قطع",
+  "type": "cut",
+  "sfx": "swish_soft",
+  "sfx_db": -6
+ },
+ "whip": {
+  "label": "سوط أفقي",
+  "type": "whip",
+  "out": 4,
+  "in": 5,
+  "sfx": "whip"
+ },
+ "whip_long": {
+  "label": "سوط طويل + هواء",
+  "type": "whip",
+  "out": 6,
+  "in": 7,
+  "sfx": "whoosh",
+  "section": true
+ },
+ "whip_up": {
+  "label": "سوط عمودي",
+  "type": "whip",
+  "axis": "y",
+  "out": 4,
+  "in": 5,
+  "sfx": "whip"
+ },
+ "flash": {
+  "label": "وميض",
+  "type": "flash",
+  "out": 2,
+  "in": 4,
+  "sfx": "impact_soft",
+  "color": "#FFF4E6"
+ },
+ "dip": {
+  "label": "خفوت للأسود",
+  "type": "dip",
+  "out": 8,
+  "in": 10,
+  "sfx": "breath_in",
+  "sfx_db": -4
+ },
+ "dip_slow": {
+  "label": "خفوت بطيء (شعر)",
+  "type": "dip",
+  "out": 14,
+  "in": 16,
+  "sfx": "wind_gust"
+ },
+ "blur": {
+  "label": "ضبابي",
+  "type": "blur",
+  "out": 6,
+  "in": 7,
+  "sfx": "swish_soft"
+ },
+ "zoom": {
+  "label": "تقريب سريع",
+  "type": "zoom",
+  "out": 4,
+  "in": 6,
+  "sfx": "whoosh_short"
+ }
+}

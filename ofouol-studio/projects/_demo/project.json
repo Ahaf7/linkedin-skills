@@ -1,0 +1,161 @@
+{
+ "template": "speech-montage",
+ "meta": {
+  "title": "عرض تجريبي",
+  "title_en": "Studio demo",
+  "slug": "demo",
+  "category": "motivation",
+  "caption_ar": "ليس كل ما يغيب يزول",
+  "caption_en": "Not everything that sets is gone.",
+  "speakers": []
+ },
+ "theme": "ice",
+ "formats": [
+  "9x16",
+  "1x1",
+  "16x9"
+ ],
+ "title": {
+  "ar": "أفول",
+  "en": "Ofouol",
+  "dur": 2
+ },
+ "voice": [
+  {
+   "id": "v1",
+   "src": "media/episode.wav",
+   "in": 0.95,
+   "out": 5.25,
+   "speaker": "متحدث تجريبي"
+  },
+  {
+   "id": "v2",
+   "src": "media/episode.wav",
+   "in": 6.65,
+   "out": 10.35,
+   "speaker": "متحدث تجريبي"
+  },
+  {
+   "id": "v3",
+   "src": "media/episode.wav",
+   "in": 11.75,
+   "out": 16.65,
+   "speaker": "Test Speaker",
+   "lang": "en"
+  }
+ ],
+ "cues": [
+  {
+   "ar": "ليس كل ما يغيب يزول",
+   "en": "Not everything that sets is gone",
+   "voice": "v1",
+   "at": [
+    1,
+    3.1
+   ]
+  },
+  {
+   "ar": "الشمس تغيب لتشرق من جديد",
+   "en": "The sun sets to rise again",
+   "voice": "v1",
+   "at": [
+    3.1,
+    5.2
+   ]
+  },
+  {
+   "ar": "والصبر طريق طويل لكنه يوصل",
+   "en": "Patience is a long road, but it arrives",
+   "voice": "v2"
+  },
+  {
+   "ar": "ابدأ الآن",
+   "en": "Start today",
+   "voice": "v3",
+   "at": [
+    11.8,
+    13.9
+   ]
+  },
+  {
+   "ar": "فالغد يبنى بما تفعله الآن",
+   "en": "Tomorrow is built by what you do now",
+   "voice": "v3",
+   "at": [
+    13.9,
+    16.6
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "src": "media/dark.mp4",
+   "until": "cue:0",
+   "motion": "push_in_slow",
+   "sfx": [
+    "wind_gust"
+   ]
+  },
+  {
+   "src": "media/split.jpg",
+   "until": "cue:2",
+   "motion": "drift_left",
+   "sfx": [
+    "clock"
+   ]
+  },
+  {
+   "src": "media/bright.mp4",
+   "until": "cue:3",
+   "motion": "push_in",
+   "transition": "flash",
+   "sfx": [
+    "footsteps"
+   ]
+  },
+  {
+   "src": "media/upload.mp4",
+   "lipsync": true,
+   "until": "cue:4",
+   "motion": "pull_out",
+   "section": true,
+   "sfx": [
+    "heartbeat"
+   ]
+  },
+  {
+   "src": "media/dark.mp4",
+   "in": 3,
+   "motion": "rise",
+   "transition": "dip",
+   "sfx": [
+    "sea"
+   ]
+  }
+ ],
+ "design": [
+  {
+   "module": "dust",
+   "z": "under",
+   "params": {
+    "amount": 0.5
+   }
+  }
+ ],
+ "sources": [
+  {
+   "program": "مصدر تجريبي",
+   "episode": "1",
+   "title": "حلقة تجريبية",
+   "speaker": "متحدث تجريبي",
+   "url": "https://example.com",
+   "t": [
+    "0:01",
+    "0:17"
+   ]
+  }
+ ],
+ "sync": {
+  "media/upload.mp4": 5.0
+ }
+}

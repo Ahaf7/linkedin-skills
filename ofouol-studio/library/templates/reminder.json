@@ -1,0 +1,61 @@
+{
+ "label": "تذكير إسلامي — آية أو حديث",
+ "about": "نص قرآني مطابق حرفيًا للمصحف، حديث صحيح مع تخريجه، بلا موسيقى إطلاقًا، أصوات طبيعة فقط، ثيم verse.",
+ "audio": {
+  "transition_db": -20
+ },
+ "project": {
+  "meta": {
+   "title": "",
+   "title_en": "",
+   "category": "islamic",
+   "caption_ar": "",
+   "caption_en": "",
+   "speakers": [],
+   "reference": "اذكر السورة ورقم الآية، أو الحديث وتخريجه ودرجته"
+  },
+  "theme": "verse",
+  "formats": [
+   "9x16"
+  ],
+  "voice": [
+   {
+    "id": "v1",
+    "src": "media/episode.mp3",
+    "url": "",
+    "in": "0:00",
+    "out": "0:10",
+    "speaker": "",
+    "lang": "ar"
+   }
+  ],
+  "cues": [
+   {
+    "ar": "",
+    "en": "",
+    "voice": "v1"
+   }
+  ],
+  "shots": [
+   {
+    "src": "mixkit:0",
+    "motion": "push_in_slow",
+    "sfx": []
+   }
+  ],
+  "sources": [
+   {
+    "program": "",
+    "episode": "",
+    "title": "",
+    "speaker": "",
+    "url": "",
+    "t": [
+     "",
+     ""
+    ],
+    "handles": []
+   }
+  ]
+ }
+}

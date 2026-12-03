@@ -1,0 +1,7 @@
+# caches and renders: rebuilt on demand
+.cache/
+projects/*/.build/
+projects/*/out/
+projects/*/media/
+sfx_preview/
+__pycache__/

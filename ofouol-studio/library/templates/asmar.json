@@ -1,0 +1,80 @@
+{
+ "label": "أسمار — حكمة وحديث مساء",
+ "about": "حديث هادئ لضيف من بودكاست، ثيم رملي، نار وصراصير، انتقالات خفوت، لقطات مساء ونار.",
+ "timeline": {
+  "voice_gap": 0.35,
+  "tail": 0.6
+ },
+ "project": {
+  "meta": {
+   "title": "",
+   "title_en": "",
+   "category": "asmar",
+   "caption_ar": "",
+   "caption_en": "",
+   "speakers": []
+  },
+  "theme": "sand",
+  "formats": [
+   "9x16"
+  ],
+  "title": {
+   "ar": "",
+   "en": "",
+   "dur": 2.4
+  },
+  "voice": [
+   {
+    "id": "v1",
+    "src": "media/episode.mp3",
+    "url": "",
+    "in": "0:00",
+    "out": "0:10",
+    "speaker": "",
+    "lang": "ar"
+   }
+  ],
+  "cues": [
+   {
+    "ar": "",
+    "en": "",
+    "voice": "v1",
+    "at": [
+     "0:00.0",
+     "0:02.5"
+    ]
+   }
+  ],
+  "shots": [
+   {
+    "src": "mixkit:0",
+    "until": "cue:1",
+    "motion": "push_in_slow",
+    "sfx": []
+   }
+  ],
+  "design": [
+   {
+    "module": "dust",
+    "z": "under",
+    "params": {
+     "amount": 0.6
+    }
+   }
+  ],
+  "sources": [
+   {
+    "program": "",
+    "episode": "",
+    "title": "",
+    "speaker": "",
+    "url": "",
+    "t": [
+     "",
+     ""
+    ],
+    "handles": []
+   }
+  ]
+ }
+}

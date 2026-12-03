@@ -1,0 +1,33 @@
+{
+ "label": "Verse — آية وذكر",
+ "mood": "تذكير إسلامي: نص قرآني دقيق، خشوع، بلا موسيقى",
+ "text": {
+  "ar_font": "Scheherazade-SemiBold",
+  "en_font": "Cormorant-SemiBold",
+  "tag_font": "Cormorant-SemiBold",
+  "tag_font_ar": "Tajawal-Medium",
+  "wm_font": "Cormorant-SemiBold",
+  "blend": "adaptive",
+  "adapt": [
+   0.4,
+   0.64
+  ],
+  "fade_ms": 240,
+  "en_tracking": 0.13,
+  "en_upper": false,
+  "en_opacity": 0.92,
+  "color": "#F4EEDC",
+  "dark": "#14110A",
+  "ar_scale": 0.78
+ },
+ "grade": "warm_dark",
+ "grain": 5,
+ "vignette": 0.4,
+ "transitions": {
+  "default": "dip",
+  "section": "dip_slow"
+ },
+ "ambience": [
+  "night_wind"
+ ]
+}

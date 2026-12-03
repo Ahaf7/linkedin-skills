@@ -1,0 +1,71 @@
+{
+ "label": "مونتاج لقطات على كلام متحدث (الوصفة المعتمدة)",
+ "about": "B-roll سينمائي يطابق معنى كل جملة فوق الكلام الأصلي، سطر عربي واحد وتحته الإنجليزية، علامة ofouol ثابتة، بلا موسيقى.",
+ "project": {
+  "meta": {
+   "title": "",
+   "title_en": "",
+   "category": "motivation",
+   "caption_ar": "",
+   "caption_en": "",
+   "speakers": []
+  },
+  "theme": "ice",
+  "formats": [
+   "9x16"
+  ],
+  "title": {
+   "ar": "",
+   "en": "",
+   "dur": 2.4
+  },
+  "voice": [
+   {
+    "id": "v1",
+    "src": "media/episode.mp3",
+    "url": "",
+    "in": "0:00",
+    "out": "0:10",
+    "speaker": "",
+    "lang": "ar"
+   }
+  ],
+  "cues": [
+   {
+    "ar": "",
+    "en": "",
+    "voice": "v1",
+    "at": [
+     "0:00.0",
+     "0:02.5"
+    ]
+   }
+  ],
+  "shots": [
+   {
+    "src": "mixkit:0",
+    "in": 0,
+    "until": "cue:1",
+    "motion": "push_in_slow",
+    "sfx": [
+     "wind_soft"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "program": "",
+    "episode": "",
+    "title": "",
+    "speaker": "",
+    "url": "",
+    "t": [
+     "",
+     ""
+    ],
+    "handles": []
+   }
+  ],
+  "audio": {}
+ }
+}

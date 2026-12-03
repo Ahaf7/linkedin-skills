@@ -1,0 +1,46 @@
+{
+ "neutral": {
+  "label": "محايد",
+  "vf": "eq=contrast=1.03:saturation=0.95"
+ },
+ "warm_dark": {
+  "label": "دافئ معتم — الأساس السينمائي",
+  "vf": "eq=contrast=1.08:brightness=-0.035:saturation=0.80,colorbalance=rs=0.035:bs=-0.035:rm=0.03:bm=-0.03:rh=0.02:bh=-0.03,curves=all='0/0.02 0.25/0.19 0.6/0.55 1/0.93'"
+ },
+ "steel_dark": {
+  "label": "فولاذي بارد — انضباط",
+  "vf": "eq=contrast=1.10:brightness=-0.04:saturation=0.62,colorbalance=rs=-0.03:bs=0.05:rm=-0.02:bm=0.03:rh=0.01:bh=0.0,curves=all='0/0.02 0.3/0.22 0.7/0.66 1/0.94'"
+ },
+ "mint_soft": {
+  "label": "نعناعي هادئ — طمأنينة",
+  "vf": "eq=contrast=1.04:brightness=-0.02:saturation=0.72,colorbalance=rs=-0.02:gs=0.025:bs=0.01:gm=0.02:bm=0.0,curves=all='0/0.03 0.3/0.25 0.7/0.68 1/0.95'"
+ },
+ "gold_warm": {
+  "label": "ذهبي دافئ — امتنان",
+  "vf": "eq=contrast=1.07:brightness=-0.03:saturation=0.86,colorbalance=rs=0.05:gs=0.02:bs=-0.05:rm=0.04:gm=0.015:bm=-0.04:rh=0.03:bh=-0.04,curves=all='0/0.02 0.28/0.21 0.65/0.6 1/0.94'"
+ },
+ "ember": {
+  "label": "جمر خافت — النمو والندم",
+  "vf": "eq=contrast=1.12:brightness=-0.045:saturation=0.70,colorbalance=rs=0.06:gs=0.0:bs=-0.04:rm=0.04:bm=-0.02,curves=all='0/0.01 0.3/0.2 0.7/0.64 1/0.92'"
+ },
+ "fire_evening": {
+  "label": "سمر المساء ونار — أسمار",
+  "vf": "eq=contrast=1.10:brightness=-0.05:saturation=0.78,colorbalance=rs=0.07:gs=0.02:bs=-0.07:rm=0.05:gm=0.01:bm=-0.05:rh=0.02:bh=-0.03,curves=all='0/0.0 0.3/0.18 0.7/0.62 1/0.9'"
+ },
+ "silver_moon": {
+  "label": "فضي قمري — الشعر",
+  "vf": "eq=contrast=1.12:brightness=-0.05:saturation=0.35,colorbalance=rs=-0.03:bs=0.04:rm=-0.02:bm=0.03,curves=all='0/0.02 0.3/0.2 0.7/0.66 1/0.93'"
+ },
+ "dusk": {
+  "label": "غروب — هوية أُفول",
+  "vf": "eq=contrast=1.09:brightness=-0.04:saturation=0.82,colorbalance=rs=0.06:gs=-0.01:bs=-0.02:rm=0.05:bm=0.02:rh=0.03:bh=-0.02,curves=all='0/0.02 0.28/0.2 0.66/0.6 1/0.92'"
+ },
+ "bw_film": {
+  "label": "أبيض وأسود سينمائي",
+  "vf": "hue=s=0,eq=contrast=1.18:brightness=-0.03,curves=all='0/0.03 0.3/0.22 0.7/0.7 1/0.95'"
+ },
+ "night_blue": {
+  "label": "ليل أزرق — رياضي",
+  "vf": "eq=contrast=1.10:brightness=-0.05:saturation=0.70,colorbalance=rs=-0.05:gs=-0.01:bs=0.08:rm=-0.03:bm=0.05,curves=all='0/0.0 0.3/0.2 0.7/0.64 1/0.92'"
+ }
+}

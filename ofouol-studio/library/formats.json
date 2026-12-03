@@ -1,0 +1,77 @@
+{
+  "9x16": {
+    "label": "عمودي 9:16 — TikTok / Reels / Shorts",
+    "w": 1080,
+    "h": 1920,
+    "layout": {
+      "x": 0.5,
+      "ar_y": 0.535,
+      "ar_size": 0.112,
+      "max_w": 0.68,
+      "en_scale": 0.37,
+      "en_offset": 0.62,
+      "wm_size": 0.026,
+      "wm_offset": 0.62,
+      "tag_y": 0.67,
+      "tag_size": 0.025,
+      "title_y": 0.46,
+      "title_size": 0.15,
+      "safe": {
+        "top": 0.12,
+        "bottom": 0.75,
+        "left": 0.16,
+        "right": 0.84
+      }
+    }
+  },
+  "16x9": {
+    "label": "أفقي 16:9 — YouTube",
+    "w": 1920,
+    "h": 1080,
+    "layout": {
+      "x": 0.5,
+      "ar_y": 0.775,
+      "ar_size": 0.094,
+      "max_w": 0.72,
+      "en_scale": 0.37,
+      "en_offset": 0.6,
+      "wm_size": 0.022,
+      "wm_offset": 0.62,
+      "tag_y": 0.09,
+      "tag_size": 0.024,
+      "title_y": 0.5,
+      "title_size": 0.13,
+      "safe": {
+        "top": 0.05,
+        "bottom": 0.95,
+        "left": 0.1,
+        "right": 0.9
+      }
+    }
+  },
+  "1x1": {
+    "label": "مربع 1:1 — Instagram / X",
+    "w": 1080,
+    "h": 1080,
+    "layout": {
+      "x": 0.5,
+      "ar_y": 0.72,
+      "ar_size": 0.092,
+      "max_w": 0.8,
+      "en_scale": 0.37,
+      "en_offset": 0.62,
+      "wm_size": 0.022,
+      "wm_offset": 0.62,
+      "tag_y": 0.085,
+      "tag_size": 0.024,
+      "title_y": 0.5,
+      "title_size": 0.12,
+      "safe": {
+        "top": 0.05,
+        "bottom": 0.96,
+        "left": 0.08,
+        "right": 0.92
+      }
+    }
+  }
+}

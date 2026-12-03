@@ -1,0 +1,32 @@
+{
+ "label": "Gold — ذهبي دافئ",
+ "mood": "امتنان، سعادة، رضا (فيديو امتنان)",
+ "text": {
+  "ar_font": "Lateef-SemiBold",
+  "en_font": "Cormorant-SemiBold",
+  "tag_font": "Cormorant-SemiBold",
+  "tag_font_ar": "Tajawal-Medium",
+  "wm_font": "Cormorant-SemiBold",
+  "blend": "adaptive",
+  "adapt": [
+   0.4,
+   0.64
+  ],
+  "fade_ms": 90,
+  "en_tracking": 0.13,
+  "en_upper": false,
+  "en_opacity": 0.92,
+  "color": "#FFE7B8",
+  "dark": "#1C1206"
+ },
+ "grade": "gold_warm",
+ "grain": 5,
+ "vignette": 0.32,
+ "transitions": {
+  "default": "whip",
+  "section": "whip_long"
+ },
+ "ambience": [
+  "wind_soft"
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "label": "شعر فصيح — بيت أو أبيات",
+ "about": "صوت إلقاء (أسمار/شاعر) أو نص فقط، خط أميري، ثيم فضي قمري، خفوت بطيء، ريح ليلية. كل شطر في سطر.",
+ "timeline": {
+  "voice_gap": 0.5,
+  "tail": 0.8
+ },
+ "project": {
+  "meta": {
+   "title": "",
+   "title_en": "",
+   "category": "poetry",
+   "caption_ar": "",
+   "caption_en": "",
+   "speakers": []
+  },
+  "theme": "moon",
+  "formats": [
+   "9x16"
+  ],
+  "voice": [
+   {
+    "id": "v1",
+    "src": "media/episode.mp3",
+    "url": "",
+    "in": "0:00",
+    "out": "0:10",
+    "speaker": "",
+    "lang": "ar"
+   }
+  ],
+  "cues": [
+   {
+    "ar": "الشطر الأول",
+    "en": "",
+    "voice": "v1"
+   },
+   {
+    "ar": "الشطر الثاني",
+    "en": "",
+    "voice": "v1"
+   }
+  ],
+  "shots": [
+   {
+    "src": "mixkit:0",
+    "motion": "push_in_slow",
+    "sfx": []
+   }
+  ],
+  "design": [
+   {
+    "module": "letterbox",
+    "z": "under",
+    "params": {
+     "bar": 0.06
+    }
+   }
+  ],
+  "sources": [
+   {
+    "program": "",
+    "episode": "",
+    "title": "",
+    "speaker": "",
+    "url": "",
+    "t": [
+     "",
+     ""
+    ],
+    "handles": []
+   }
+  ]
+ }
+}

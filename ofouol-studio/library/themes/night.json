@@ -1,0 +1,34 @@
+{
+ "label": "Night Blue — أزرق ليلي",
+ "mood": "رياضة، أساطير، طاقة (تصاميم الهلال)",
+ "text": {
+  "ar_font": "Cairo-Bold",
+  "en_font": "Bebas",
+  "tag_font": "Cormorant-SemiBold",
+  "tag_font_ar": "Tajawal-Medium",
+  "wm_font": "Cormorant-SemiBold",
+  "blend": "adaptive",
+  "adapt": [
+   0.4,
+   0.64
+  ],
+  "fade_ms": 90,
+  "en_tracking": 0.1,
+  "en_upper": true,
+  "en_opacity": 0.92,
+  "color": "#E4ECFF",
+  "dark": "#050A1C",
+  "ar_scale": 0.62
+ },
+ "grade": "night_blue",
+ "grain": 5,
+ "vignette": 0.3,
+ "transitions": {
+  "default": "whip",
+  "section": "flash"
+ },
+ "ambience": [
+  "stadium_far"
+ ],
+ "accent": "#0D27E6"
+}

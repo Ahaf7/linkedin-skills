@@ -1,0 +1,34 @@
+{
+ "label": "Moon — فضي قمري",
+ "mood": "الشعر الفصيح، القصيدة، الليل",
+ "text": {
+  "ar_font": "Amiri-Bold",
+  "en_font": "Cormorant-Italic",
+  "tag_font": "Cormorant-SemiBold",
+  "tag_font_ar": "Tajawal-Medium",
+  "wm_font": "Cormorant-SemiBold",
+  "blend": "adaptive",
+  "adapt": [
+   0.4,
+   0.64
+  ],
+  "fade_ms": 220,
+  "en_tracking": 0.06,
+  "en_upper": false,
+  "en_opacity": 0.92,
+  "color": "#E6ECF2",
+  "dark": "#0B0F16",
+  "ar_scale": 0.82
+ },
+ "grade": "silver_moon",
+ "grain": 5,
+ "vignette": 0.42,
+ "transitions": {
+  "default": "dip_slow",
+  "section": "dip_slow"
+ },
+ "ambience": [
+  "night_wind",
+  "crickets"
+ ]
+}

@@ -1,0 +1,100 @@
+[
+ {
+  "n": 1,
+  "date": "2026-11-30",
+  "title": "خمس سنين من الآن",
+  "title_en": "Five years from now",
+  "category": "motivation",
+  "theme": "ice",
+  "speakers": [
+   "user upload"
+  ]
+ },
+ {
+  "n": 2,
+  "date": "2026-12-01",
+  "title": "انضباط",
+  "title_en": "Discipline",
+  "category": "motivation",
+  "theme": "ice",
+  "speakers": [
+   "Jocko Willink",
+   "بودكاست فنجان",
+   "عبدالله العلاوي",
+   "ناصر العقيل",
+   "مدير العالم"
+  ]
+ },
+ {
+  "n": 3,
+  "date": "2026-12-01",
+  "title": "طمأنينة",
+  "title_en": "Peace of mind",
+  "category": "mental",
+  "theme": "mint",
+  "speakers": [
+   "د. أحمد الشايع",
+   "د. خالد الجابر",
+   "بودكاست فنجان"
+  ]
+ },
+ {
+  "n": 4,
+  "date": "2026-12-01",
+  "title": "ابدأ",
+  "title_en": "Start",
+  "category": "motivation",
+  "theme": "ice",
+  "speakers": [
+   "Jocko Willink",
+   "ناصر العقيل",
+   "بودكاست على البنش"
+  ]
+ },
+ {
+  "n": 5,
+  "date": "2026-12-02",
+  "title": "امتنان",
+  "title_en": "Gratitude",
+  "category": "happiness",
+  "theme": "gold",
+  "speakers": [
+   "عبدالله السعدون",
+   "بودكاست فنجان",
+   "Jocko Willink"
+  ]
+ },
+ {
+  "n": 6,
+  "date": "2026-12-03",
+  "title": "النمو أو الندم",
+  "title_en": "Growth or regret",
+  "category": "motivation",
+  "theme": "ember",
+  "speakers": [
+   "Bailey Schildbach",
+   "Jocko Willink"
+  ]
+ },
+ {
+  "n": 7,
+  "date": "2026-12-03",
+  "title": "أساطير الهلال وأرقامهم",
+  "title_en": "Al Hilal legends",
+  "category": "sports",
+  "theme": "night",
+  "speakers": []
+ },
+ {
+  "n": 8,
+  "date": "2026-12-03",
+  "title": "خلاصة ثمانين سنة",
+  "title_en": "Lessons of eighty years",
+  "category": "asmar",
+  "theme": "sand",
+  "speakers": [
+   "د. عبدالله القويز",
+   "بودكاست فنجان"
+  ]
+ }
+]

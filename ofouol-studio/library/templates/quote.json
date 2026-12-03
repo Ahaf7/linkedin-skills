@@ -1,0 +1,64 @@
+{
+ "label": "اقتباس قصير — جملة واحدة",
+ "about": "8 إلى 15 ثانية: جملة واحدة قوية بصوت متحدث على لقطة أو لقطتين، مناسب لتكرار يومي سريع.",
+ "project": {
+  "meta": {
+   "title": "",
+   "title_en": "",
+   "category": "motivation",
+   "caption_ar": "",
+   "caption_en": "",
+   "speakers": []
+  },
+  "theme": "dusk",
+  "formats": [
+   "9x16"
+  ],
+  "voice": [
+   {
+    "id": "v1",
+    "src": "media/episode.mp3",
+    "url": "",
+    "in": "0:00",
+    "out": "0:10",
+    "speaker": "",
+    "lang": "ar"
+   }
+  ],
+  "cues": [
+   {
+    "ar": "",
+    "en": "",
+    "voice": "v1"
+   }
+  ],
+  "shots": [
+   {
+    "src": "mixkit:0",
+    "motion": "push_in",
+    "sfx": [
+     "wind_soft"
+    ]
+   },
+   {
+    "src": "mixkit:0",
+    "motion": "pull_out",
+    "sfx": []
+   }
+  ],
+  "sources": [
+   {
+    "program": "",
+    "episode": "",
+    "title": "",
+    "speaker": "",
+    "url": "",
+    "t": [
+     "",
+     ""
+    ],
+    "handles": []
+   }
+  ]
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "static": {
+  "label": "ثابت",
+  "zoom": [
+   1.0,
+   1.0
+  ]
+ },
+ "push_in": {
+  "label": "دفع للداخل",
+  "zoom": [
+   1.0,
+   1.07
+  ],
+  "ease": "inout"
+ },
+ "push_in_slow": {
+  "label": "دفع بطيء",
+  "zoom": [
+   1.0,
+   1.035
+  ],
+  "ease": "linear"
+ },
+ "pull_out": {
+  "label": "سحب للخارج",
+  "zoom": [
+   1.07,
+   1.0
+  ],
+  "ease": "inout"
+ },
+ "drift_left": {
+  "label": "انجراف يسار",
+  "zoom": [
+   1.06,
+   1.06
+  ],
+  "x": [
+   0.6,
+   -0.6
+  ],
+  "ease": "linear"
+ },
+ "drift_right": {
+  "label": "انجراف يمين",
+  "zoom": [
+   1.06,
+   1.06
+  ],
+  "x": [
+   -0.6,
+   0.6
+  ],
+  "ease": "linear"
+ },
+ "rise": {
+  "label": "صعود",
+  "zoom": [
+   1.06,
+   1.06
+  ],
+  "y": [
+   0.6,
+   -0.6
+  ],
+  "ease": "linear"
+ },
+ "fall": {
+  "label": "نزول",
+  "zoom": [
+   1.06,
+   1.06
+  ],
+  "y": [
+   -0.6,
+   0.6
+  ],
+  "ease": "linear"
+ },
+ "breathe": {
+  "label": "تنفس",
+  "zoom": [
+   1.0,
+   1.04
+  ],
+  "ease": "sine"
+ },
+ "punch": {
+  "label": "لكمة سريعة",
+  "zoom": [
+   1.12,
+   1.0
+  ],
+  "ease": "out",
+  "frames": 9
+ }
+}

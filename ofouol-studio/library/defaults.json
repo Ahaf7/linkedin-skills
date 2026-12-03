@@ -1,0 +1,28 @@
+{
+  "format": "9x16",
+  "formats": ["9x16"],
+  "fps": 30,
+  "theme": "ice",
+  "timeline": {"lead_in": 0.0, "voice_gap": 0.2, "tail": 0.45, "cue_fill_gap": 0.35, "min_dur": 6.0},
+  "audio": {
+    "voice_rms_db": -20,
+    "ambience": null,
+    "ambience_db": -23,
+    "ambience_open_db": -15,
+    "foley_db": -12,
+    "transition_db": -15,
+    "section_db": -11,
+    "fade_in_ms": 12,
+    "fade_out_ms": 25,
+    "highpass_hz": 70,
+    "lufs": -14,
+    "true_peak": -2.0
+  },
+  "tag": {"enabled": true, "opacity": 0.85},
+  "watermark": {"enabled": true, "opacity": 0.8},
+  "render": {
+    "final":   {"scale": 1.0, "crf": 17, "preset": "medium", "audio_kbps": 256, "resample": "bilinear"},
+    "preview": {"scale": 0.5, "crf": 30, "preset": "ultrafast", "audio_kbps": 128, "resample": "bilinear"},
+    "workers": 0
+  }
+}

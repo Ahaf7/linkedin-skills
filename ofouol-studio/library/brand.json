@@ -1,0 +1,18 @@
+{
+  "name_ar": "أُفول",
+  "name_en": "Ofouol",
+  "handle": "ofouol",
+  "slogan_ar": "ليس كل ما يغيب يزول",
+  "slogan_en": "Not everything that sets is gone.",
+  "slogan_placement": "bio only, never inside the videos",
+  "watermark": {"text": "ofouol", "icons": ["instagram", "tiktok", "youtube"]},
+  "hashtags": {
+    "poetry":     {"shortcut": "افشعر",   "day": "السبت",   "tags": ["#شعر", "#شعر_فصيح", "#أدب_عربي", "#قصيدة", "#أفول"]},
+    "motivation": {"shortcut": "افتحفيز", "day": "الأحد",   "tags": ["#تحفيز", "#انضباط", "#تطوير_الذات", "#motivation", "#أفول"]},
+    "islamic":    {"shortcut": "افدين",   "day": "الاثنين", "tags": ["#موعظة", "#نصيحة", "#اسلاميات", "#تذكير", "#أفول"]},
+    "mental":     {"shortcut": "افنفس",   "day": "الثلاثاء", "tags": ["#صحة_نفسية", "#طمأنينة", "#راحة_نفسية", "#mentalhealth", "#أفول"]},
+    "happiness":  {"shortcut": "افسعادة", "day": "الأربعاء", "tags": ["#سعادة", "#ايجابية", "#تفاؤل", "#رضا", "#أفول"]},
+    "asmar":      {"shortcut": "افاسمار", "day": "الخميس",  "tags": ["#بودكاست", "#أسمار", "#حكمة", "#قصص_واقعية", "#أفول"]},
+    "friday":     {"shortcut": "افجمعة",  "day": "الجمعة",  "tags": ["#جمعة_مباركة", "#سورة_الكهف", "#الصلاة_على_النبي", "#تذكير", "#أفول"]}
+  }
+}
