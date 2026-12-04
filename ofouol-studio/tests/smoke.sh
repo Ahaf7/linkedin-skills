@@ -7,6 +7,7 @@ export OFOUOL_CACHE="${OFOUOL_CACHE:-$PWD/.cache/smoke}"
 [ -f projects/_demo/media/upload.mp4 ] || python3 tests/make_demo_media.py
 S="python3 studio.py"
 $S check _demo
+python3 tests/test_separate.py
 $S sync _demo media/upload.mp4 | tail -1
 $S still _demo --half --max 3
 $S preview _demo --format all

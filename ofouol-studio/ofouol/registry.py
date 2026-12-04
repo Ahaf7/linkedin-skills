@@ -52,6 +52,37 @@ def check(cfg, tl) -> list[tuple[str, str]]:
     title = (cfg.get("meta", {}).get("title") or "").strip()
     if title and any(title == v.get("title") for v in vids):
         issues.append(("warn", f"a video titled '{title}' already exists: topics should not repeat"))
+    issues += content_rules(cfg, tl)
+    return issues
+
+
+def content_rules(cfg, tl) -> list[tuple[str, str]]:
+    """The owner's standing rules on research, sources and reciters (IDENTITY.md)."""
+    from .library import get_library
+    issues = []
+    meta = cfg.get("meta", {})
+    res = meta.get("research") or {}
+    refs = [r for r in res.get("references", []) if r]
+    if not (res.get("summary") or "").strip() or len(refs) < 2:
+        issues.append(("warn", "meta.research: research the topic in depth first (facts, story, exact texts, "
+                               "several voices) and note a summary + at least 2 reliable references"))
+    single = get_library().brand.get("single_network", {})
+    names = [n for n in single.get("programs", []) if n]
+    srcs = cfg.get("sources", [])
+    if srcs and names:
+        def from_net(x):
+            text = " ".join(str(x.get(k, "")) for k in ("network", "program", "url"))
+            return any(n in text for n in names)
+        if all(from_net(x) for x in srcs):
+            issues.append(("warn", f"all sources are {single.get('label', 'one network')} shows: mix in other "
+                                   f"networks ({', '.join(single.get('others', [])[:6])} ...)"))
+    if meta.get("category") == "poetry" and tl.clips:
+        lips = [(s.f0 / tl.fps, s.f1 / tl.fps) for s in tl.shots if s.spec.get("lipsync")]
+        for c in tl.clips:
+            seen = sum(max(0.0, min(b, c.end) - max(a, c.start)) for a, b in lips)
+            if seen < 0.5 * c.dur:
+                issues.append(("warn", f"voice {c.id} ({c.speaker or 'reciter'}): poetry uses only reciters filmed on "
+                                       f"camera; add a lipsync shot of the recording over this clip"))
     return issues
 
 

@@ -8,7 +8,11 @@
    "category": "motivation",
    "caption_ar": "",
    "caption_en": "",
-   "speakers": []
+   "speakers": [],
+   "research": {
+    "summary": "",
+    "references": []
+   }
   },
   "theme": "dusk",
   "formats": [

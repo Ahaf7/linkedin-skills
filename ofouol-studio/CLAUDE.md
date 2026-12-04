@@ -7,10 +7,12 @@ video: the JSON + CLI below are the interface. Reply to the user in Arabic.
 ## Make a video (the cheap path)
 
 ```bash
-cd ofouol-studio && bash setup.sh                     # once per container (~20 s)
+cd ofouol-studio && bash setup.sh --all               # once per container (whisper + music removal)
+#   research first (facts, story, exact texts, voices from many networks): write meta.research
 python3 studio.py new <slug> --template speech-montage --theme gold --title "امتنان"
 #   edit projects/<slug>/project.json  (voice clips, cues, shots, sources, meta)
 python3 studio.py transcribe media/ep.mp3 --from 39:00 --to 41:00   # pick lines (cached, needs whisper)
+python3 studio.py separate media/ep.mp3 --from 6:50 --to 7:30      # only if music sits under the voice
 python3 studio.py fetch <slug>      # Mixkit shots + audio URLs into the shared cache
 python3 studio.py check <slug>      # text, timing, safe area, B-roll registry, speakers, cut edges
 python3 studio.py still <slug> --half   # 4 PNG frames: look at ONE combined image, not a video
@@ -41,10 +43,12 @@ Deliver: `out/<slug>_9x16.mp4`, the text of `out/caption.txt`, and source links 
 {
  "template": "speech-montage", "theme": "gold", "formats": ["9x16"],      // + "16x9", "1x1"
  "meta": {"title": "امتنان", "title_en": "Gratitude", "slug": "imtinan", "category": "happiness",
-          "caption_ar": "...", "caption_en": "...", "speakers": []},
+          "caption_ar": "...", "caption_en": "...", "speakers": [],
+          "research": {"summary": "the story and facts, checked", "references": ["ref 1", "ref 2"]}},
  "title": {"ar": "امتنان", "en": "Gratitude", "dur": 2.4},                 // optional title card
  "voice": [{"id": "v1", "src": "media/ep215.mp3", "url": "https://...mp3", "in": "39:40.0",
-            "out": "39:57.2", "speaker": "عبدالله السعدون", "lang": "ar", "gain_db": 0}],
+            "out": "39:57.2", "speaker": "عبدالله السعدون", "lang": "ar", "gain_db": 0,
+            "separate": false, "declip": false}],   // music bed under the voice / clipped source
  "cues":  [{"ar": "سطر واحد", "en": "One line", "voice": "v1", "at": ["39:40.2", "39:42.6"]}],
           // "at" = times in the SOURCE file; or "t" = output times; or nothing = spread by length
  "shots": [{"src": "mixkit:51108", "in": 2.0, "until": "cue:1", "motion": "push_in_slow",
@@ -85,13 +89,19 @@ Merge order: `library/defaults.json` <- template <- project; style = `library/th
 - `setup.sh` installs the Python deps; ffmpeg 6, Pillow with raqm (Arabic shaping) and numpy are in the
   base image. Optional: `pip install faster-whisper` for `transcribe`/`align`.
 
-## Not in the engine yet (port when first needed, then delete this line)
+## Content rules `studio check` enforces (from IDENTITY.md)
 
-- Music-bed removal (MDX-Net `Kim_Vocal_2.onnx` from the Hugging Face repo `seanghay/uvr_models`,
-  onnxruntime): the earlier `build/separate_vocals.py` lived in the video session's container. Until
-  ported, separate with that script or a small new `ofouol/separate.py`, write the clean voice to
-  `media/` and point the voice clip at it.
-- The Al Hilal number-circle dive (hilal3_*) as a design module.
+Fresh B-roll (registry), varied speakers, no repeated topic, `meta.research` filled, sources not all
+from Thmanyah, and in poetry every voice clip covered by a filmed (lipsync) shot of the reciter.
+
+## Not verified here
+
+- `separate` was checked end to end with a stand-in model (STFT/chunking reconstruct the input at
+  ~59 dB, clips align). The first run with the real `Kim_Vocal_2.onnx` (Hugging Face
+  `seanghay/uvr_models`, fetched once into `.cache/models/`) needs an environment that allows
+  huggingface.co: listen to the result and read `residual_db` before trusting it.
+- The per-video looks of «الوقت» (afterglow rose) and «الجمعة» (ivory gold) were made with the old
+  scripts and are not themes yet: add them to `library/themes/` when one is reused.
 
 ## Verification after changing the engine
 

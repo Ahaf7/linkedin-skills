@@ -12,7 +12,11 @@
    "category": "poetry",
    "caption_ar": "",
    "caption_en": "",
-   "speakers": []
+   "speakers": [],
+   "research": {
+    "summary": "",
+    "references": []
+   }
   },
   "theme": "moon",
   "formats": [

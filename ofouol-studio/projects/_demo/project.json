@@ -7,7 +7,14 @@
   "category": "motivation",
   "caption_ar": "ليس كل ما يغيب يزول",
   "caption_en": "Not everything that sets is gone.",
-  "speakers": []
+  "speakers": [],
+  "research": {
+   "summary": "عرض تجريبي بمواد اصطناعية لاختبار المحرك.",
+   "references": [
+    "tests/make_demo_media.py",
+    "IDENTITY.md"
+   ]
+  }
  },
  "theme": "ice",
  "formats": [

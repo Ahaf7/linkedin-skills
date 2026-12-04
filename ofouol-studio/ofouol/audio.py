@@ -125,6 +125,8 @@ def sound(name: str):
 def voice_filter(cfg, clip):
     au = cfg["audio"]
     chain = []
+    if clip.spec.get("declip"):      # clipped (distorted) source audio: rebuild the flattened peaks first
+        chain.append("adeclip")
     if au.get("highpass_hz"):
         chain.append(f"highpass=f={au['highpass_hz']}")
     if au.get("voice_comp", True):   # gentle levelling so speech sits evenly under -14 LUFS
@@ -142,7 +144,7 @@ def mix_key(cfg, tl):
         names |= {(e if isinstance(e, str) else e["name"]) for e in s.spec.get("sfx", [])}
         tr = lib.transition(s.transition)
         names.add(s.spec.get("transition_sfx", tr.get("sfx")) or "")
-    return stable_hash(code_sig("audio.py", "sfxgen.py"), cfg["audio"], cfg["style"].get("ambience"), tl.frames, tl.fps,
+    return stable_hash(code_sig("audio.py", "sfxgen.py", "separate.py"), cfg["audio"], cfg["style"].get("ambience"), tl.frames, tl.fps,
                        [(c.spec, c.start, file_sig(c.src["path"])) for c in tl.clips],
                        [(s.f0, s.f1, s.transition, s.section, s.spec.get("sfx"), s.spec.get("transition_sfx"))
                         for s in tl.shots], sorted(n for n in names if n),
@@ -161,7 +163,12 @@ def build_mix(cfg, tl, out_wav: Path, voice_wav: Path | None = None) -> dict:
     for c in tl.clips:
         if not Path(c.src["path"]).exists():
             raise StudioError(f"voice source missing: {c.src['path']} (run: studio fetch)")
-        x = read_audio(c.src["path"], c.tin, c.dur, voice_filter(cfg, c))
+        if c.spec.get("separate"):   # music bed under the speech: use the separated voice
+            from .separate import vocals
+            wav, off = vocals(c.src["path"], c.tin, c.dur)
+            x = read_audio(wav, off, c.dur, voice_filter(cfg, c))
+        else:
+            x = read_audio(c.src["path"], c.tin, c.dur, voice_filter(cfg, c))
         if len(x) == 0:
             raise StudioError(f"voice clip {c.id} is empty: check in/out times")
         x = fade(x, c.spec.get("fade_in_ms", au["fade_in_ms"]), c.spec.get("fade_out_ms", au["fade_out_ms"]))

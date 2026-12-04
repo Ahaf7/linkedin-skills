@@ -96,5 +96,50 @@
    "د. عبدالله القويز",
    "بودكاست فنجان"
   ]
+ },
+ {
+  "n": 9,
+  "date": "2026-12-03",
+  "title": "الوقت",
+  "title_en": "Time",
+  "category": "motivation",
+  "theme": null,
+  "look": "pale afterglow-rose text, wall clock ticking under the whole video",
+  "speakers": [
+   "Ryan Holiday"
+  ],
+  "sources": [
+   "The Daily Stoic (Acast)"
+  ]
+ },
+ {
+  "n": 10,
+  "date": "2026-12-04",
+  "title": "الجمعة",
+  "title_en": "Friday",
+  "category": "friday",
+  "theme": null,
+  "look": "soft ivory-gold text, nature sounds only",
+  "speakers": [
+   "الشيخ عبد العزيز بن باز",
+   "الشيخ محمد إلياس"
+  ],
+  "sources": [
+   "رياض الصالحين، تعليق ابن باز (Anchor)"
+  ]
+ },
+ {
+  "n": 11,
+  "date": "2026-12-04",
+  "title": "رثاء الأندلس",
+  "title_en": "Elegy for al-Andalus",
+  "category": "poetry",
+  "theme": null,
+  "speakers": [
+   "وحي القصيد",
+   "لسان",
+   "أسمار (Mics)"
+  ],
+  "note": "user asked for filmed reciters only after this one (voice-only reciters rejected)"
  }
 ]

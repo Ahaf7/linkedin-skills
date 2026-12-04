@@ -4,3 +4,5 @@ pillow>=10.1
 fonttools>=4.40
 # optional, for `studio transcribe` and `studio align`:
 # faster-whisper>=1.0
+# optional, for `studio separate` / "separate": true (music removal):
+# onnxruntime>=1.17

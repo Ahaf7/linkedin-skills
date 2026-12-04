@@ -39,6 +39,12 @@ def fetch_project(name, fmt=None) -> dict:
             continue
         log(f"  fetching {label}: {src['url']}")
         (got if download(src["url"], Path(p)) else missing).append(f"{label}: {src['url']}")
+    if any(c.spec.get("separate") for c in tl.clips):
+        from .separate import model_path
+        try:
+            model_path()
+        except StudioError as e:
+            missing.append(str(e))
     if missing:
         log("missing:\n  " + "\n  ".join(missing))
     return {"fetched": got, "missing": missing}

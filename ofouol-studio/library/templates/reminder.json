@@ -12,7 +12,11 @@
    "caption_ar": "",
    "caption_en": "",
    "speakers": [],
-   "reference": "اذكر السورة ورقم الآية، أو الحديث وتخريجه ودرجته"
+   "reference": "اذكر السورة ورقم الآية، أو الحديث وتخريجه ودرجته",
+   "research": {
+    "summary": "",
+    "references": []
+   }
   },
   "theme": "verse",
   "formats": [

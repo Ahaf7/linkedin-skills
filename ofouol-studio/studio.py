@@ -188,6 +188,15 @@ def cmd_transcribe(a):
         print(f"{t0:9.2f}-{words[-1]['e']:9.2f}  {' '.join(line)}")
 
 
+def cmd_separate(a):
+    from ofouol.separate import vocals
+    from ofouol.util import media_duration
+    t0 = parse_time(a.t_from) or 0.0
+    t1 = parse_time(a.t_to) or media_duration(a.file)
+    wav, off = vocals(a.file, t0, t1 - t0, margin=0.0)
+    print(wav)
+
+
 def cmd_sync(a):
     from ofouol.sync import sync_project
     off, conf = sync_project(a.name, a.upload, a.voice)
@@ -304,6 +313,12 @@ def main(argv=None):
     s.add_argument("--lang")
     s.add_argument("--model", default="small")
     s.set_defaults(fn=cmd_transcribe)
+    s = sub.add_parser("separate", help="remove a music bed under speech (MDX-Net, cached); "
+                                         "or set \"separate\": true on a voice clip")
+    s.add_argument("file")
+    s.add_argument("--from", dest="t_from")
+    s.add_argument("--to", dest="t_to")
+    s.set_defaults(fn=cmd_separate)
     s = sp("sync", cmd_sync, "find where an uploaded recording sits in the episode (for lipsync shots)", fmt=False)
     s.add_argument("upload", help="path inside the project, e.g. media/upload.mov")
     s.add_argument("--voice", help="voice clip id to search around (default: all)")
