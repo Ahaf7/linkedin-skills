@@ -22,9 +22,17 @@ python3 studio.py qc <slug>         # must PASS before sending; read out/contact
 python3 studio.py done <slug>       # after delivery: record shots/speakers as used
 ```
 
+Once the JSON is right, `python3 studio.py make <slug>` does check, fetch, render, qc and subtitles in
+one call and prints about 6 lines (full log in `out/make.log`, read it only if something fails).
+Use `make <slug> --preview` for a quick 540p pass.
+
 Deliver: `out/<slug>_9x16.mp4`, the text of `out/caption.txt`, and source links with times.
 
 ## Token rules (the point of this system)
+
+- Never edit or re-render a finished video unless the user asks for that video by name.
+- Prefer `make` over separate commands; read `make.log`, images or engine code only when needed.
+- Keep replies to the user short: result, link or path, and what needs their decision.
 
 - Never rewrite the pipeline for a video. Content changes = edit `project.json`; looks = a theme JSON in
   `library/themes/`; a truly new visual idea = a small design module in `ofouol/designs/` (see its

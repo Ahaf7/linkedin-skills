@@ -56,6 +56,7 @@ python3 studio.py serve       # الواجهة على http://127.0.0.1:8765
 | الأمر | ما يفعله |
 |---|---|
 | `studio new NAME --template T --theme X --title "..."` | مشروع جديد من قالب |
+| `studio make NAME [--preview]` | كل الخطوات في أمر واحد (فحص، تنزيل، تصدير، QC، ترجمة) مع ملخص من بضعة أسطر |
 | `studio fetch NAME` | تنزيل لقطات Mixkit وملفات الصوت إلى الذاكرة المشتركة |
 | `studio transcribe FILE --from 39:00 --to 41:00` | تفريغ مقطع بتوقيت كل كلمة (محفوظ) |
 | `studio align NAME` | توقيت الأسطر آليًا على الكلام (يكتب `at`) |

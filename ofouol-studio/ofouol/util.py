@@ -32,7 +32,14 @@ AR_DIACRITICS = re.compile("[ؐ-ًؚ-ٰٟۖ-ۭ]")
 
 
 def log(*a, **k):
-    print("[studio]", *a, file=sys.stderr, flush=True, **k)
+    """Progress lines. With OFOUOL_LOG set (studio make), they go to that file instead
+    of the terminal, so a whole run prints only its short summary."""
+    dest = os.environ.get("OFOUOL_LOG")
+    if dest:
+        with open(dest, "a", encoding="utf-8") as f:
+            print("[studio]", *a, file=f, **k)
+    else:
+        print("[studio]", *a, file=sys.stderr, flush=True, **k)
 
 
 class StudioError(RuntimeError):

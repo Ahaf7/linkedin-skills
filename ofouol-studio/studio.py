@@ -2,6 +2,7 @@
 """OFOUOL Studio — command line.
 
     python3 studio.py new NAME --template speech-montage --theme ice
+    python3 studio.py make NAME            # everything below in one call, short summary only
     python3 studio.py check NAME            # cheap checks, no rendering
     python3 studio.py fetch NAME            # download Mixkit shots / audio URLs
     python3 studio.py still NAME --t 12.5   # one frame as PNG (look at the design)
@@ -94,6 +95,56 @@ def cmd_render(a, quality="final"):
             print(s)
     for o in outs:
         print(o)
+
+
+def cmd_make(a):
+    """check -> fetch -> render -> qc -> subs in one call, printing only a short summary
+    (full progress in out/make.log). The cheapest way to produce or re-produce a video."""
+    import os
+    import time
+    from ofouol.project import load_raw
+    from ofouol.qc import preflight, final
+    from ofouol.fetch import fetch_project
+    from ofouol.render import render
+    from ofouol.project import load
+    from ofouol import subtitles
+    _, pdir = load_raw(a.name)
+    od = pdir / "out"
+    od.mkdir(exist_ok=True)
+    os.environ["OFOUOL_LOG"] = str(od / "make.log")
+    (od / "make.log").write_text("", encoding="utf-8")
+    t0 = time.time()
+    issues = preflight(a.name)
+    errs = [m for l, m in issues if l == "error"]
+    warns = [m for l, m in issues if l == "warn"]
+    print(f"check: {len(errs)} error(s), {len(warns)} warning(s)")
+    for m in (errs + warns)[: a.show]:
+        print("  " + m[:160])
+    if errs:
+        return 1
+    r = fetch_project(a.name)
+    if r["missing"]:
+        print("missing media:")
+        for m in r["missing"]:
+            print("  " + m[:160])
+        return 1
+    quality = "preview" if a.preview else "final"
+    rc = 0
+    for fmt in _formats(a, _project_formats(a.name)):
+        out = render(a.name, fmt, quality)
+        line = f"{fmt}: {out.relative_to(pdir)}"
+        if quality == "final":
+            q = final(a.name, fmt)
+            bad = [c for c in q["checks"] if not c["ok"]]
+            line += "  qc PASS" if not bad else "  qc FAIL: " + "; ".join(f"{c['check']} {c['detail']}" for c in bad)
+            rc |= 0 if q["ok"] else 1
+            cfg, tl = load(a.name, fmt)
+            subtitles.export_all(cfg, tl, od)
+        print(line)
+    if quality == "final":
+        print(f"caption: {(od / 'caption.txt').relative_to(pdir)}")
+    print(f"done in {time.time() - t0:.0f}s (details: out/make.log)")
+    return rc
 
 
 def cmd_still(a):
@@ -302,6 +353,9 @@ def main(argv=None):
     sp("subs", cmd_subs, "write SRT/VTT subtitles and caption.txt")
     sp("caption", cmd_caption, "print the ready-to-paste post caption", fmt=False)
     sp("status", cmd_status, "which segments are cached")
+    s = sp("make", cmd_make, "check, fetch, render, qc and subtitles in one call, short summary only")
+    s.add_argument("--preview", action="store_true", help="540p preview instead of the final export")
+    s.add_argument("--show", type=int, default=5, help="how many warnings to print")
     sp("timeline", cmd_timeline, "print the resolved timeline")
     s = sp("align", cmd_align, "time cues to the speech with Whisper (writes 'at' into project.json)", fmt=False)
     s.add_argument("--model", default="small")
