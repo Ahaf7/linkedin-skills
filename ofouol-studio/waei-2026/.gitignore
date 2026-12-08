@@ -1,0 +1,6 @@
+# Renders and media are rebuilt by films/film-N/edit.py and tools/deliver.py (too large for git).
+films/*/out/
+deliverables/**/*.mp4
+public/vo/
+.cache/
+__pycache__/
