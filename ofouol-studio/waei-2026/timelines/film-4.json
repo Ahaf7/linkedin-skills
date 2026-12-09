@@ -66,7 +66,7 @@
     "4000": -7.8,
     "8000": -13.9
    },
-   "version": "h4"
+   "version": "h5"
   },
   "segments": [
    {
@@ -78,7 +78,7 @@
     "end": 10.2,
     "speechEnd": 9.95,
     "big": false,
-    "cache": "d0fa975c98d1",
+    "cache": "1632e91f08a2",
     "phrases": [
      {
       "text": "كلّ يوم تحمل في جيبك بابًا لا تراه،",
@@ -88,11 +88,11 @@
      {
       "text": "وفي لحظة عاديّة…",
       "at": 6.43,
-      "end": 7.96
+      "end": 7.84
      },
      {
       "text": "قد يطرقه شخص لا تعرفه.",
-      "at": 7.96,
+      "at": 7.84,
       "end": 9.95
      }
     ]
@@ -106,7 +106,7 @@
     "end": 16.94,
     "speechEnd": 16.69,
     "big": false,
-    "cache": "332d416fd043",
+    "cache": "1c4629f6d764",
     "phrases": [
      {
       "text": "لن يأتيك بوجه مخيف،",
@@ -129,7 +129,7 @@
     "end": 25.53,
     "speechEnd": 25.28,
     "big": false,
-    "cache": "febbf657eb1e",
+    "cache": "0c15517193cf",
     "phrases": [
      {
       "text": "يستعجل قرارك قبل أن تفكّر…",
@@ -157,7 +157,7 @@
     "end": 32.41,
     "speechEnd": 32.16,
     "big": true,
-    "cache": "f10d8a1d0ed4",
+    "cache": "cf7798783622",
     "phrases": [
      {
       "text": "المحتال لا يخترق هاتفك دائمًا…",
@@ -180,7 +180,7 @@
     "end": 38.67,
     "speechEnd": 38.42,
     "big": true,
-    "cache": "f227a103e329",
+    "cache": "772b323ed2bd",
     "phrases": [
      {
       "text": "تمهّل.",
@@ -208,7 +208,7 @@
     "end": 45.18,
     "speechEnd": 44.93,
     "big": false,
-    "cache": "84e7b1ebf7c2",
+    "cache": "909885c64680",
     "phrases": [
      {
       "text": "لا تضغط على رابط مشبوه،",
@@ -231,7 +231,7 @@
     "end": 54.02,
     "speechEnd": 53.77,
     "big": false,
-    "cache": "eec3d7da0d30",
+    "cache": "91278aaa7316",
     "phrases": [
      {
       "text": "لا تعط كلمة مرورك ولا رمز التّحقّق لأحد،",
@@ -254,7 +254,7 @@
     "end": 59.49,
     "speechEnd": 59.24,
     "big": false,
-    "cache": "2cf388d51baa",
+    "cache": "4d13facfec44",
     "phrases": [
      {
       "text": "وإن ساومك أحد أو ابتزّك…",
@@ -282,16 +282,16 @@
     "end": 63.83,
     "speechEnd": 63.58,
     "big": false,
-    "cache": "0e74fe7c582e",
+    "cache": "e4486dea49ec",
     "phrases": [
      {
       "text": "فليس كلّ من يطرق بابك…",
       "at": 60.27,
-      "end": 62.09
+      "end": 61.99
      },
      {
       "text": "يستحقّ أن تفتحه له.",
-      "at": 62.09,
+      "at": 61.99,
       "end": 63.58
      }
     ]
@@ -305,7 +305,7 @@
     "end": 67.79,
     "speechEnd": 67.54,
     "big": true,
-    "cache": "3a0b537dfdd8",
+    "cache": "ec578908862f",
     "phrases": [
      {
       "text": "وعيك…",
