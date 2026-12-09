@@ -1,10 +1,10 @@
-"""Film 6 (internal name «ما بين صورتين»; never shown on screen). Track 1: intellectual security.
+"""Film 6 (internal name «الخيط»; never shown on screen). Track 1: intellectual security.
 
-The Kuleshov experiment (one of the first filmmakers' demonstrations) is run on the viewer, then
-turned into a warning about extremist editing. Real footage (Mixkit, Mixkit Stock Video Free
-License; actors unrelated to the subject) inside programmatic motion graphics: a 35 mm strip and gate
-for the past, vertical phone cards for today, and a frame that opens to full 16:9 when the scene is
-seen whole. Sound: procedural effects and silence only, no music.
+One visual metaphor, pure motion graphics (vector, Skia): a person is a woven cloth in Sadu patterns
+(family, homeland, faith, friends). Messages with hooks pull the threads out one by one, until a single
+thread is left: a figure hanging from a string held by someone else. The thread is caught and knotted,
+the cloth is woven back, it holds against a new tug, and it becomes the wall of a tent under the stars.
+Sound: procedural effects and silence only, no music.
 
     python3 edit.py --half --stills 3,12,20   |   python3 edit.py --jobs 3   |   python3 edit.py --cover 70
 """
@@ -12,629 +12,718 @@ import math
 import sys
 from pathlib import Path
 
-import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from mg import *  # noqa: E402,F401,F403
 from icons import draw_icon  # noqa: E402
-import gfx  # noqa: E402
 
-INK, BASE, GOLD, RED, CREAM, GREY = "#07080A", "#15120E", "#D9B36C", "#C8372D", "#EFE9DD", "#8E8A82"
-RED_GRADE = ("hue=s=0.35,eq=contrast=1.22:brightness=-0.08:gamma=0.92,"
-             "colorbalance=rs=0.26:rm=0.17:rh=0.06:bs=-0.12:bm=-0.1:gs=-0.05,curves=all='0/0.01 0.5/0.39 1/0.9'")
-COLD_RED = ("eq=saturation=0.45:contrast=1.16:brightness=-0.12:gamma=0.9,"
-            "colorbalance=bs=0.08:bm=0.05:rs=0.1:rm=0.06,curves=all='0/0.0 0.5/0.36 1/0.86'")
-GRAY = "hue=s=0,eq=contrast=1.05:brightness=-0.1,curves=all='0/0.02 0.5/0.36 1/0.8'"
+INK, CREAM, GOLD, STEEL = "#0B0908", "#EFE9DD", "#D9B36C", "#9AA3AD"
+RED, RED_D, BLK, WHT, OCH, BRN = "#A3322A", "#6E1F1A", "#1E1714", "#E6DCC6", "#C98B3A", "#6B4A2E"
 
-f = Film("film-6", palette=dict(bg=INK, accent=GOLD, card_bg="#08090B", end_bg="#060607"), watermark="white",
-         hold=1.4, post=Post(grain=0.03, vignette=0.32, seed=6))
+f = Film("film-6", palette=dict(bg=INK, accent=GOLD, card_bg="#0A0908", end_bg="#070605"), watermark="white",
+         hold=1.4, post=Post(grain=0.045, vignette=0.36, seed=16))
 L = f.L
 ph = lambda k, i: L[k].ph[i]
 END = f.body_end
 
-# ------------------------------------------------------------------ beats (all from the narration)
-T_FACE = ph("l1", 1).at - 0.15               # «عرض… وجهًا لا يتحرك»
-T_AUD = ph("l1", 2).at - 0.1                 # «فرأى فيه الناس»
-T_LEAD = L["l1"].speechEnd + 0.35            # ٣ ٢ ١ + «جرّب بنفسك» (on screen, not spoken)
-LEAD_STEP = 0.4
-T_EXP = T_LEAD + 3 * LEAD_STEP               # the experiment, silent
-T_TRI = L["l2"].at - 0.7                    # projector stops: the same face three times
-PAIR = (T_TRI - T_EXP) / 3
-T_MERGE = L["l2"].at + 0.25                  # «الوجه نفسه»
-T_STRIP = ph("l2", 1).at - 0.2               # «أنت من ملأه»
-T_FILL = ph("l2", 2).at                      # «بما رأيته قبله»
-T_L3 = L["l3"].at - 0.35
-T_SWAP = ph("l3", 1).at + 0.35               # «لكن الترتيب يفعل»
-T_L4 = L["l4"].at - 0.3
-T_NOW = max(L["l4"].at + 1.0, ph("l4", 0).end - 0.6)    # match cut on «اليوم»: the same audience, today
-T_CARD_A = ph("l4", 1).at - 0.2              # «لقطتان حقيقيتان»
-T_CARD_B = T_CARD_A + 0.45
-T_CUT = ph("l4", 2).at                       # «وبينهما قص صغير»
-T_ENEMY = ph("l4", 3).at                     # «يصنع عدوًّا»
-T_L5 = L["l5"].at - 0.3
-T_STR = ph("l5", 1).at - 0.1                 # «ثم وجه غريب»
-T_STOP = L["l6"].at - 0.12                   # «أوقف العرض»
-T_REW = L["l7"].at - 0.8
-T_OPEN = L["l7"].at - 0.05                   # «واطلب المشهد كاملًا»
-T_WHO = T_OPEN + 1.2                         # the whole original take: viewfinder and timecode
-T_CUTQ = ph("l7", 1).at - 0.1                # «ما الذي قُصّ منه؟»
-T_BOOK = ph("l7", 2).at - 0.3                # «وخذ دينك من علمائه الثقات»
-T_REP = ph("l7", 3).at - 0.1                 # «وأخبار وطنك من مصادرها الرسمية»
-T_L8 = L["l8"].at - 0.3
-T_WIDE = ph("l8", 0).at + 0.35               # «حين ترى الإطار كله»
-T_WORK = ph("l8", 2).at - 0.25               # «والخلاف رأيًا»
-T_LAND = ph("l8", 3).at - 0.3                # «والوطن أوسع من كل مقطع»
-T_DUNE = T_LAND + 1.35
-T_L9 = L["l9"].at - 0.7
+# ------------------------------------------------------------------ the cloth
+ROWS = [  # top to bottom: motif, height, colours
+    ("stripe", 20, (BLK,)),
+    ("teeth", 54, (RED, WHT)),          # 1 friends
+    ("stripe", 12, (WHT,)),
+    ("checks", 40, (BLK, OCH)),         # 3 homeland
+    ("stripe", 14, (RED,)),
+    ("diamonds", 80, (RED, WHT, BLK)),  # 5 family
+    ("stripe", 14, (RED,)),
+    ("chevron", 44, (WHT, BRN)),        # 7 faith
+    ("stripe", 12, (WHT,)),
+    ("teeth_d", 54, (BLK, RED)),
+    ("stripe", 20, (BLK,)),
+]
+ROWS = [(k_, h_ * 1.22, c_) for k_, h_, c_ in ROWS]
+FAMILY, HOME, FAITH, FRIENDS = 5, 3, 7, 1
+X0, X1 = 110, 1620
+WC = X1 - X0
+HC = sum(r[1] for r in ROWS)            # 444
+CX_CLOTH = (X0 + X1) / 2
+THREAD_COL = {FAMILY: RED, HOME: OCH, FAITH: BRN, FRIENDS: RED}
 
-WIN = (420, 50, 1080, 810)                   # the 4:3 gate on the strip
-GX, GY, GW, GH = WIN
-GCX, GCY = GX + GW / 2, GY + GH / 2
-CARD_W, CARD_H = 405, 720                    # 9:16 phone clip
-FACE = ("mixkit:44058", 1.9)                 # the one face, always the same frame
-STRANGER = "mixkit:49885"
+# ------------------------------------------------------------------ beats (all from the narration)
+T_BACK0 = L["l1"].at - 0.2                         # the camera leaves the loose thread
+T_BACK1 = ph("l1", 1).at + 0.5
+G0 = L["l2"].speechEnd                             # the silent pulls start here
+PULLS = [  # row, bubble in, pull start, pull end, bubble centre, message
+    (FAMILY, ph("l2", 1).at - 0.25, ph("l2", 2).at, G0 + 2.0, (1360, 150), "أهلك لا يفهمونك… نحن نفهمك"),
+    (FAITH, G0 + 0.7, G0 + 1.4, G0 + 3.4, (720, 128), "لا تسأل أحدًا غيرنا"),
+    (HOME, G0 + 2.7, G0 + 3.4, G0 + 5.3, (1330, 140), "لا مكان لك هنا"),
+    (FRIENDS, G0 + 5.6, L["l3"].at - 0.3, L["l3"].at + 1.3, (1040, 150), "أصدقاؤك لا يستحقونك"),
+]
+T_LIFT = (ph("l3", 1).at - 0.3, ph("l3", 2).end)   # «يجعلك أخف»: the cloth gets thin and rises
+T_HAND = (ph("l3", 2).at - 0.4, ph("l3", 2).end + 0.6)
+T_COLL = (L["l4"].at - 0.1, ph("l4", 1).at + 0.1)  # «حتى لا يبقى منك»: rows collapse to one thread
+T_MORPH = (ph("l4", 1).at - 0.1, ph("l4", 1).end + 0.5)   # «إلا خيط واحد»: the thread becomes a person
+T_STRING = (ph("l4", 2).at - 0.3, ph("l4", 2).at + 0.7)   # «في يد غيرك»
+T_KNOT = ph("l5", 1).at - 0.1                      # «يمكن أن يُمسك»: a gold thread ties him to the beam
+T_CUT = T_KNOT + 0.95
+T_BEAM = L["l5"].at - 0.3
+T_R = [ph("l6", 0).at - 0.2, ph("l6", 1).at - 0.1, ph("l6", 2).at - 0.1, ph("l6", 3).at - 0.15]
+REBUILD = [[FAMILY], [6, FAITH, 8], [2, HOME, 4], [0, FRIENDS, 9, 10]]
+T_REP = ph("l6", 3).at
+T_MONO = ph("l7", 0).at - 0.2                      # «لا يقوى بلون واحد»
+T_COLOR = ph("l7", 1).at - 0.1                     # «بل بخيوط مختلفة»
+T_HOLD = ph("l7", 2).at                            # «يمسك كل منها الآخر»: the rows close up
+T_TUG = T_HOLD + 0.3                               # and a new hook tries, the cloth holds
+T_TENT = (ph("l7", 3).at - 0.5, ph("l7", 3).at + 1.9)   # «وهكذا الوطن»
+T_L5, T_L6, T_L8 = L["l5"].at, L["l6"].at, L["l8"].at
+
+FX, FY0 = 1240, 455                                # the hanging figure (feet at FY + 185)
+BAR_Y = 92                                         # the puppeteer's cross bar
+PIVOT = (FX, BAR_Y)
+BEAM_Y = 672
+BOTTOM = 668                                       # the rebuilt cloth stands on the beam
+
 
 # ------------------------------------------------------------------ helpers
-_SKI = {}
+def mixc(a, b, k):
+    return mix_rgb(a, b, clamp(k)) if k > 0 else a
 
 
-def sk_still(src, t, w, h, grade="none"):
-    """A frame of a clip as a Skia image (design size w x h)."""
-    key = (src, round(t, 3), w, h, grade)
-    if key not in _SKI:
-        arr = gfx.still(src, t, w, h, grade)
-        u8 = (np.clip(arr, 0, 1) * 255 + 0.5).astype(np.uint8)
-        rgba = np.ascontiguousarray(np.dstack([u8, np.full(u8.shape[:2], 255, np.uint8)]))
-        _SKI[key] = (skia.Image.fromarray(rgba, colorType=skia.kRGBA_8888_ColorType, alphaType=skia.kPremul_AlphaType), rgba)
-    return _SKI[key][0]
+def pulse(t, t0, w=0.25):
+    return math.exp(-((t - t0) / w) ** 2)
 
 
-_SAMP = skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear)
+def mono_col(cc, k):
+    r, g, b = rgb(cc)
+    return mix_rgb(cc, mix_rgb(RED_D, "#D9988C", (0.3 * r + 0.59 * g + 0.11 * b) / 255), k)
 
 
-def put_img(c, img, cx, cy, w, h, a=1.0, scale=1.0, r=0.0):
-    w2, h2 = w * scale, h * scale
-    dst = skia.Rect.MakeXYWH(cx - w2 / 2, cy - h2 / 2, w2, h2)
-    p = skia.Paint(AntiAlias=True)
-    p.setAlphaf(clamp(a))
-    if r:
-        c.save()
-        c.clipRRect(skia.RRect.MakeRectXY(dst, r, r), skia.ClipOp.kIntersect, True)
-    c.drawImageRect(img, dst, _SAMP, p)
-    if r:
-        c.restore()
-    return dst
-
-
-def shadow(c, cx, cy, w, h, a=1.0, r=22):
-    rrect(c, cx - w / 2 + 8, cy - h / 2 + 18, w, h, r, paint("#000000", 0.55 * a, blur=26))
-
-
-def env2(t, t0, t1, fi=0.35, fo=0.35):
-    return env(t, t0, t1, fi, fo)
-
-
-# ------------------------------------------------------------------ 0. the strip and the gate (the past)
-def strip(c, t, p):
-    c.drawColor(C(INK))
-    c.drawRect(skia.Rect.MakeXYWH(0, 0, 1920, 1080),
-               paint(shader=rad(GCX, GCY, 980, [(0, "#2b261e", 0.9), (0.6, "#120f0c", 0.6), (1, "#000000", 0.0)])))
-    sx0, sx1 = GX - 128, GX + GW + 128
-    wy = 1.4 * math.sin(t * 7.3) + 0.9 * math.sin(t * 13.1)        # gate weave
-    c.drawRect(skia.Rect.MakeLTRB(sx0, -10, sx1, 1090), paint(BASE))
-    c.drawRect(skia.Rect.MakeLTRB(sx0, -10, sx0 + 2, 1090), paint("#3a3228", 0.8))
-    c.drawRect(skia.Rect.MakeLTRB(sx1 - 2, -10, sx1, 1090), paint("#3a3228", 0.8))
-    for x in (sx0 + 30, sx1 - 30 - 34):
-        y = -60 + (wy % 92)
-        while y < 1100:
-            rrect(c, x, y, 34, 46, 7, paint("#050506"))
-            rrect(c, x, y, 34, 46, 7, paint("#4a4034", 0.55, stroke=1.2))
-            y += 92
-    # neighbouring frames' edges and the frame line
-    rrect(c, GX, GY + wy, GW, GH, 10, paint("#030303"))
-    rrect(c, GX, GY + GH + 26 + wy, GW, 400, 10, paint("#0b0a08"))
-    for k in range(6):                                              # edge print
-        text(c, f"0{k + 6}", sx0 + 64, 160 + k * 160 + wy, 20, "mono", "#6d6253", 0.55)
-
-
-def strip_alpha(t):
-    a1 = env(t, -1, T_TRI + 0.1, 0, 0.5)
-    a2 = env(t, T_L4 - 0.1, T_NOW + 0.05, 0.4, 0.0)
-    return max(a1, a2)
-
-
-f.sk(strip, 0, T_TRI + 0.1, z=1, a=strip_alpha)
-f.sk(strip, T_L4 - 0.1, T_NOW + 0.05, z=1, a=strip_alpha)
-f.post.set(0, T_TRI, grain=0.06, flicker=0.035, vignette=0.4)
-f.post.set(T_L4 - 0.1, T_NOW, grain=0.06, flicker=0.035, vignette=0.4)
-
-
-# hook: a real film leader, then the face that does not move
-f.video("mixkit:4421", 0.0, T_FACE, src_in=0.15, grade="silver", rect=WIN, z=5, fade=(0.25, 0.0), extra_vf="vflip")   # the leader is filmed upside down
-f.sfx(0.0, "projector_start", db=-7)
-f.sfx(max(0.6, T_FACE - 1.05), "leader_beep", db=-16)
-f.amb(0.7, T_TRI, "projector", db=-25, fade=(0.8, 0.1))
-
-
-def face_in_gate(t0, t1, zoom=(1.0, 1.0), flash=False):
-    img = gfx.still(FACE[0], FACE[1], GW, GH, "silver")
-
-    def fn(canvas, t, p, t0=t0, t1=t1):
-        z = lerp(zoom[0], zoom[1], ease((t - t0) / max(0.01, t1 - t0), "linear"))
-        fr = img
-        if abs(z - 1) > 1e-3:
-            h_, w_ = img.shape[:2]
-            M = np.float32([[z, 0, (1 - z) * w_ / 2], [0, z, (1 - z) * h_ / 2]])
-            fr = cv2.warpAffine(img, M, (w_, h_), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-        gfx.put(canvas, fr, GCX, GCY, 1.0)
-    return fn
-
-
-f.draw(face_in_gate(T_FACE, T_AUD, (1.0, 1.035)), T_FACE, T_AUD, z=5)
-f.video("mixkit:100283", T_AUD, T_LEAD + 0.05 - T_AUD, src_in=1.0, grade="silver", rect=WIN, z=5, fade=(0.0, 0.25))
-f.draw(gfx.dirt(WIN, 3, 0.9), 0.0, T_TRI, z=30)
-f.scene(0.9, "الشريط", "شريط سينمائي حقيقي يعدّ تنازليًّا داخل نافذة فيلم 35 مم مرسومة بالكود، وصوت آلة العرض يبدأ.")
-f.scene(T_FACE + 0.8, "الوجه", "«قبل قرن… عرض أحد أوائل السينمائيين وجهًا لا يتحرك»: وجه ثابت بالأبيض والأسود.")
-f.scene(T_AUD + 0.9, "الجمهور", "«فرأى فيه الناس ما ليس فيه»: جمهور في صالة عرض، بلون الفضة القديم.")
-
-
-# «جرّب بنفسك»: the challenge is on screen only; the narrator falls silent for the experiment
-def try_it(c, t, p):
-    a = env2(t, T_LEAD - 0.15, T_EXP + 0.1, 0.3, 0.3)
-    text(c, f.script["on_screen"][0], GCX, 935, 66, "amiri-b", GOLD, a, rise=8 * (1 - ramp(t, T_LEAD - 0.15, T_LEAD + 0.4)))
-
-
-f.sk(try_it, T_LEAD - 0.15, T_EXP + 0.1, z=60)
-f.scene(T_LEAD + 0.75, "جرّب بنفسك", "عدّاد تنازلي مرسوم داخل النافذة، وتحته «جرّب بنفسك»: يسكت الراوي وتبدأ التجربة على المشاهد.")
-
-
-def leader_gate(c, t, p):
-    """Academy-style countdown drawn in code, inside the gate: ٣ ٢ ١."""
-    k = int((t - T_LEAD) / LEAD_STEP)
-    if k > 2:
+def motif(c, kind, cols, y, h, mono=0.0, a=1.0):
+    """One Sadu row across the cloth, drawn into the band y..y+h (fixed horizontal period)."""
+    if h < 0.5 or a <= 0:
         return
-    q = (t - T_LEAD) / LEAD_STEP - k
-    c.save()
-    c.clipRect(skia.Rect.MakeXYWH(GX, GY, GW, GH))
-    c.drawColor(C("#2a2a29"))
-    r = 300
-    pth = skia.Path()
-    pth.moveTo(GCX, GCY)
-    pth.arcTo(skia.Rect.MakeXYWH(GCX - 900, GCY - 900, 1800, 1800), -90, 360 * q, False)
-    pth.close()
-    c.drawPath(pth, paint("#474644"))
-    for rr in (r, r * 0.82):
-        c.drawCircle(GCX, GCY, rr, paint("#d8d6d0", 0.9, stroke=4))
-    c.drawLine(GX, GCY, GX + GW, GCY, paint("#bdbab3", 0.8, stroke=2))
-    c.drawLine(GCX, GY, GCX, GY + GH, paint("#bdbab3", 0.8, stroke=2))
-    text(c, "٣٢١"[k], GCX, GCY - 15, 300, "amiri-b", "#ececea", 1.0)
-    c.restore()
+    if mono > 0.001:
+        cols = [mono_col(cc, mono) for cc in cols]
+    R = skia.Rect.MakeLTRB(X0, y, X1, y + h)
+    if kind == "stripe":
+        c.drawRect(R, paint(cols[0], a))
+    elif kind in ("teeth", "teeth_d"):
+        ca, cb = cols
+        c.drawRect(R, paint(cb, a))
+        p_ = skia.Path()
+        x, w = X0, 54
+        while x < X1:
+            if kind == "teeth":
+                p_.moveTo(x, y + h); p_.lineTo(x + w / 2, y + h * 0.08); p_.lineTo(x + w, y + h)
+            else:
+                p_.moveTo(x, y); p_.lineTo(x + w / 2, y + h * 0.92); p_.lineTo(x + w, y)
+            p_.close()
+            x += w
+        c.drawPath(p_, paint(ca, a))
+        x = X0 + 27
+        while x < X1:                                   # small dots between the teeth
+            yy = y + h * (0.78 if kind == "teeth" else 0.22)
+            c.drawCircle(x + 27, yy, max(0.6, h * 0.06), paint(cb if kind == "teeth" else ca, a))
+            x += 54
+    elif kind == "checks":
+        ca, cb = cols
+        c.drawRect(R, paint(cb, a))
+        s, i, x = 20, 0, X0
+        while x < X1:
+            c.drawRect(skia.Rect.MakeXYWH(x, y + (0 if i % 2 == 0 else h / 2), s, h / 2), paint(ca, a))
+            x += s
+            i += 1
+    elif kind == "diamonds":
+        cr, cw, ck = cols
+        c.drawRect(R, paint(cr, a))
+        c.drawRect(skia.Rect.MakeLTRB(X0, y + h * 0.04, X1, y + h * 0.08), paint(cw, a))
+        c.drawRect(skia.Rect.MakeLTRB(X0, y + h * 0.92, X1, y + h * 0.96), paint(cw, a))
+        d, xc = 88, X0 + 44
+        pw, pk, pr = skia.Path(), skia.Path(), skia.Path()
+        while xc < X1 + 44:
+            for pth, s in ((pw, 1.0), (pk, 0.62), (pr, 0.26)):
+                hw, hh = (d / 2 - 5) * s, (h / 2 - h * 0.13) * s
+                cy = y + h / 2
+                pth.moveTo(xc, cy - hh); pth.lineTo(xc + hw, cy); pth.lineTo(xc, cy + hh); pth.lineTo(xc - hw, cy)
+                pth.close()
+            xc += d
+        c.drawPath(pw, paint(cw, a))
+        c.drawPath(pk, paint(ck, a))
+        c.drawPath(pr, paint(cr, a))
+    elif kind == "chevron":
+        cw, cb = cols
+        c.drawRect(R, paint(cw, a))
+        pts, x, k = [], X0 - 22, 0
+        while x < X1 + 44:
+            pts.append((x, y + h * (0.24 if k % 2 == 0 else 0.76)))
+            x += 22
+            k += 1
+        c.drawPath(path(pts), paint(cb, a, stroke=max(0.8, h * 0.3), cap="butt"))
+    # weave texture: weft lines and the row edges
+    tx = paint("#000000", 0.08 * a, stroke=1)
+    yy = y + 2.5
+    while yy < y + h - 1:
+        c.drawLine(X0, yy, X1, yy, tx)
+        yy += 4
+    c.drawLine(X0, y + h, X1, y + h, paint("#000000", 0.3 * a, stroke=1.2))
 
 
-f.sk(leader_gate, T_LEAD, T_EXP, z=6)
-f.sfx(T_EXP - LEAD_STEP, "leader_beep", db=-15)
-
-# the experiment: context, then the same face (no narration; only the question on screen)
-PAIRS = [("mixkit:4720", 1.0, "حزين؟", "rain"), ("mixkit:22730", 2.0, "غاضب؟", "fire"),
-         ("mixkit:49974", 1.6, "مطمئن؟", "room_tone")]
-for i, (src, sin, word, snd) in enumerate(PAIRS):
-    a = T_EXP + i * PAIR
-    b = a + PAIR * 0.46
-    f.video(src, a, b - a, src_in=sin, grade="silver", rect=WIN, z=5, zoom=(1.05, 1.0))
-    f.draw(face_in_gate(b, a + PAIR, (1.0, 1.02)), b, a + PAIR, z=5)
-    if snd == "rain":
-        f.draw(gfx.rain(WIN, 1.1, alpha=0.28), a, b, z=20)
-
-    def q(c, t, p, b=b, e=a + PAIR, word=word):
-        k = env2(t, b + 0.12, e, 0.3, 0.12)
-        text(c, word, GCX, 935, 66, "amiri-b", CREAM, k, rise=8 * (1 - ramp(t, b + 0.12, b + 0.6)))
-    f.sk(q, b, a + PAIR, z=60)
-    f.sfx(a, "click", db=-22)
-    f.sfx(b, "click:3", db=-22)
-    f.amb(a, b + 0.25, snd, db={"rain": -23, "fire": -19}.get(snd, -30), fade=(0.15, 0.25))
-    f.scene(b + PAIR * 0.3, ["التجربة ١", "التجربة ٢", "التجربة ٣"][i],
-            f"لقطة حقيقية ({['طفل وحيد على مقعد', 'نار', 'رضيع يبتسم'][i]})، ثم الوجه نفسه، وسؤال: «{word}».")
-
-
-# ------------------------------------------------------------------ l2: the same face, three times
-f.sfx(T_TRI - 0.05, "projector_stop", db=-11)
-f.amb(T_TRI + 0.4, T_L4, "room_tone", db=-34, fade=(0.6, 0.4))
-TRI_X = [1450, 960, 470]                                     # right to left = the order they were shown
-
-
-def triptych(c, t, p):
-    a = env2(t, T_TRI, T_STRIP + 0.6, 0.35, 0.6)
-    img = sk_still(FACE[0], FACE[1], 480, 360, "silver")
-    k = ramp(t, T_MERGE, min(T_MERGE + 1.3, T_STRIP), CAMERA)
-    for j, x in enumerate(TRI_X):
-        xx = lerp(x, 960, k)
-        aa = a * (1.0 if j == 1 else 1 - 0.85 * k)
-        shadow(c, xx, 455, 480, 360, aa, 8)
-        put_img(c, img, xx, 455, 480, 360, aa)
-        c.drawRect(skia.Rect.MakeXYWH(xx - 240, 275, 480, 360), paint("#d8d2c6", 0.25 * aa, stroke=1.5))
-        lab = PAIRS[j][2]
-        text(c, lab, xx, 205, 50, "amiri-b", CREAM, aa * (1 - ramp(t, T_MERGE - 0.2, T_MERGE + 0.4)))
-
-
-f.sk(triptych, T_TRI, T_STRIP + 0.6, z=10)
-SEQ = [FACE, (PAIRS[2][0], PAIRS[2][1]), FACE, (PAIRS[1][0], PAIRS[1][1]), FACE, (PAIRS[0][0], PAIRS[0][1])]   # left to right; read from the right
-
-
-def filmstrip_l2(canvas, t, p):
-    a = env2(t, T_STRIP, T_L3 + 0.3, 0.6, 0.5)
-    frames = [gfx.still(s, tt + 0.6 if s != FACE[0] else tt, 300, 225, "silver") for s, tt in SEQ]
-    off = lerp(-200, 200, ramp(t, T_STRIP, T_L3 + 0.3, CAMERA))
-    xs = gfx.filmstrip(canvas, 960, 455, frames, 300, 225, gap=40, a=a, offset=off, base=0.075)
-    ky = ramp(t, T_FILL - 0.2, T_FILL + 0.8)
-    for i in (1, 3, 5):                                      # the context frames: what you saw before
-        x0 = xs[i] + off * 0
-        x = gfx.P(x0)
-        cv2.rectangle(canvas, (x - gfx.P(6), gfx.P(455 - 112.5 - 6)), (x + gfx.P(306), gfx.P(455 + 112.5 + 6)),
-                      (0.85 * a * ky, 0.70 * a * ky, 0.42 * a * ky), max(1, gfx.P(3)), cv2.LINE_AA)
-
-
-f.draw(filmstrip_l2, T_STRIP, T_L3 + 0.3, z=12)
-f.scene(T_TRI + 1.2, "الوجه نفسه", "ثلاث نسخ متطابقة من اللقطة نفسها، تحت كل منها سؤالها، ثم تنزلق فتصير وجهًا واحدًا.")
-f.scene(T_FILL + 0.6, "ما قبله", "شريط أفقي يقرأ من اليمين: كل وجه بعد لقطته، وتضيء اللقطات التي «ملأته».")
-
-
-# ------------------------------------------------------------------ l3: the image does not lie, the order does
-f.video("mixkit:2860", T_L3, T_L4 - T_L3 + 0.2, src_in=1.0, grade="silver_dark", rect=(0, 0, 1920, 1080), z=3,
-        opacity=0.22, fade=(0.6, 0.4), extra_vf="gblur=sigma=5", zoom=(1.08, 1.0))
-f.amb(T_L3, T_L4, "reel", db=-31, fade=(0.6, 0.4))
-f.sfx(T_SWAP - 0.05, "snip", db=-12)
-
-
-def l3(c, t, p):
-    a = env2(t, T_L3, T_L4 + 0.1, 0.45, 0.4)
-    words(c, ph("l3", 0).text, 960, 175, t, ph("l3", 0).at - 0.05, 88, "amiri-b", CREAM, a)
-    words(c, ph("l3", 1).text, 960, 810, t, ph("l3", 1).at - 0.05, 88, "amiri-b", GOLD, a)
-    face = sk_still(FACE[0], FACE[1], 440, 330, "silver")
-    fire = sk_still("mixkit:22730", 2.6, 440, 330, "silver")
-    k = ramp(t, T_SWAP, T_SWAP + 1.1, CAMERA)
-    xr, xl = 1215, 705                                        # right shown first (RTL)
-    for img, x0, x1, dy in ((fire, xr, xl, -70), (face, xl, xr, 70)):
-        x = lerp(x0, x1, k)
-        y = 490 + dy * math.sin(math.pi * k)
-        shadow(c, x, y, 440, 330, a, 6)
-        put_img(c, img, x, y, 440, 330, a)
-    # the splice between them
-    sa = a * (1 - 0.7 * math.sin(math.pi * k))
-    c.drawLine(960, 300, 960, 680, paint(RED, 0.55 * sa, stroke=2))
-
-
-f.sk(l3, T_L3, T_L4 + 0.1, z=10)
-f.scene(T_SWAP + 1.4, "الترتيب", "«الصورة لا تكذب… لكنّ الترتيب يفعل»: لقطتان تتبادلان المكان على وصلة حمراء.")
-
-
-# ------------------------------------------------------------------ l4: the same trick, today
-f.video("mixkit:100283", T_L4, T_NOW - T_L4, src_in=4.2, grade="silver", rect=WIN, z=5, fade=(0.3, 0.0))
-f.draw(gfx.dirt(WIN, 5, 0.9), T_L4, T_NOW, z=30)
-f.video("mixkit:100300", T_NOW, T_CARD_A + 0.7 - T_NOW, src_in=1.0, grade="screen_cold", z=5, fade=(0.0, 0.6),
-        zoom=(1.0, 1.06))
-f.video("mixkit:100300", T_CARD_A, T_L5 + 0.4 - T_CARD_A, src_in=1.0 + (T_CARD_A - T_NOW), grade="screen_cold", z=4,
-        fade=(0.5, 0.4), opacity=0.55, extra_vf="gblur=sigma=16", zoom=(1.06, 1.1))
-f.sfx(T_NOW, "projector_stop", db=-20)
-f.sfx(T_NOW + 0.35, "notif", db=-20)
-f.sfx(T_NOW + 0.9, "notif:47", db=-24)
-f.amb(T_NOW, T_STOP, "hum", db=-36, fade=(0.5, 0.1))
-f.scene(T_NOW - 0.5, "جمهور الأمس", "«وهكذا يعمل خطاب التطرف…»: الجمهور القديم في نافذة الشريط.")
-f.scene(T_NOW + 0.7, "جمهور اليوم", "قطع مطابق إلى «اليوم»: جمهور حقيقي في صالة، وجوهه مضاءة بشاشات الهواتف، بالألوان الباردة.")
-
-CA, CB = 1180, 740
-
-
-def cards_l4(c, t, p):
-    a = env2(t, T_CARD_A, T_L5 + 0.25, 0.3, 0.3)
-    kc = ramp(t, T_CUT + 0.75, T_CUT + 1.35, CAMERA)           # slide together after the cut
-    xa, xb = lerp(CA, 960 + CARD_W / 2, kc), lerp(CB, 960 - CARD_W / 2, kc)
-    fire = sk_still("mixkit:22730", 3.2, CARD_W, CARD_H, "night_warm")
-    man = sk_still(STRANGER, 2.5, CARD_W, CARD_H, "day_soft")
-    man_red = sk_still(STRANGER, 2.5, CARD_W, CARD_H, RED_GRADE)
-    ke = ramp(t, T_ENEMY, T_ENEMY + 0.9)
-    for img, x, t0, lab in ((fire, xa, T_CARD_A, 0), (man, xb, T_CARD_B, 1)):
-        k = ramp(t, t0, t0 + 0.7)
-        if k <= 0:
+def cloth(c, t, hs, top, xfrom=None, mono=None, a=1.0, reveal=None, gap=0.0):
+    """The cloth stack: hs[i] effective row heights from y=top; xfrom[i] where the row's weave starts
+    (the rest has been pulled out); reveal[i] where the shuttle has woven it so far (from the right)."""
+    y = top
+    for i, (kind, h0, cols) in enumerate(ROWS):
+        h = hs[i]
+        if h < 0.4:
             continue
-        s = 0.95 + 0.05 * k + 0.02 * ramp(t, t0, t0 + 5, CAMERA)
-        shadow(c, x, 455, CARD_W, CARD_H, a * k)
-        put_img(c, img, x, 455, CARD_W, CARD_H, a * k, s, r=22)
-        if lab == 1 and ke > 0:
-            put_img(c, man_red, x, 455, CARD_W, CARD_H, a * k * ke, s, r=22)
-        rrect(c, x - CARD_W * s / 2, 455 - CARD_H * s / 2, CARD_W * s, CARD_H * s, 22, paint("#e8e2d6", 0.22 * a * k, stroke=1.5))
-        la = a * k * (1 - ke)
-        draw_icon(c, "check", x + 62, 866, 30, CREAM, ramp(t, t0 + 0.3, t0 + 0.9), 3.2, la)
-        text(c, "حقيقية", x - 14, 866, 34, "tajawal-m", CREAM, la)
-    # the cut: scissors run down the gap, leaving a dashed line, then a red splice
-    kk = ramp(t, T_CUT, T_CUT + 0.8, bezier(0.4, 0, 0.6, 1))
-    if T_CUT <= t < T_CUT + 1.4:
-        y = lerp(70, 860, kk)
-        dash = skia.Paint(AntiAlias=True)
-        dash.setColor4f(C(CREAM, 0.7 * a * (1 - kc)))
-        dash.setStyle(skia.Paint.kStroke_Style)
-        dash.setStrokeWidth(2.2)
-        dash.setPathEffect(skia.DashPathEffect.Make([14, 10], 0))
-        c.drawLine(960, 70, 960, y, dash)
-        scissors(c, 960, y, a * (1 - kc))
-    if kc > 0:
-        c.drawLine(960, 455 - CARD_H / 2, 960, 455 + CARD_H / 2, paint(RED, 0.9 * a * kc, stroke=4))
-        glow(c, 960, 455, 240 * kc, RED, 0.25 * a * kc)
-    if ke > 0:
-        rrect(c, xb - CARD_W / 2 - 6, 455 - CARD_H / 2 - 6, CARD_W + 12, CARD_H + 12, 26, paint(RED, 0.5 * a * ke, stroke=3, blur=6))
+        x_a = max(X0, xfrom[i] if xfrom else X0, reveal[i] if reveal else X0)
+        if x_a < X1 - 1:
+            c.save()
+            c.clipRect(skia.Rect.MakeLTRB(x_a, y - 1, X1 + 1, y + h + 1))
+            motif(c, kind, cols, y, h, mono[i] if mono else 0.0, a)
+            c.restore()
+        if xfrom and xfrom[i] > X0 + 1:                    # the bare warp where the thread was pulled out
+            x = X0 + 4
+            wp = paint(WHT, 0.42 * a, stroke=1.2)
+            while x < min(xfrom[i], X1):
+                c.drawLine(x, y, x, y + h, wp)
+                x += 9
+            fx = xfrom[i]
+            for j in range(5):                              # frayed fibres at the edge
+                yy = y + h * (0.15 + 0.17 * j)
+                c.drawLine(fx, yy, fx - 6 - 5 * ((j * 7) % 3), yy + 3 * math.sin(t * 3 + j),
+                           paint(THREAD_COL.get(i, WHT), 0.7 * a, stroke=1.1))
+        y += h + gap
+    # warp texture over the whole cloth
+    tot = sum(hs)
+    if tot > 1 and gap < 0.5:
+        x = X0 + 3
+        wp = paint("#000000", 0.05 * a, stroke=1)
+        while x < X1:
+            c.drawLine(x, top, x, top + tot, wp)
+            x += 7
+    return top + tot
 
 
-def scissors(c, x, y, a):
-    if a <= 0:
-        return
+def row_center(hs, top, i, gap=0.0):
+    return top + sum(hs[:i]) + gap * sum(1 for h in hs[:i] if h >= 0.4) + hs[i] / 2
+
+
+def background(c, t):
+    c.drawColor(C(INK))
+    c.drawRect(skia.Rect.MakeXYWH(-400, -400, 2720, 1880),
+               paint(shader=rad(960, 260, 1250, [(0, "#3A2A1C", 0.95), (0.55, "#17110C", 0.9), (1, INK, 1.0)])))
+
+
+def hook_glyph(c, x, y, a, rot=0.0):
     c.save()
     c.translate(x, y)
-    c.rotate(90)
-    p_ = paint(CREAM, a, stroke=3)
-    c.drawCircle(-26, -12, 10, p_)
-    c.drawCircle(-26, 12, 10, p_)
-    c.drawLine(-17, -8, 26, 6, p_)
-    c.drawLine(-17, 8, 26, -6, p_)
+    c.rotate(rot)
+    c.scale(1.5, 1.5)
+    p_ = paint(STEEL, a, stroke=2.4)
+    pth = skia.Path()
+    pth.moveTo(0, -16); pth.lineTo(0, 8); pth.quadTo(0, 22, -10, 22); pth.quadTo(-19, 21, -19, 9)
+    c.drawPath(pth, p_)
+    c.drawLine(-19, 9, -14, 15, paint(STEEL, a, stroke=2.0))
+    c.drawCircle(0, -19, 3.2, paint(STEEL, a, stroke=1.6))
     c.restore()
 
 
-f.sk(cards_l4, T_CARD_A, T_L5 + 0.25, z=10)
-f.sfx(T_CARD_A + 0.1, "paper_slide", db=-24)
-f.sfx(T_CARD_B + 0.1, "paper_slide:7", db=-24)
-f.sfx(T_CUT + 0.25, "snip", db=-10)
-f.sfx(T_CUT + 0.8, "snip:9", db=-14)
-f.sfx(T_ENEMY + 0.05, "low_hit", db=-9)
-f.scene(T_CARD_B + 0.9, "لقطتان حقيقيتان", "بطاقتا مقطع عموديتان: نار، ووجه رجل هادئ، تحت كل منهما «حقيقية».")
-f.scene(T_ENEMY + 0.9, "القص", "مقص يمر بينهما، فتلتصقان بوصلة حمراء، ويحمرّ الوجه: «يصنع عدوًّا».")
-
-
-# ------------------------------------------------------------------ l5: the viewer
-CX6 = 560
-CARD6 = (CX6 - CARD_W / 2, 95, CARD_W, CARD_H)
-f.video("mixkit:144", T_L5, T_STOP + 0.02 - T_L5, src_in=1.5, grade=COLD_RED, z=3, fade=(0.4, 0.0), zoom=(1.04, 1.1),
-        pan=((0.04, 0), (0.06, 0)))
-f.video("mixkit:22730", T_L5, T_STR - T_L5 + 0.15, src_in=4.0, grade="night_warm", rect=CARD6, z=6, fade=(0.3, 0.15))
-STR_IN = max(0.1, 5.0 - (T_STOP - T_STR) * 0.8)   # so the freeze lands on the pensive face (src ≈ 5 s), not on the hands
-f.video(STRANGER, T_STR, T_STOP + 0.02 - T_STR, src_in=STR_IN, grade=RED_GRADE, rect=CARD6, z=6, fade=(0.15, 0.0),
-        zoom=(1.0, 1.14), speed=0.8)
-
-
-def card6_frame(c, t, p):
-    a = env2(t, T_L5, T_REW + 0.05, 0.3, 0.0)
-    rrect(c, CARD6[0] - 3, CARD6[1] - 3, CARD_W + 6, CARD_H + 6, 6, paint("#e8e2d6", 0.3 * a, stroke=2))
-    kr = ramp(t, T_STR, T_STOP, bezier(0.5, 0, 0.8, 1))
-    rrect(c, CARD6[0] - 8, CARD6[1] - 8, CARD_W + 16, CARD_H + 16, 10, paint(RED, 0.45 * a * kr, stroke=4, blur=8))
-
-
-def card6_shadow(c, t, p):
-    a = env2(t, T_L5, T_REW + 0.05, 0.3, 0.0)
-    shadow(c, CX6, 455, CARD_W, CARD_H, a, 6)
-
-
-f.sk(card6_shadow, T_L5, T_OPEN + 0.05, z=5)
-f.sk(card6_frame, T_L5, T_OPEN + 0.05, z=7)
-
-
-def red_pulse(canvas, t, p):
-    k = ramp(t, T_STR, T_STOP, bezier(0.5, 0, 0.9, 1))
-    if k <= 0:
+def bubble(c, x, y, msg, a):
+    if a <= 0.01:
         return
-    beat = 0.5 + 0.5 * math.sin((t - T_STR) * 2 * math.pi * 0.92) ** 8
-    m = gfx_vignette()
-    canvas *= 1 - (0.35 * k * (0.7 + 0.3 * beat)) * m[..., None]
-    canvas[..., 0] += 0.06 * k * beat * m
+    w_ = text_size(msg, "tajawal-m", 40)[0] + 70
+    rrect(c, x - w_ / 2 + 6, y - 38 + 12, w_, 76, 26, paint("#000000", 0.45 * a, blur=16))
+    rrect(c, x - w_ / 2, y - 38, w_, 76, 26, paint("#17191D", 0.95 * a))
+    rrect(c, x - w_ / 2, y - 38, w_, 76, 26, paint("#4A515C", 0.85 * a, stroke=1.5))
+    tail = path([(x + w_ / 2 - 56, y + 36), (x + w_ / 2 - 36, y + 56), (x + w_ / 2 - 30, y + 36)], close=True)
+    c.drawPath(tail, paint("#17191D", 0.95 * a))
+    text(c, msg, x, y + 1, 40, "tajawal-m", CREAM, a)
 
 
-_VIG = {}
+# ------------------------------------------------------------------ the figure (one continuous thread)
+def _resample(pts, n):
+    pts = np.asarray(pts, np.float32)
+    seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+    s = np.linspace(0, seg[-1], n)
+    return np.stack([np.interp(s, seg, pts[:, 0]), np.interp(s, seg, pts[:, 1])], 1)
 
 
-def gfx_vignette():
-    if "m" not in _VIG:
-        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-        d = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2)
-        _VIG["m"] = np.clip((d - 0.45) / 0.9, 0, 1) ** 1.4
-    return _VIG["m"]
+_HEAD = [(30 * math.sin(a_), -150 + 30 * math.cos(a_)) for a_ in np.linspace(0, 2 * math.pi, 40)]
+PARTS = [[(-46, 185), (0, 40), (46, 185)],                         # legs
+         [(0, -120), (0, 40)],                                     # body
+         _HEAD,                                                    # head (a loop)
+         [(-84, -12), (-48, -66), (0, -92), (48, -66), (84, -12)]]   # arms, raised like a puppet's
+_LEN = [float(np.sum(np.linalg.norm(np.diff(np.asarray(p_), axis=0), axis=1))) for p_ in PARTS]
+_N = [max(12, int(260 * l_ / sum(_LEN))) for l_ in _LEN]
+FIG = [_resample(p_, n) for p_, n in zip(PARTS, _N)]
+_cum = np.r_[0, np.cumsum(_LEN)] / sum(_LEN)
+LINE = [np.stack([np.linspace(X0 + WC * _cum[j], X0 + WC * _cum[j + 1], n), np.zeros(n)], 1)
+        for j, n in enumerate(_N)]
 
 
-f.draw(red_pulse, T_STR, T_STOP, z=40)
-f.amb(T_L5, T_STR + 0.3, "fire", db=-27, fade=(0.3, 0.4))
-f.amb(T_STR, T_STOP, "heartbeat_slow", db=-19, fade=(0.6, 0.05))
-f.sfx(T_STOP - 2.2, "riser", db=-26)
-f.scene(T_L5 + 0.9, "المشاهِد", "يدا المشاهِد على هاتفه، والمقطع العمودي يعرض نارًا: «مشهد يشعل غضبك».")
-f.scene(ph("l5", 2).at + 0.5, "الكراهية", "ثم وجه الغريب بالأحمر يقترب، ونبض قلب: «فتكره إنسانًا… لم تكلمه يومًا».")
+def swing(t):
+    k = ramp(t, T_STRING[0], T_STRING[1])
+    damp = 1 - ramp(t, T_CUT, T_CUT + 1.6)
+    return math.radians(2.4) * math.sin(2 * math.pi * (t - T_STRING[0]) / 3.4) * k * damp
 
 
-# ------------------------------------------------------------------ l6: stop the screening
-T_FRZ_SRC = STR_IN + (T_STOP - T_STR) * 0.8
+def _rot(pt, th, o):
+    dx, dy = pt[0] - o[0], pt[1] - o[1]
+    cs, sn = math.cos(th), math.sin(th)
+    return (o[0] + dx * cs - dy * sn, o[1] + dx * sn + dy * cs)
 
 
-_ZM = {}
-
-
-def zoomed(img, z):
-    key = (id(img), z)
-    if key not in _ZM:
-        h_, w_ = img.shape[:2]
-        M = np.float32([[z, 0, (1 - z) * w_ / 2], [0, z, (1 - z) * h_ / 2]])
-        _ZM[key] = cv2.warpAffine(img, M, (w_, h_), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-    return _ZM[key]
-
-
-def freeze(canvas, t, p):
-    bg = gfx.still("mixkit:144", 1.5 + (T_STOP - T_L5), 1920, 1080, GRAY)
-    k = ramp(t, T_STOP, T_STOP + 0.6)
-    canvas[:] = bg * (1 - 0.25 * k)
-    fr = zoomed(gfx.still(STRANGER, T_FRZ_SRC, CARD_W, CARD_H, RED_GRADE), 1.14)
-    gray = zoomed(gfx.still(STRANGER, T_FRZ_SRC, CARD_W, CARD_H, GRAY), 1.14)
-    gfx.put(canvas, fr * (1 - k) + gray * k, CX6, 455, 1.0)
-
-
-f.draw(freeze, T_STOP, T_REW, z=8)
-
-
-def l6_text(c, t, p):
-    a = env2(t, T_STOP, T_REW + 0.1, 0.2, 0.3)
-    c.drawRect(skia.Rect.MakeXYWH(0, 0, 1920, 1080), paint("#000000", 0.45 * a))
-    words(c, L["l6"].text, 1220, 455, t, L["l6"].at - 0.05, 108, "amiri-b", CREAM, a, stagger=0.22)
-    # the pause mark on the frozen card
-    k = ramp(t, T_STOP, T_STOP + 0.4)
-    c.drawRect(skia.Rect.MakeXYWH(CX6 - 30, 455 - 45, 20, 90), paint(CREAM, 0.85 * a * k))
-    c.drawRect(skia.Rect.MakeXYWH(CX6 + 10, 455 - 45, 20, 90), paint(CREAM, 0.85 * a * k))
-
-
-f.sk(l6_text, T_STOP, T_REW + 0.1, z=60)
-f.sfx(T_STOP, "projector_stop", db=-9)
-f.sfx(T_STOP + 0.02, "tape", db=-16)
-f.silence(L["l6"].speechEnd + 0.15, T_REW - 0.05)
-f.scene(L["l6"].at + 0.8, "أوقف العرض", "كل شيء يتجمد ويفقد لونه، وعلامة إيقاف على المقطع، والجملة وحدها ثم صمت.")
-
-
-# ------------------------------------------------------------------ l7: ask for the whole scene
-REW_SPEED = 3.0                              # the rewind runs back from the frozen frame, fast and without the red
-f.video(STRANGER, T_REW, T_OPEN + 0.45 - T_REW, src_in=max(0.0, T_FRZ_SRC - (T_OPEN + 0.45 - T_REW) * REW_SPEED),
-        speed=REW_SPEED, grade=GRAY, rect=CARD6, z=9, reverse=True, zoom=(1.14, 1.0), fade=(0.0, 0.4))
-f.sfx(T_REW, "rewind", db=-13)
-f.video(STRANGER, T_OPEN, T_BOOK + 0.5 - T_OPEN, src_in=10.0, grade="dawn_amber", z=9, fade=(0.4, 0.5),
-        zoom=(1.0, 1.05))
-BG_FRZ = None
-
-
-def open_frame(canvas, t, p):
-    """The card opens to the whole 16:9 frame; outside it the frozen grey room remains until it is gone."""
-    k = ramp(t, T_OPEN, T_OPEN + 1.3, CAMERA)
-    bg = gfx.still("mixkit:144", 1.5 + (T_STOP - T_L5), 1920, 1080, GRAY) * 0.75
-    x0 = lerp(CARD6[0], 0, k)
-    y0 = lerp(CARD6[1], 0, k)
-    x1 = lerp(CARD6[0] + CARD_W, 1920, k)
-    y1 = lerp(CARD6[1] + CARD_H, 1080, k)
-    m = np.ones((H, W), np.float32)
-    m[gfx.P(y0):gfx.P(y1), gfx.P(x0):gfx.P(x1)] = 0
-    canvas += (bg - canvas) * m[..., None]
-
-
-f.draw(open_frame, T_REW, T_OPEN + 1.35, z=10)
-
-
-def l7_marks(c, t, p):
-    a = env2(t, T_WHO, T_BOOK + 0.3, 0.3, 0.35)
-    if a <= 0:
+def marionette(c, t, fig, a=1.0):
+    """«في يد غيرك»: a cross bar comes down out of the dark and strings take the head and both hands;
+    at «يمكن أن يُمسك» the strings are cut and the bar goes back up."""
+    if t < T_STRING[0] or a <= 0.01:
         return
-    k = ramp(t, T_WHO, T_WHO + 0.8)
-    x0, y0, x1, y1 = 250, 120, 1670, 820
-    L_ = 70 * k
-    p_ = paint(CREAM, 0.9 * a, stroke=3, cap="square")
-    for (x, y, sx, sy) in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)):
-        c.drawLine(x, y, x + sx * L_, y, p_)
-        c.drawLine(x, y, x, y + sy * L_, p_)
-    blink = 1.0 if int(t * 2) % 2 == 0 else 0.25
-    c.drawCircle(x0 + 34, y0 + 40, 9, paint(RED, a * k * blink))
-    sec = max(0.0, t - T_OPEN) + 9.4
-    tc = f"00:00:{int(sec):02d}:{int((sec % 1) * 30):02d}"
-    text(c, tc, x0 + 160, y0 + 40, 26, "mono", CREAM, 0.85 * a * k)
-    # what was cut: a timeline with a missing piece that slides back in
-    kb = ramp(t, T_CUTQ, T_CUTQ + 0.6)
-    if kb > 0:
-        bx0, bx1, by = 470, 1450, 868
-        gap0, gap1 = bx0 + 0.52 * (bx1 - bx0), bx0 + 0.68 * (bx1 - bx0)
-        ab = a * kb
-        rrect(c, bx0, by - 7, gap0 - bx0 - 4, 14, 7, paint(CREAM, 0.75 * ab))
-        rrect(c, gap1 + 4, by - 7, bx1 - gap1 - 4, 14, 7, paint(CREAM, 0.75 * ab))
-        kin = ramp(t, ph("l7", 1).end - 0.1, ph("l7", 1).end + 0.8, CAMERA)
-        rrect(c, gap0, by - 7 - 40 * (1 - kin), gap1 - gap0, 14, 7, paint(GOLD if kin > 0.98 else RED, ab * (0.4 + 0.6 * kin)))
-        if kin < 0.98:
-            rrect(c, gap0, by - 9, gap1 - gap0, 18, 8, paint(RED, 0.8 * ab, stroke=1.6))
-
-
-f.sk(l7_marks, T_WHO, T_BOOK + 0.3, z=60)
-f.video("mixkit:4723", T_BOOK, T_L8 + 0.3 - T_BOOK, src_in=0.4, grade="dawn_amber", z=11, fade=(0.5, 0.4),
-        zoom=(1.0, 1.06))
-f.sfx(T_BOOK + 0.7, "page_turn", db=-19)
-f.amb(T_REW + 0.8, T_L8, "room_tone", db=-33, fade=(0.5, 0.4))
-
-
-def report(c, t, p):
-    a = env2(t, T_REP, T_L8 + 0.2, 0.4, 0.35)
-    if a <= 0:
+    ks = ramp(t, T_STRING[0], T_STRING[1], CAMERA)
+    kg = ramp(t, T_STRING[0] + 0.15, T_STRING[0] + 0.8)
+    kcut = ramp(t, T_CUT, T_CUT + 0.9) if t >= T_CUT else 0.0
+    if kcut >= 0.999:
         return
-    c.drawRect(skia.Rect.MakeXYWH(0, 0, 1920, 1080), paint("#000000", 0.42 * a))
-    k = ramp(t, T_REP, T_REP + 0.9)
-    draw_icon(c, "shield", 960, 360, 130, CREAM, k, 4.2, a)
-    msg = disp(f.script["report"])
-    w_ = text_size(msg, "plex-m", 34)[0]
-    ka = a * ramp(t, T_REP + 0.4, T_REP + 1.0)
-    rrect(c, 960 - w_ / 2 - 40, 520 - 38, w_ + 80, 76, 38, paint("#0b0c0f", 0.72 * ka))
-    rrect(c, 960 - w_ / 2 - 40, 520 - 38, w_ + 80, 76, 38, paint(GOLD, 0.7 * ka, stroke=1.6))
-    text(c, msg, 960, 522, 34, "plex-m", CREAM, ka)
+    up = 340 * ramp(t, T_CUT + 0.1, T_CUT + 1.1, bezier(0.5, 0, 0.9, 1)) if t >= T_CUT else 0.0
+    by = lerp(-110, BAR_Y, ks) - up
+    th = swing(t) * 1.6
+    o = (FX, by)
+    B = [_rot((FX - 118, by), th, o), _rot((FX, by + 34), th, o), _rot((FX + 118, by), th, o)]
+    P = [tuple(fig[3][0]), tuple(fig[2][np.argmin(fig[2][:, 1])]), tuple(fig[3][-1])]
+    sp = paint("#D8D2C6", 0.85 * a * (1 - kcut), stroke=1.6)
+    for (px, py), (bx, by_) in zip(P, B):
+        if kcut <= 0:
+            c.drawLine(px, py, lerp(px, bx, kg), lerp(py, by_, kg), sp)
+        else:                                   # cut 40 % above the figure: the ends fly up and fall
+            mx, my = lerp(px, bx, 0.4), lerp(py, by_ + up, 0.4)
+            c.drawLine(mx, my - up, bx, by_, sp)
+            lo = skia.Path()
+            lo.moveTo(px, py)
+            lo.quadTo(lerp(px, mx, 0.5) + 18 * kcut, lerp(py, my, 0.5) + 30 * kcut,
+                      lerp(mx, px, 0.5 * kcut) + 26 * kcut, lerp(my, py, 0.6 * kcut) + 40 * kcut)
+            c.drawPath(lo, sp)
+    # the bar itself (dark steel, held by an unseen hand)
+    c.save()
+    c.translate(FX, by)
+    c.rotate(math.degrees(th))
+    ab = a * (1 - kcut)
+    glow(c, 0, 0, 210, "#8FA0B4", 0.10 * ab)
+    for x_, y_, w_, h_ in ((-130, -8, 260, 16), (-8, -50, 16, 100)):
+        rrect(c, x_, y_, w_, h_, 8, paint(shader=lin((0, y_), (0, y_ + h_), [
+            (0, "#8A929C", ab), (0.5, "#5A616B", ab), (1, "#353A41", ab)])))
+        rrect(c, x_, y_, w_, h_, 8, paint("#C9D0D8", 0.5 * ab, stroke=1.0))
+    c.restore()
 
 
-f.sk(report, T_REP, T_L8 + 0.2, z=62)
-f.sfx(T_REP + 0.4, "click:5", db=-24)
-f.scene(T_OPEN + 1.6, "المشهد كاملًا", "رجوع سريع، ثم ينفتح المقطع إلى الإطار كله بالألوان: الرجل يفكر في لعبة ويبتسم.")
-f.scene(ph("l7", 1).at + 0.9, "ما قُصّ منه", "إطار كاميرا ومؤقت، وشريط زمني تعود إليه القطعة المقصوصة ذهبية.")
-f.scene(T_REP + 1.2, "المصادر الرسمية", "كتاب يُقلَّب بضوء دافئ، ثم درع ووسيلة البلاغ: «كلنا أمن» و990.")
+def figure_pts(t, fy):
+    th = swing(t)
+    cs, sn = math.cos(th), math.sin(th)
+    out = []
+    for P_ in FIG:
+        x, y = P_[:, 0] + FX, P_[:, 1] + fy
+        dx, dy = x - PIVOT[0], y - PIVOT[1]
+        out.append(np.stack([PIVOT[0] + dx * cs - dy * sn, PIVOT[1] + dx * sn + dy * cs], 1))
+    return out
 
 
-# ------------------------------------------------------------------ l8: the whole frame
-f.video("mixkit:4537", T_L8, T_WORK + 0.4 - T_L8, src_in=4.0, grade="dawn_amber", z=13, fade=(0.3, 0.4),
-        zoom=(1.06, 1.0))
+def morph(A, B, k, lift=60.0, stagger=0.0):
+    """Point-to-point morph, part by part (stagger > 0: legs first, then body, head, arms)."""
+    out = []
+    n = len(A)
+    for j, (a_, b_) in enumerate(zip(A, B)):
+        kj = clamp((k - j * stagger) / max(1e-6, 1 - (n - 1) * stagger)) if stagger else k
+        kj = CAMERA(kj) if stagger else kj
+        m = a_ + (b_ - a_) * kj
+        m[:, 1] -= lift * math.sin(math.pi * kj) * np.linspace(0.6, 1.0, len(m))
+        out.append(m)
+    return out
 
 
-def widen(canvas, t, p):
-    k = ramp(t, T_WIDE, T_WIDE + 1.5, CAMERA)
-    w = lerp(CARD_W, 1920, k)
-    h = lerp(CARD_H, 1080, k)
-    cy = lerp(455, 540, k)
-    gfx.black_outside(canvas, (960 - w / 2, cy - h / 2, w, h), 0.94)
+def draw_parts(c, parts, color, a, width=4.6):
+    for P_ in parts:
+        c.drawPath(path([tuple(q) for q in P_]), paint(color, a, stroke=width))
+    for P_ in parts:
+        c.drawPath(path([tuple(q) for q in P_]), paint(color, 0.18 * a, stroke=width * 3.2, blur=4))
 
 
-f.draw(widen, T_L8, T_WIDE + 1.55, z=14)
+def fig_y(t):
+    return FY0 + 22 * ramp(t, T_CUT + 0.1, T_CUT + 0.8, CAMERA)
 
 
-def widen_edge(c, t, p):
-    k = ramp(t, T_WIDE, T_WIDE + 1.5, CAMERA)
-    a = env2(t, T_L8, T_WIDE + 1.55, 0.3, 0.2) * (1 - k)
-    w, h = lerp(CARD_W, 1920, k), lerp(CARD_H, 1080, k)
-    cy = lerp(455, 540, k)
-    rrect(c, 960 - w / 2, cy - h / 2, w, h, 22 * (1 - k), paint(GOLD, 0.6 * a, stroke=2))
+# ------------------------------------------------------------------ the tent (belonging)
+_RNG = np.random.default_rng(66)
+STARS = [(float(_RNG.uniform(0, 1920)), float(_RNG.uniform(0, 520) ** 1.0), float(_RNG.uniform(0.6, 2.0)),
+          float(_RNG.uniform(0, 6.28))) for _ in range(150)]
+VALANCE = [(440, 548), (560, 508), (760, 526), (960, 492), (1160, 526), (1360, 508), (1480, 548)]
+ROOF = [(300, 702), (372, 540), (560, 428), (760, 470), (960, 398), (1160, 470), (1360, 428), (1548, 540), (1620, 702)]
 
 
-f.sk(widen_edge, T_L8, T_WIDE + 1.55, z=15)
-f.video("mixkit:4872", T_WORK, T_LAND + 0.4 - T_WORK, src_in=5.5, grade="day_soft", z=16, fade=(0.4, 0.4),
-        zoom=(1.0, 1.05))
-f.video("mixkit:4285", T_LAND, T_DUNE + 0.5 - T_LAND, src_in=2.5, grade="dawn_amber", z=17, fade=(0.45, 0.5))
-f.video("mixkit:4149", T_DUNE, T_L9 + 0.6 - T_DUNE, src_in=0.8, grade="dawn_amber", z=18, fade=(0.5, 0.6),
-        zoom=(1.14, 1.0))
-f.post.set(T_L8, T_L9, grain=0.022, vignette=0.26)
-f.amb(T_L8, T_LAND + 0.4, "birds", db=-31, fade=(0.8, 0.6))
-f.amb(T_LAND, END + 0.6, "wind_soft", db=-25, fade=(1.2, 1.5))
-f.sfx(T_WIDE - 0.1, "whoosh", db=-24)
-f.scene(T_WIDE + 0.7, "الإطار كله", "البطاقة العمودية تتسع إلى الإطار الأفقي كله: صديقان يضحكان: «يصير الغريب جارًا».")
-f.scene(T_WORK + 0.9, "الخلاف رأي", "زميلان يتحاوران ويبتسمان: «والخلاف رأيًا».")
-f.scene(T_DUNE + 1.0, "الوطن أوسع", "صحراء واسعة وقافلة إبل ثم كثبان ذهبية، والكاميرا تبتعد: «أوسع من كل مقطع».")
+def smooth(pts, n=12):
+    out = []
+    for (x0_, y0_), (x1_, y1_) in zip(pts[:-1], pts[1:]):
+        for k in range(n):
+            u = k / n
+            out.append((x0_ + (x1_ - x0_) * u, y0_ + (y1_ - y0_) * (0.5 - 0.5 * math.cos(math.pi * u))))
+    out.append(pts[-1])
+    return out
 
 
-# ------------------------------------------------------------------ l9: the space between two images
-def l9(c, t, p):
-    a = env2(t, T_L9, END + 0.1, 0.6, 0.0)
-    c.drawColor(C(INK, a))
-    boy = sk_still("mixkit:4720", 1.6, 520, 390, "silver")
-    face = sk_still(FACE[0], FACE[1], 520, 390, "silver")
-    k1 = ramp(t, ph("l9", 1).at - 0.4, ph("l9", 1).at + 1.6, CAMERA)
-    sep = 330 + 26 * k1
-    for img, x in ((boy, 960 + sep), (face, 960 - sep)):
-        shadow(c, x, 480, 520, 390, a, 6)
-        put_img(c, img, x, 480, 520, 390, a * 0.92)
-    kg = ramp(t, ph("l9", 0).at + 0.6, ph("l9", 0).end + 0.4)
-    hh = 390 * kg
-    c.drawRect(skia.Rect.MakeXYWH(960 - 2, 480 - hh / 2, 4, hh), paint(GOLD, 0.9 * a))
-    glow(c, 960, 480, (140 + 90 * k1) * kg, GOLD, (0.28 + 0.2 * k1) * a)
-    words(c, ph("l9", 0).text, 960, 175, t, ph("l9", 0).at - 0.05, 84, "amiri", CREAM, a)
-    words(c, ph("l9", 1).text, 960, 805, t, ph("l9", 1).at - 0.05, 96, "amiri-b", GOLD, a, stagger=0.2)
+def tent_back(c, t, a):
+    c.drawRect(skia.Rect.MakeXYWH(0, 0, 1920, 1080), paint(shader=lin((0, 0), (0, 720), [
+        (0, "#060912", a), (0.55, "#161326", a), (0.9, "#3B2618", a), (1, "#4A2E1B", a)])))
+    for x, y, r, ph_ in STARS:
+        tw = 0.55 + 0.45 * math.sin(t * 1.3 + ph_)
+        c.drawCircle(x, y, r * 0.8, paint("#F4EEDF", a * 0.75 * tw * (1 - y / 700)))
+    dunes = [(0, 650)] + [(x, 628 + 16 * math.sin(x / 210) + 10 * math.sin(x / 77)) for x in range(0, 1961, 40)] + [(1920, 1080), (0, 1080)]
+    c.drawPath(path(dunes, close=True), paint("#1B120C", a))
+    for x, s in ((170, 0.24), (300, 0.17), (1650, 0.2), (1790, 0.15), (1480, 0.12)):
+        y = 640
+        tp = [(x - 110 * s, y), (x - 60 * s, y - 70 * s), (x, y - 90 * s), (x + 60 * s, y - 70 * s), (x + 110 * s, y)]
+        c.drawPath(path(tp, close=True), paint("#0E0907", a))
+        glow(c, x, y - 18 * s, 60 * s, "#F0A050", 0.45 * a)
+        c.drawCircle(x, y - 16 * s, 2.2, paint("#FFD9A0", 0.9 * a))
+    c.drawRect(skia.Rect.MakeLTRB(0, 702, 1920, 1080), paint(shader=lin((0, 702), (0, 1080), [
+        (0, "#1A120C", a), (1, "#0A0705", a)])))
+    # the lit interior behind the cloth
+    inner = [(452, 702)] + smooth(VALANCE) + [(1468, 702)]
+    c.drawPath(path(inner, close=True), paint(shader=rad(960, 650, 620, [
+        (0, "#E89A4A", 0.85 * a), (0.5, "#9A5426", 0.75 * a), (1, "#3A1E10", 0.9 * a)])))
 
 
-f.sk(l9, T_L9, END + 0.1, z=30)
-f.amb(T_L9, END, "room_tone", db=-35, fade=(0.6, 0.8))
-f.sfx(ph("l9", 1).at - 1.5, "reverse_swell", db=-25)
-f.scene(ph("l9", 1).at + 1.6, "المسافة", "اللقطتان الأوليان متجاورتان، وبينهما خط ذهبي يتسع: «لا تسلّمها إلا لعقلك».")
+def tent_front(c, t, a):
+    if a <= 0.01:
+        return
+    body = smooth(ROOF) + list(reversed([(452, 702)] + smooth(VALANCE) + [(1468, 702)]))
+    c.drawPath(path(body, close=True), paint("#120D0A", a))
+    for x in range(330, 1620, 26):                     # the black goat-hair strips of the roof
+        c.drawLine(x, 380, x + 8, 720, paint("#241A14", 0.35 * a, stroke=1.2))
+    c.save()
+    c.clipPath(path(body, close=True), skia.ClipOp.kDifference, True)
+    c.restore()
+    val = smooth(VALANCE)
+    c.drawPath(path(val), paint("#2A1D14", a, stroke=10, cap="butt"))
+    for i in range(0, len(val), 2):                      # fringe of the valance
+        x, y = val[i]
+        c.drawLine(x, y + 4, x, y + 16, paint(RED, 0.8 * a, stroke=2))
+    for x in (560, 960, 1360):                         # poles
+        y0_ = min(yv for xv, yv in smooth(VALANCE) if abs(xv - x) < 30)
+        c.drawLine(x, y0_, x, 702, paint("#1A120D", a, stroke=7))
+    # fire in front, people around it
+    glow(c, 960, 770, 330, "#F09440", 0.42 * a)
+    for i, (dx, hh, col) in enumerate(((-14, 46, "#E0662A"), (10, 58, "#F2A040"), (0, 34, "#FFD98A"))):
+        fl = hh * (0.85 + 0.15 * math.sin(t * 9 + i * 2.1) + 0.08 * math.sin(t * 23 + i))
+        pth = skia.Path()
+        pth.moveTo(960 + dx - 16, 792); pth.quadTo(960 + dx - 14, 792 - fl * 0.6, 960 + dx + 2 * math.sin(t * 6 + i), 792 - fl)
+        pth.quadTo(960 + dx + 14, 792 - fl * 0.6, 960 + dx + 16, 792); pth.close()
+        c.drawPath(pth, paint(col, 0.9 * a))
+    c.drawPath(path([(920, 796), (1000, 788)]), paint("#3A2416", a, stroke=6))
+    c.drawPath(path([(924, 788), (996, 798)]), paint("#2E1C11", a, stroke=6))
+    for x, s in ((800, 1.0), (1120, 0.95), (690, 0.8), (1235, 0.82)):
+        y = 800
+        c.drawCircle(x, y - 70 * s, 15 * s, paint("#0B0806", a))
+        bod = skia.Path()
+        bod.moveTo(x - 30 * s, y); bod.quadTo(x - 26 * s, y - 52 * s, x, y - 54 * s)
+        bod.quadTo(x + 26 * s, y - 52 * s, x + 30 * s, y); bod.close()
+        c.drawPath(bod, paint("#0B0806", a))
+
+
+# ------------------------------------------------------------------ the whole scene, frame by frame
+def pull_state(t):
+    """kp per labelled row (0..1) during the pulls."""
+    return {r: ramp(t, p0, p1, bezier(0.45, 0, 0.55, 1)) for r, _, p0, p1, _, _ in PULLS}
+
+
+def camera(t):
+    y5 = 470 - HC / 2 + sum(r[1] for r in ROWS[:FAMILY]) + ROWS[FAMILY][1] / 2
+    k = ramp(t, T_BACK0, T_BACK1, CAMERA)
+    z = lerp(3.1, 1.0, k)
+    cx = lerp(X1 + 10, 960, k)
+    cy = lerp(y5 + 10, 480, k)
+    dx, dy, dz = drift(t, 4, 0.05, 6)
+    return z + dz, cx + dx / z, cy + dy / z
+
+
+def scene(c, t, p):
+    kt = ramp(t, *T_TENT, CAMERA) if t >= T_TENT[0] else 0.0
+    if kt < 1:
+        background(c, t)
+    if kt > 0:
+        tent_back(c, t, kt)
+    z, cx, cy = camera(t)
+    with cam(c, z, cx, cy):
+        if t < T_L5 - 0.05:
+            phase_pull(c, t)
+        else:
+            phase_rebuild(c, t, kt)
+    if kt > 0:
+        tent_front(c, t, kt)
+    # the cold of the pulls: less colour, a blue wash, a dark hand above
+    kcold = ramp(t, PULLS[0][2], T_COLL[1], CAMERA) * (1 - ramp(t, T_KNOT, T_KNOT + 1.6))
+    if kcold > 0.01:
+        full = skia.Rect.MakeXYWH(0, 0, 1920, 1080)
+        c.drawRect(full, paint("#808080", 0.55 * kcold, blend=skia.BlendMode.kSaturation))
+        c.drawRect(full, paint("#0A1622", 0.3 * kcold))
+    kh = ramp(t, *T_HAND) * (1 - ramp(t, T_CUT, T_CUT + 1.2))
+    if kh > 0.01:
+        c.drawRect(skia.Rect.MakeXYWH(0, 0, 1920, 420), paint(shader=lin((0, 0), (0, 420), [
+            (0, "#000000", 0.8 * kh), (0.12, "#000000", 0.45 * kh), (1, "#000000", 0.0)])))
+        glow(c, FX, -40, 420, RED_D, 0.22 * kh)
+
+
+def phase_pull(c, t):
+    kp = pull_state(t)
+    lift = ramp(t, *T_LIFT, CAMERA)
+    kc = ramp(t, *T_COLL, CAMERA) if t >= T_COLL[0] else 0.0
+    hs = [h * (1 - 0.6 * kp.get(i, 0.0)) * (1 - 0.18 * lift) * (1 - kc) for i, (_, h, _) in enumerate(ROWS)]
+    cyc = 470 - 50 * lift + 3 * math.sin(t * 1.7) * lift
+    top = cyc - sum(hs) / 2
+    xfrom = [X0 + WC * kp.get(i, 0.0) for i in range(len(ROWS))]
+    c.drawRect(skia.Rect.MakeLTRB(X0 + 10, top + 24, X1 + 10, top + sum(hs) + 30),
+               paint("#000000", 0.45 * (1 - kc), blur=24))
+    cloth(c, t, hs, top, xfrom, a=1.0)
+    # l1: what the cloth is made of
+    words_ = ph("l1", 1).text.replace("،", "").replace(".", "").split()
+    labels = f.script["on_screen"][:4]
+    lens = np.cumsum([0] + [len(w_) for w_ in words_]) / sum(len(w_) for w_ in words_)
+    p1 = ph("l1", 1)
+    for wi, row, lab in zip((1, 2, 3, 4), (FAMILY, HOME, FAITH, FRIENDS), labels):
+        t0 = p1.at + (p1.end - p1.at) * lens[wi] - 0.05
+        a = ramp(t, t0, t0 + 0.4) * (1 - ramp(t, L["l2"].at + 0.2, L["l2"].at + 0.8))
+        if a > 0:
+            y = row_center(hs, top, row)
+            c.drawLine(X1 + 14, y, X1 + 14 + 30 * a, y, paint(GOLD, 0.8 * a, stroke=1.6))
+            text(c, lab, X1 + 58, y, 42, "tajawal-m", CREAM, a, ax=0.0, rise=8 * (1 - a))
+            glowr = 0.25 * a * pulse(t, t0 + 0.3, 0.4)
+            if glowr > 0.01:
+                c.drawRect(skia.Rect.MakeLTRB(X0, y - hs[row] / 2, X1, y + hs[row] / 2), paint("#FFE7B0", glowr))
+    # the loose end of the family row (the hook), then the hooks and the pulled threads
+    y5 = row_center(hs, top, FAMILY)
+    first = PULLS[0]
+    catch0 = first[1] + 0.85
+    if t < catch0 and kc <= 0:
+        tw = 10 * pulse(t, 0.75, 0.12) + 12 * pulse(t, 1.55, 0.12) + 8 * pulse(t, catch0 - 0.1, 0.15)
+        pth = skia.Path()
+        pth.moveTo(X1, y5 + 8)
+        pth.cubicTo(X1 + 18 + tw, y5 + 10, X1 + 22 + tw, y5 + 34, X1 + 8 + tw * 0.6, y5 + 46)
+        c.drawPath(pth, paint(RED, 1.0, stroke=3.2))
+        c.drawPath(pth, paint("#F0C4B0", 0.35, stroke=1.0))
+    for row, t_in, p0, p1_, (bx, by), msg in PULLS:
+        a_in = ramp(t, t_in, t_in + 0.45)
+        a_out = 1 - ramp(t, p1_ + 0.2, p1_ + 0.8)
+        a = a_in * a_out
+        if a <= 0.005:
+            continue
+        k = kp[row]
+        fly = ramp(t, p1_ + 0.1, p1_ + 0.8, bezier(0.5, 0, 0.9, 1))
+        bxx = bx + 40 * k + 220 * fly
+        byy = by - 26 + 26 * a_in - 22 * k - 150 * fly
+        yr = row_center(hs, top, row)
+        end0 = (X1 + 14, yr + 6)
+        tip_rest = (bxx, byy + 31 + 70)
+        kd = ramp(t, t_in + 0.35, t_in + 0.85)
+        hx = lerp(tip_rest[0], end0[0], kd) if k <= 0 else lerp(end0[0], bxx - 10, k)
+        hy = lerp(tip_rest[1], end0[1], kd) if k <= 0 else lerp(end0[1], byy + 31 + 60, k)
+        if fly > 0:
+            hx, hy = lerp(hx, bxx - 10, fly), lerp(hy, byy + 90, fly)
+        c.drawLine(bxx - 10, byy + 31, hx, hy - 19, paint(STEEL, 0.75 * a, stroke=1.4))
+        if t >= t_in + 0.85:                             # the thread held by the hook
+            pth = skia.Path()
+            pth.moveTo(X1, yr)
+            pth.cubicTo(X1 + 70, yr + 10 + 30 * (1 - k), hx - 20, hy + 70, hx - 6, hy + 22)
+            col = THREAD_COL[row]
+            c.drawPath(pth, paint(col, a * (1 - 0.5 * fly), stroke=3.2))
+            c.drawPath(pth, paint("#F6E6D0", 0.25 * a * (1 - fly), stroke=1.0))
+        hook_glyph(c, hx, hy, a, rot=-12 * k)
+        bubble(c, bxx, byy, msg, a)
+    # l4: the last thread becomes a person, hanging from someone else's hand
+    if kc > 0.6:
+        km = clamp((t - T_MORPH[0]) / (T_MORPH[1] - T_MORPH[0])) if t >= T_MORPH[0] else 0.0
+        line = [np.stack([P_[:, 0], np.full(len(P_), cyc)], 1) for P_ in LINE]
+        fig = figure_pts(t, FY0)
+        parts = morph(line, fig, km, lift=40, stagger=0.16) if km < 1 else fig
+        col = mixc(WHT, "#CFC8BC", km)
+        draw_parts(c, parts, col, ramp(t, T_COLL[1] - 0.3, T_COLL[1]))
+        marionette(c, t, fig)
+
+
+def phase_rebuild(c, t, kt):
+    """From «لكن الخيط…» on: the knot, the loom beam, the weave coming back, the tent."""
+    fy = fig_y(t)
+    a_beam = ramp(t, T_BEAM, T_BEAM + 0.8) * (1 - kt)
+    # the cloth: rows come back on the shuttle, stacked up from the beam
+    vs, rev = [0.0] * len(ROWS), [X1 + 1] * len(ROWS)
+    shuttle = None
+    for j, (t0, rows) in enumerate(zip(T_R, REBUILD)):
+        t_pass0 = t0 + (0.7 if j == 0 else 0.0)
+        kpass = ramp(t, t_pass0, t_pass0 + 1.0, bezier(0.4, 0, 0.6, 1)) if t >= t_pass0 else 0.0
+        kv = ramp(t, t_pass0, t_pass0 + 0.7)
+        for r in rows:
+            vs[r] = kv
+            rev[r] = lerp(X1 + 1, X0, kpass)
+        if 0 < kpass < 1:
+            shuttle = (lerp(X1 + 60, X0 - 60, kpass), rows)
+    mono_in = ramp(t, T_MONO, T_MONO + 0.8) if t >= T_MONO else 0.0
+    mono = [mono_in * (1 - ramp(t, T_COLOR + 0.07 * i, T_COLOR + 0.07 * i + 0.5)) for i in range(len(ROWS))]
+    hs = [h * v for (_, h, _), v in zip(ROWS, vs)]
+    # one colour: the rows hold the pattern but loosen apart; different colours: they close up again
+    gap = 9.0 * mono_in * (1 - ramp(t, T_HOLD - 0.1, T_HOLD + 0.5)) if t >= T_MONO else 0.0
+    nvis = sum(1 for h in hs if h >= 0.4)
+    top = BOTTOM - sum(hs) - gap * max(0, nvis - 1)
+    # the tent: the cloth becomes its inner wall
+    s = lerp(1.0, 0.5, kt)
+    c.save()
+    c.translate(lerp(CX_CLOTH, 960, kt), lerp(BOTTOM - HC / 2, 600, kt))
+    c.scale(s, s)
+    c.translate(-CX_CLOTH, -(BOTTOM - HC / 2))
+    if sum(hs) > 1:
+        c.drawRect(skia.Rect.MakeLTRB(X0 + 10, top + 24, X1 + 10, BOTTOM + 26),
+                   paint("#000000", 0.4 * (1 - kt), blur=24))
+        cloth(c, t, hs, top, None, mono, 1.0 - 0.15 * gap / 9.0, rev, gap)
+    if shuttle:
+        sx, rows = shuttle
+        sy = row_center(hs, top, rows[len(rows) // 2], gap)
+        pth = skia.Path()
+        pth.moveTo(sx - 46, sy); pth.quadTo(sx - 20, sy - 13, sx + 40, sy - 7); pth.lineTo(sx + 50, sy)
+        pth.lineTo(sx + 40, sy + 7); pth.quadTo(sx - 20, sy + 13, sx - 46, sy); pth.close()
+        c.drawPath(pth, paint("#8A5A32"))
+        c.drawPath(pth, paint(GOLD, 0.8, stroke=1.4))
+        c.drawLine(sx + 50, sy, X1, sy, paint(GOLD, 0.5, stroke=1.2))
+    # labels for what came back
+    for j, (row, icon, lab) in enumerate(((FAMILY, "people", "أهلك"), (FAITH, "book", "أهل العلم"))):
+        a = ramp(t, T_R[j] + (1.2 if j == 0 else 0.6), T_R[j] + (1.6 if j == 0 else 1.0)) * (1 - ramp(t, L["l7"].at, L["l7"].at + 0.5))
+        if a > 0 and hs[row] > 1:
+            y = row_center(hs, top, row, gap)
+            draw_icon(c, icon, X1 + 66, y, 52, GOLD, a, 2.8, a)
+            text(c, lab, X1 + 102, y, 38, "tajawal-m", CREAM, a, ax=0.0)
+    # the beam and the knot
+    if a_beam > 0:
+        c.drawRect(skia.Rect.MakeLTRB(X0 - 50, BEAM_Y + 4, X1 + 50, BEAM_Y + 34), paint("#000000", 0.4 * a_beam, blur=10))
+        rrect(c, X0 - 60, BEAM_Y, WC + 120, 26, 13, paint(shader=lin((0, BEAM_Y), (0, BEAM_Y + 26), [
+            (0, "#9C6B3E", a_beam), (0.5, "#6E4524", a_beam), (1, "#3E2614", a_beam)])))
+        for x in (X0 - 60, X1 + 34):
+            rrect(c, x, BEAM_Y - 6, 26, 38, 8, paint("#4A2E18", a_beam))
+    # the figure: hanging, knotted, then it becomes the first thread of the new weave
+    kb = ramp(t, T_R[0], T_R[0] + 0.9, CAMERA) if t >= T_R[0] else 0.0
+    a_fig = 1 - ramp(t, T_R[0] + 0.9, T_R[0] + 1.6)
+    if a_fig > 0:
+        fig = figure_pts(t, fy)
+        yline = BOTTOM - ROWS[FAMILY][1] / 2
+        line = [np.stack([P_[:, 0], np.full(len(P_), yline)], 1) for P_ in LINE]
+        parts = morph(fig, line, kb, lift=-30) if kb > 0 else fig
+        warm = ramp(t, T_KNOT + 0.4, T_KNOT + 1.4)
+        draw_parts(c, parts, mixc("#CFC8BC", GOLD, warm), a_fig)
+        if kb <= 0:
+            marionette(c, t, fig)
+        # the gold knot from the beam to his feet
+        kk = ramp(t, T_KNOT, T_KNOT + 0.9, bezier(0.3, 0, 0.5, 1)) if t >= T_KNOT else 0.0
+        if kk > 0:
+            fx_, fy_ = FX, fy + 185
+            kn = skia.Path()
+            kn.moveTo(fx_, BEAM_Y + 2)
+            kn.lineTo(fx_, fy_ + 8)
+            kn.addCircle(fx_, fy_ + 2, 8)
+            kn.moveTo(fx_ - 16, fy_ + 10); kn.quadTo(fx_, fy_ - 2, fx_ + 16, fy_ + 10)
+            c.drawPath(partial(kn, kk), paint(GOLD, a_fig, stroke=3.0))
+            glow(c, fx_, fy_ + 4, 60 * kk, GOLD, 0.35 * kk * a_fig)
+    if kb > 0 and a_fig < 1:                       # the gold thread left behind on the beam line
+        yline = BOTTOM - ROWS[FAMILY][1] / 2
+        c.drawLine(X0, yline, X1, yline, paint(GOLD, 0.8 * (1 - ramp(t, T_R[0] + 1.2, T_R[0] + 1.9)), stroke=3))
+    # the way to report, under the beam
+    ar = ramp(t, T_REP, T_REP + 0.6) * (1 - ramp(t, L["l7"].at + 0.3, L["l7"].at + 0.9))
+    if ar > 0:
+        msg = disp(f.script["report"])
+        w_ = text_size(msg, "plex-m", 34)[0]
+        y, xc = 806, CX_CLOTH + 32
+        rrect(c, xc - w_ / 2 - 44, y - 38, w_ + 88, 76, 38, paint("#0B0C0F", 0.85 * ar))
+        rrect(c, xc - w_ / 2 - 44, y - 38, w_ + 88, 76, 38, paint(GOLD, 0.7 * ar, stroke=1.6))
+        text(c, msg, xc, y + 2, 34, "plex-m", CREAM, ar)
+        draw_icon(c, "shield", xc - w_ / 2 - 86, y, 64, GOLD, ramp(t, T_REP, T_REP + 0.9), 3.2, ar)
+    # l7: a new hook tries, the weave holds
+    at = ramp(t, T_TUG, T_TUG + 0.4) * (1 - ramp(t, T_TUG + 1.5, T_TUG + 2.0))
+    if at > 0 and hs[FAMILY] > 1:
+        yr = row_center(hs, top, FAMILY, gap)
+        kd = ramp(t, T_TUG, T_TUG + 0.5)
+        ktug = math.sin(math.pi * ramp(t, T_TUG + 0.5, T_TUG + 1.3, bezier(0.4, 0, 0.6, 1)))
+        slip = ramp(t, T_TUG + 1.25, T_TUG + 1.9, bezier(0.5, 0, 0.9, 1))
+        hx = X1 + 16 + 50 * ktug + 160 * slip
+        hy = lerp(-60, yr + 6, kd) - 14 * ktug - 320 * slip
+        c.drawLine(hx, -80, hx, hy - 19, paint(STEEL, 0.75 * at, stroke=1.4))
+        if t > T_TUG + 0.5 and slip < 0.05:
+            c.drawLine(X1, yr, hx - 6, hy + 22, paint(RED, at, stroke=3.2))
+        hook_glyph(c, hx, hy, at, rot=-10 * ktug + 40 * slip)
+    c.restore()
+
+
+f.sk(scene, 0, END + 0.1, z=5, opaque=True)
+f.post.set(PULLS[0][2], T_KNOT + 1.0, grain=0.06, vignette=0.46)
+f.post.set(T_TENT[0], END, grain=0.035, vignette=0.3)
+
+
+# ------------------------------------------------------------------ big lines (no captions for these)
+def l5_text(c, t, p):
+    a = ramp(t, T_L5 - 0.1, T_L5 + 0.3) * (1 - ramp(t, T_L6 - 0.5, T_L6 - 0.05))
+    words(c, ph("l5", 0).text, 600, 420, t, ph("l5", 0).at - 0.05, 74, "amiri", CREAM, a)
+    words(c, ph("l5", 1).text, 600, 548, t, ph("l5", 1).at - 0.05, 100, "amiri-b", GOLD, a, stagger=0.2)
+
+
+def l8_text(c, t, p):
+    a = ramp(t, T_L8 - 0.1, T_L8 + 0.3)
+    words(c, ph("l8", 0).text, 960, 150, t, ph("l8", 0).at - 0.05, 76, "amiri", CREAM, a, shadow=0.6)
+    words(c, ph("l8", 1).text, 960, 905, t, ph("l8", 1).at - 0.05, 96, "amiri-b", GOLD, a, stagger=0.2, shadow=0.6)
+
+
+f.sk(l5_text, T_L5 - 0.1, T_L6, z=60)
+f.sk(l8_text, T_L8 - 0.1, END + 0.1, z=60)
+
+# ------------------------------------------------------------------ sound (no music: effects and silence)
+f.amb(0.0, T_L5, "room_tone", db=-34, fade=(0.6, 0.8))
+f.sfx(0.05, "swish:3", db=-27)
+f.amb(0.62, 1.0, "creak", db=-22, fade=(0.05, 0.1))
+f.amb(1.42, 1.85, "creak", db=-23, fade=(0.05, 0.1))
+f.sfx(T_BACK0, "swish:5", db=-28)
+p1 = ph("l1", 1)
+for wi in range(1, 5):
+    f.sfx(p1.at + (p1.end - p1.at) * wi / 5.2, f"tap:{40 + wi}", db=-33)
+for j, (row, t_in, p0, p1_, _, _) in enumerate(PULLS):
+    f.sfx(t_in + 0.05, f"notif:{45 + 2 * j}", db=-22)
+    f.sfx(t_in + 0.85, f"click:{7 + j}", db=-27)
+    f.amb(p0, p1_, "creak", db=-19 + (1 if j == 0 else 0), fade=(0.15, 0.25))
+    f.sfx(p1_ - 0.05, f"swish:{11 + j}", db=-25)
+f.sfx(ph("l3", 2).at - 0.2, "low_hit", db=-17)
+f.amb(L["l4"].at - 0.4, T_KNOT, "night_wind", db=-31, fade=(1.0, 0.8))
+f.sfx(T_COLL[0], "swish:21", db=-24)
+f.sfx(T_MORPH[1] - 1.5, "reverse_swell", db=-23)
+f.amb(T_STRING[0], T_CUT, "creak", db=-29, fade=(0.6, 0.2))
+f.silence(L["l4"].speechEnd + 0.15, T_L5 - 0.2)
+f.sfx(T_KNOT - 0.9, "reverse_swell:4", db=-24)
+f.sfx(T_KNOT + 0.85, "loom_beat", db=-15)
+f.sfx(T_CUT, "snip", db=-13)
+f.sfx(T_CUT + 0.75, "impact_soft", db=-21)
+f.amb(T_L5 + 0.5, T_TENT[0], "room_tone", db=-35, fade=(1.0, 0.8))
+for j, t0 in enumerate(T_R):
+    tp = t0 + (0.7 if j == 0 else 0.0)
+    f.sfx(tp, f"whoosh:{3 + j}", db=-27)
+    f.sfx(tp + 1.0, f"loom_beat:{31 + j}", db=-19)
+f.sfx(T_REP + 0.3, "click:5", db=-24)
+f.sfx(T_COLOR + 0.1, "swish:17", db=-29)
+f.amb(T_TUG + 0.5, T_TUG + 1.3, "creak", db=-21, fade=(0.1, 0.15))
+f.sfx(T_TUG + 1.25, "swish:19", db=-25)
+f.amb(T_TENT[0], END + 0.6, "fire", db=-28, fade=(1.4, 1.2))
+f.amb(T_TENT[0] + 0.3, END + 0.6, "crickets", db=-33, fade=(1.6, 1.2))
+f.amb(T_TENT[0], END + 0.6, "wind_soft", db=-31, fade=(1.6, 1.2))
+
+# ------------------------------------------------------------------ storyboard
+f.scene(0.9, "الخيط السائب", "لقطة قريبة جدًّا لطرف خيط أحمر سائب من نسيج سدو، يرتجف كأن شيئًا يشدّه.")
+f.scene(p1.end + 0.3, "النسيج", "تبتعد الكاميرا فيظهر النسيج كله، وتضيء صفوفه بأسمائها: أهله، وطنه، دينه، أصحابه.")
+f.scene(PULLS[0][2] + 0.8, "الصنارة", "رسالة «أهلك لا يفهمونك… نحن نفهمك» تتدلى منها صنارة تعلق بالخيط وتسحبه بلطف.")
+f.scene(PULLS[1][2] + 0.9, "خيط بعد خيط", "رسائل أخرى بلا تعليق: «لا تسأل أحدًا غيرنا»، «لا مكان لك هنا»؛ يفرغ كل صف ويبرد اللون.")
+f.scene(PULLS[3][2] + 0.9, "أخف في أيديهم", "يُسحب آخر الصفوف المسماة، ويرقّ النسيج ويرتفع، ويظلم أعلى الشاشة.")
+f.scene(T_STRING[1] + 0.3, "خيط واحد", "تنطوي الصفوف خيطًا واحدًا يتشكل إنسانًا معلقًا بخيط يصعد إلى يد لا تُرى.")
+f.scene(T_CUT + 0.4, "يمكن أن يُمسك", "خيط ذهبي يعقده بعارضة النول، فيُقطع الخيط العلوي ويستقر الإنسان على قدميه.")
+f.scene(T_R[1] + 1.2, "العودة", "يصير الإنسان خيط الصف الأول، ويعيد المكوك نسج الصفوف: «أهلك»، «أهل العلم».")
+f.scene(T_REP + 1.0, "البلاغ", "يكتمل النسيج، وفوقه وسيلة البلاغ: تطبيق «كلنا أمن» ومركز البلاغات الأمنية 990.")
+f.scene(T_TUG + 0.9, "يمسك بعضه بعضًا", "بلون واحد يبدو النسيج ضعيفًا، ثم تعود ألوانه؛ صنارة جديدة تشدّ فلا ينحلّ.")
+f.scene(T_TENT[1] + 0.4, "وهكذا الوطن", "تبتعد الكاميرا: النسيج جدار بيت شعر مضاء تحت النجوم، ونار وأناس حولها.")
+f.scene(ph("l8", 1).at + 1.2, "كن النسيج", "«لا تكن الخيط الذي يُسحب… كن النسيج الذي يحمي».")
 
 f.finish()

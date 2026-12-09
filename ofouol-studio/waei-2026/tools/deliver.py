@@ -292,6 +292,15 @@ def main(film):
               f"متوسط تطابق الكلمات {mean_asr:.2f}. التطابق مقياس تقريبي: Whisper يخطئ في الجمل القصيرة المعزولة "
               "حتى مع نطق سليم. الأسطر الأضعف تحتاج استماعًا بشريًا: " + ("، ".join(weak) if weak else "لا يوجد") + ".", "",
               "| السطر | التطابق | ما سمعه Whisper |", "|---|---|---|"] + asr_rows
+    large_p = ROOT / "timelines" / f"{film}.asr-large.json"     # optional second judge (Whisper large-v3)
+    if large_p.exists():
+        lg = json.loads(large_p.read_text())["lines"]
+        shutil.copy2(large_p, proj / large_p.name)
+        lines += ["", "## فحص نطق ثانٍ (Whisper large-v3)", "",
+                  "النموذج الأكبر على كل سطر نهائي وعلى كل مقطع مقصوص منه. هو فحص آلي أيضًا، لا يغني عن الاستماع.", "",
+                  "| السطر | السطر كاملًا | أضعف مقطع | ما سمعه |", "|---|---|---|---|"]
+        lines += [f"| {k} | {v['match']:.2f} | {min(x['match'] for x in v['phrases']):.2f} | {v['hyp']} |"
+                  for k, v in lg.items()]
     lines += ["", "## ما يحتاج مراجعة بشرية", "",
               "1. استماع كامل للتعليق (النطق، والوقف، وسلامة الكلمات المشدّدة)، خاصة الأسطر الأضعف أعلاه.",
               "2. مشاهدة كاملة على شاشة كبيرة وهاتف (قراءة الترجمة والمصادر).",

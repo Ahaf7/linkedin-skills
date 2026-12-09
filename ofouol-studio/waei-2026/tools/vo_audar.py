@@ -26,6 +26,10 @@ Each line is split at its pause marks (⏸ 0.32 s, ⏸⏸ 0.95 s, as tools/vo.py
 TAKES times and the take with the best Whisper word match (pace outliers penalised) is kept. Pauses
 and caption times are therefore exact. Text is the vowelled script in pausal form at each pause.
 The timeline keeps the schema of tools/vo.py, so the films' edit.py scripts re-time themselves.
+
+Stricter builds: AUDAR_TAKES (takes to start with), AUDAR_GOOD (a phrase whose best match is below this
+gets one more take, up to AUDAR_MAX_TAKES); e.g. AUDAR_GOOD=1.0 AUDAR_MAX_TAKES=8 AUDAR_TAKES=4.
+A line's "pick": [seed or null per phrase] pins a take chosen by hand, e.g. after a second Whisper check.
 """
 from __future__ import annotations
 
@@ -257,8 +261,8 @@ def asr(text, plain, V, seed, temp=None):
     return rec
 
 
-GOOD = 0.85          # a phrase whose best take matches below this gets more takes
-MAX_TAKES = 5
+GOOD = float(os.environ.get("AUDAR_GOOD", "0.85"))   # a phrase whose best take matches below this gets more takes
+MAX_TAKES = int(os.environ.get("AUDAR_MAX_TAKES", "5"))
 
 
 def pregen(items, takes=TAKES):
@@ -268,9 +272,15 @@ def pregen(items, takes=TAKES):
             generate(text, V["ref_text"], V["ref_codes"], seed, len(plain))
 
 
-def best_take(text, plain, vid, takes=TAKES, V=None):
-    """Best of `takes` takes of one phrase (more, up to MAX_TAKES, while none is clean); (audio@24k, info)."""
+def best_take(text, plain, vid, takes=TAKES, V=None, seed=None):
+    """Best of `takes` takes of one phrase (more, up to MAX_TAKES, while none is clean); (audio@24k, info).
+    seed: a take chosen by hand (a line's "pick"), e.g. after a second Whisper check; it is used as it is."""
     V = V or voices()[vid]
+    if seed:
+        generate(text, V["ref_text"], V["ref_codes"], seed, len(plain))
+        r = asr(text, plain, V, seed)
+        return take_audio(r), {"chosen": seed, "pinned": True, "takes": [
+            {"seed": seed, "score": r["match"], "match": r["match"], "dur": r["dur"], "asr": r["asr"]}]}
     n = takes
     while True:
         recs = [generate(text, V["ref_text"], V["ref_codes"], s, len(plain)) for s in range(1, n + 1)]
@@ -333,15 +343,16 @@ def line_audio(film, ln, vid, takes=TAKES):
     """One line in voice vid: best take per phrase, designed pauses. Returns raw48, meta, cache key."""
     V = voices()[vid]
     key = json.dumps([GGUF, vid, hashlib.sha1(str(V["ref_codes"]).encode()).hexdigest(), ln["text"], takes,
-                      SAMPLING], ensure_ascii=False)
+                      SAMPLING] + ([ln["pick"]] if ln.get("pick") else []), ensure_ascii=False)
     h = hashlib.sha1(key.encode()).hexdigest()[:12]
     raw_p, meta_p = LINES / f"{h}_raw.wav", LINES / f"{h}.json"
     if raw_p.exists() and meta_p.exists():
         return read_mono(raw_p)[0], json.loads(meta_p.read_text()), h
     pieces, times, picks, t = [], [], [], 0.05
     level = None
-    for ph in phrases(ln["text"]):
-        a, info = best_take(ph["eng"], ph["plain"], vid, takes, V)
+    pick = ln.get("pick") or []           # optional take per phrase, pinned by hand (null = choose as usual)
+    for i, ph in enumerate(phrases(ln["text"])):
+        a, info = best_take(ph["eng"], ph["plain"], vid, takes, V, pick[i] if i < len(pick) else None)
         x = resample(a, OUT_SR)
         rms = float(np.sqrt(np.mean(x ** 2)) + 1e-9)
         level = level or rms

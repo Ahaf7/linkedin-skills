@@ -48,7 +48,7 @@ python3 tools/deliver.py film-N                   # deliverables/film-N/ + verif
 | 2 الفاتورة (thermal receipt) | Audar m2 | done | 82.77 s, -14.0 LUFS, TP -2.2, ASR 0.97 | done (PASS) |
 | 3 أعيد توجيهها (night network) | Audar m2 | done | 76.00 s, -14.0 LUFS, TP -2.2, ASR 0.98 | done (PASS) |
 | 4 الباب الذي في جيبك (door, from the vertical original) | Audar m3 | done | 81.67 s, -14.0 LUFS, TP -2.0, ASR 0.99 | done (PASS) |
-| 6 ما بين صورتين (Kuleshov; real footage + motion graphics) | Audar m2 | done | 87.30 s, -14.0 LUFS, TP -2.1, ASR 0.96 | done (PASS) |
+| 6 الخيط (Sadu thread, pure motion graphics) | Audar m2 | done | 82.92 s, -14.1 LUFS, TP -2.0, ASR 1.00 (medium and large-v3) | done (PASS) |
 
 Comparative evaluation: `deliverables/تقرير التقييم المقارن.md` (recommends film 3).
 Large files are git-ignored (`.gitignore`): rebuild with the commands above.
@@ -106,22 +106,31 @@ To retake: `AUDAR_TAKES=4 <venv>/bin/python tools/vo_audar.py build film-N --che
 every line gets more candidates; existing takes are reused), then `python3 films/film-N/edit.py --jobs 3` and `python3 tools/deliver.py film-N`.
 The venv: `python3 -m venv <dir> && <dir>/bin/pip install -r tools/requirements-audar.txt` (`setup` fetches the model and codec).
 
-## Film 6 «ما بين صورتين» (requested 2026-12-09)
-- Request: a new cinematic film «بطريقتك», no music, a new strong script; then: combine real footage with motion graphics and
-  use the example of the first filmmakers. Track 1 (intellectual security). Idea and symbolism: `films/film-6/فكرة الفيلم.md`.
-- **Deviation from PROMPT rule 2 (no stock footage), on the user's request:** 15 Mixkit clips (all `data-license="videoFree"`,
-  no AI markers; Mixkit Stock Video Free License: commercial use, no attribution, must add creative value). They are listed
-  with pages and uses in `scripts/vo_v3.json` (`footage`) and in `deliverables/film-6/المصادر والتراخيص.md`. The sources card
-  says the people in the shots are actors from a free stock library and unrelated to the subject. If the competition requires
-  pure motion graphics, this film does not qualify as it stands.
-- The Kuleshov experiment (Lev Kuleshov, about 1918–1921; original footage lost, accounts differ) is run on the viewer: the
-  narrator falls silent, «جرّب بنفسك» and a drawn countdown, then context shot → the same face, three times, with a question
-  each. Then the same trick today (cards in a phone, a cut, «يصنع عدوًّا»), «أوقف العرض» with a freeze and silence, the whole
-  scene, official sources and reporting (كلنا أمن · 990), and the vertical card widening to the full 16:9 frame.
-- Script: 9 lines (`films/film-6/فكرة الفيلم.md`, «النص النهائي»). Voice Audar narrator_m2, 3 takes per phrase.
-- Engine fix (`tools/cine.py` VideoLayer): with an odd window size, `eq`/`hue` grades went through 4:2:0 and dropped a column
-  (405 → 404), which sheared the raw frames. Odd sizes now go through `format=yuv444p` first. Films 1–5 have no video layers,
-  so they are not affected.
-- Machine check flags to listen to: l4 «عدوًّا» heard «عدوة»; l5 «إنسانًا» heard «إنسانه»; l7 «وخذ» heard «واخذ»;
-  l8 «رأيًا» heard «رأية» (tanween fath endings are a frequent Whisper error). Nobody has watched or listened yet.
-
+## Film 6 «الخيط» (rebuilt 2026-12-09; internal name, never on screen)
+- Request (2026-12-09): «غيري النص خلاص وعيدي تصميم الفيديو بطريقتك من جديد بموشن جرافيك مع مؤثرات صوتية مناسبة وراعي
+  سلامة النطق بشكل مثالي وصحيح بدون موسيقى». Track 1 (intellectual security). Idea, symbolism and final script:
+  `films/film-6/فكرة الفيلم.md`.
+- Pure motion graphics (Skia, `films/film-6/edit.py`): a Sadu-pattern cloth whose rows are named (family, homeland, faith,
+  friends); four silent hook messages pull the threads out; the last thread becomes a figure on a puppeteer's cross bar
+  («في يد غيرك»); a gold knot ties it to the loom beam and the strings are cut; the shuttle re-weaves the rows, with the
+  reporting pill (كلنا أمن · 990); one colour looks weak and loose, the colours return and a new hook fails; the cloth
+  becomes the wall of a lit tent under the stars. No stock footage, no AI images: PROMPT rule 2 holds again.
+- Sound: procedural effects and silence only (no music, no pitched drones): taps, notifications, hook clicks, creaking pulls,
+  night wind, the cut, loom beats and shuttle passes, then fire, crickets and soft wind.
+- Script: 8 lines, 87 words; tanween-fath endings at pauses and «وخذ» (both flagged before) were avoided on purpose.
+  Voice Audar narrator_m2, 4 takes per phrase and up to 8 while Whisper medium is below a perfect match
+  (`AUDAR_GOOD=1.0 AUDAR_MAX_TAKES=8 AUDAR_TAKES=4`; both are new env overrides in `tools/vo_audar.py`).
+- Pronunciation (machine checks only; nobody has listened yet):
+  - All 8 lines and 23 phrases are heard word for word by two judges:
+    - Whisper medium, the build check: `timelines/film-6.asr.json`.
+    - Whisper large-v3: `timelines/film-6.asr-large.json`, run on the final clean lines and on each phrase cut from them.
+  - large-v3 caught two slips in l8 that medium had passed: «لا تكون» for «لا تكن», and «يحميه» for «يحمي». The second one
+    appeared only in the assembled line.
+  - Fix: generated 12 takes per l8 phrase, had both judges check each, and pinned takes 4 and 5 with the new per-line
+    `"pick"` (`tools/vo_audar.py`: a seed per phrase, part of the line cache key only when present). The assembled line was
+    then checked again by both judges.
+- The previous version («ما بين صورتين», Kuleshov, real Mixkit footage + motion graphics) is archived, not deleted:
+  script, timeline, edit and concept in `films/film-6/footage/` (README there), renders in `films/film-6/out/footage/`
+  (git-ignored); rebuild from commit eaeef06. Its deviation from PROMPT rule 2 no longer applies to film 6.
+- The `tools/cine.py` odd-size fix (yuv444p before `eq`/`hue`) made for that version stays: it is correct for any video layer.
+- Nobody has watched or listened yet.

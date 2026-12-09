@@ -130,19 +130,18 @@
   },
   "film-6": {
    "voice": null,
-   "mood": "a calm storyteller who runs an experiment on the viewer, then a firm warning, then warm release",
+   "audar_voice": "narrator_m2",
+   "mood": "a warm storyteller who names what we are made of, then lowers his voice as the threads are pulled, then steady hope",
    "lines": {
-    "l1": "حكاية هادئة بفضول",
-    "l2": "كشف هادئ بعد التجربة الصامتة",
-    "l3": "المفارقة المركزية بطيئة",
-    "l4": "تحذير يتصاعد",
-    "l5": "توتر ثم انكسار",
-    "l6": "حازم قصير",
-    "l7": "عملي واضح",
-    "l8": "دفء وانفراج",
-    "l9": "الختام بطيء"
-   },
-   "audar_voice": "narrator_m2"
+    "l1": "دافئ هادئ، كمن يعرّف بشيء عزيز",
+    "l2": "منخفض حذر، كأنه يكشف حيلة",
+    "l3": "ثقيل بطيء",
+    "l4": "هامس موجع",
+    "l5": "التحول: ثابت يبعث الأمل",
+    "l6": "عملي واضح",
+    "l7": "دفء وانفراج",
+    "l8": "الختام: هادئ واثق"
+   }
   }
  }
 }
