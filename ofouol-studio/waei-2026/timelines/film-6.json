@@ -275,11 +275,23 @@
     35.55
    ]
   ],
+  "accentsMoved": [
+   [
+    "hit:77",
+    48.89,
+    48.82
+   ],
+   [
+    "hit:75",
+    55.93,
+    55.83
+   ]
+  ],
   "sourcesCard": 67.4,
   "endCard": 71.6,
-  "bedGainDb": 10.2,
+  "bedGainDb": 10.0,
   "bedRule": "compressor 3:1 above voice median -18.0 dB; gain so the bed's loud moments sit -6.0 dB from the voice median (0..20.0 dB); limiter at voice median +0.0 dB; under speech at least 16.0 dB below the voice, and 15.0 dB below it in every third-octave band; low thumps get upper harmonics",
-  "voOverBedDb": 29.2
+  "voOverBedDb": 29.4
  },
  "endCard": {
   "at": 71.6,
@@ -694,13 +706,13 @@
    "db": -14
   },
   {
-   "t": 48.89,
+   "t": 48.82,
    "stem": "sfx",
    "sound": "hit:77",
    "db": -16
   },
   {
-   "t": 55.93,
+   "t": 55.83,
    "stem": "sfx",
    "sound": "hit:75",
    "db": -16
