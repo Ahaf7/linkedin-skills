@@ -479,6 +479,24 @@ class Film(Comp):
         self.layers.append(lay)
         return lay
 
+    BREATH_SNAP = ("pop", "hit", "swipe", "glitch", "boom")
+
+    def sfx(self, t, sound, db=0.0, **kw):
+        """An accent (pop, hit, swipe, glitch, boom) set from 0.12 s before a phrase to 0.05 s into it moves into the
+        breath, 0.15 s before the phrase (or the middle of a shorter gap): on the first sound of a word it changed
+        what Whisper heard (film 1, the four questions, 2026-12-09). Moves are listed in the timeline's cues."""
+        if isinstance(sound, str) and sound.split(":")[0] in self.BREATH_SNAP:
+            t0 = t
+            phs = sorted((p["at"], p["end"]) for s in self.tl["vo"]["segments"] for p in s["phrases"])
+            for i, (a, _) in enumerate(phs):
+                if a - 0.12 <= t <= a + 0.05:
+                    prev = phs[i - 1][1] if i else 0.0
+                    t = a - 0.15 if a - 0.15 >= prev + 0.03 else (prev + a) / 2
+                    break
+            if abs(t - t0) > 1e-6:
+                self.cues.setdefault("accentsMoved", []).append([sound, round(t0, 3), round(t, 3)])
+        return super().sfx(t, sound, db, **kw)
+
     def silence(self, t0, t1, label="silence"):
         self.silences.append((t0, t1))
         self.cues.setdefault("silences", []).append([round(t0, 2), round(t1, 2)])
