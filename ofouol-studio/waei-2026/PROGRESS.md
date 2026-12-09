@@ -47,12 +47,19 @@ python3 tools/deliver.py film-N                   # deliverables/film-N/ + verif
 | 1 قطرة حبر (ink on white) | Audar m3 | done | 89.80 s, -14.1 LUFS, TP -2.2, ASR 0.98 | done (PASS) |
 | 2 الفاتورة (thermal receipt) | Audar m2 | done | 82.77 s, -14.0 LUFS, TP -2.2, ASR 0.97 | done (PASS) |
 | 3 أعيد توجيهها (night network) | Audar m2 | done | 76.00 s, -14.0 LUFS, TP -2.2, ASR 0.98 | done (PASS) |
-| 4 الباب الذي في جيبك (noir door) | Audar m3 | done | 81.67 s, -14.0 LUFS, TP -2.1, ASR 0.99 | done (PASS) |
+| 4 الباب الذي في جيبك (door, from the vertical original) | Audar m3 | done | 81.67 s, -14.0 LUFS, TP -2.0, ASR 0.99 | done (PASS) |
 
 Comparative evaluation: `deliverables/تقرير التقييم المقارن.md` (recommends film 3).
 Large files are git-ignored (`.gitignore`): rebuild with the commands above.
 
-Film 4: no earlier project or recording exists in this environment (`reference/film-4`, `public/vo/film-4.m4a` not found), so it is rebuilt from the script.
+Film 4: at first no earlier project or recording existed here, so a noir version was rebuilt from the script (now
+`films/film-4/edit_noir.py`, its last render in `films/film-4/out/noir/`, both kept). On 2026-12-09 the user sent the earlier
+vertical film (1080×1920, 78 s, with the original narration). It is archived in `reference/film-4/` (git-ignored: a person's
+voice, public repo; the container is the only copy, so the user keeps their own). `films/film-4/edit.py` now recomposes its
+scenes for 1920×1080 in code (no stretch, crop or side bars): phone on a wooden table → the door in the screen → message with
+countdown → eye with a clock → red button as handle, door opens by itself → finger, time slows, «تمهّل», gold line → a teal
+bolt and icon per safe habit → knock → back out to the phone → gold key. Same Audar narration; no title, no «عزيزي المتدرب»;
+the earlier end card (with the title) is replaced by the unified sources and end cards.
 
 ## Voice pronunciation fixes (tools/vo.py v6, all films regenerated)
 - espeak-ng drops a vowel written before the shadda (Unicode order puts fatha before shadda): every
