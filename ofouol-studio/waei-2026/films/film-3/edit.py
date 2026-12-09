@@ -5,7 +5,7 @@ whole city. Then one point decides not to forward: it turns white-green, the lin
 the dark flows back through everything that came after it. Three line-drawn signs, then a finger that
 stops over the send button and does not press. All drawn in code (Skia): no images, no music.
 
-    python3 edit.py --half --stills 4,12,20   |   python3 edit.py --jobs 3   |   python3 edit.py --cover 22.6
+    python3 edit.py --half --stills 4,12,20   |   python3 edit.py --jobs 3   |   python3 edit.py --cover 20.7
 """
 import math
 import sys

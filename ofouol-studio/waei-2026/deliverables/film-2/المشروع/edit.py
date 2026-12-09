@@ -5,7 +5,7 @@ printing: a sleepless night, a body, a friend, a mother's trust, a dream. Last l
 red stamp. Silence. The receipt rewinds into the printer. A new, slower, warmer receipt: prevention.
 All drawn in code (Skia); IBM Plex Sans Arabic / Plex Mono; one red stamp; no images, no music.
 
-    python3 edit.py --half --stills 1,5,12   |   python3 edit.py --jobs 3   |   python3 edit.py --cover 42.8
+    python3 edit.py --half --stills 1,5,12   |   python3 edit.py --jobs 3   |   python3 edit.py --cover 42.33
 """
 import math
 import sys

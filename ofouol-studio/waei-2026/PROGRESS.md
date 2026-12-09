@@ -4,7 +4,8 @@ Read this first when resuming. Then check `films/film-N/out/` and `deliverables/
 
 ## Decisions (with reasons)
 - **Engine:** the existing Python compositor (`tools/cine.py`) plus `tools/mg.py` (Skia vectors, HarfBuzz Arabic via Pillow raqm, captions, watermark, sources card, end card, mix, delivery). PROMPT allows a free non-Remotion path; this one already worked and avoids downloading a headless Chrome. 1920×1080, 30 fps, H.264 + AAC.
-- **Voice (decision 2026-12-09): Audar-TTS-V1-Flash**, open weights run in this container (`tools/vo_audar.py`). No Gemini key was added and the user said to proceed with whatever we judge best ("سويه باللي تشوفينه انسب"). Why: Arabic-first expressive model; AudarAI Open License v1.0 allows commercial and non-commercial use of outputs, no attribution, no ownership claim (§2.3, 2.6, 4.4). Voices: the publisher's three synthetic male profiles ("resemble no real individual; free to use"), each turned into a calm narrator reference by reading a neutral sentence (`scripts/voices/audar.json`). Codec: NeuCodec (Apache-2.0); the official repo is login-gated, so a public copy byte-identical to it (official SHA-256 checked) is used. Runtime in a separate venv (`tools/requirements-audar.txt`); the system Python is untouched. Rejected: Voxtral TTS (CC BY-NC), Audar Turbo (narrower Community licence), Magpie (audiobook voices, NeMo), Chatterbox (not Arabic-specialised). Details in `deliverables/مقارنة مواقع الأصوات وتراخيصها.md` (section «القرار النهائي»).
+- **Voice (current, 2026-12-09): the trainee's own recorded voice** in all six films (`tools/vo_human.py`, section «Human narration: the trainee's own voice» below). The Audar narration described next is archived, not deleted.
+- **Voice (decision 2026-12-09, now archived): Audar-TTS-V1-Flash**, open weights run in this container (`tools/vo_audar.py`). No Gemini key was added and the user said to proceed with whatever we judge best ("سويه باللي تشوفينه انسب"). Why: Arabic-first expressive model; AudarAI Open License v1.0 allows commercial and non-commercial use of outputs, no attribution, no ownership claim (§2.3, 2.6, 4.4). Voices: the publisher's three synthetic male profiles ("resemble no real individual; free to use"), each turned into a calm narrator reference by reading a neutral sentence (`scripts/voices/audar.json`). Codec: NeuCodec (Apache-2.0); the official repo is login-gated, so a public copy byte-identical to it (official SHA-256 checked) is used. Runtime in a separate venv (`tools/requirements-audar.txt`); the system Python is untouched. Rejected: Voxtral TTS (CC BY-NC), Audar Turbo (narrower Community licence), Magpie (audiobook voices, NeMo), Chatterbox (not Arabic-specialised). Details in `deliverables/مقارنة مواقع الأصوات وتراخيصها.md` (section «القرار النهائي»).
 - **Voice (replacement requested 2026-12-08, Gemini route, not used):** the user asked to replace the Piper voice with a natural, human-sounding Arabic narrator from one of six named sites, free and licensed. Terms checked on the official pages (`deliverables/مقارنة مواقع الأصوات وتراخيصها.md`): only **Google AI Studio / Gemini 3.8 Flash TTS** fits (free tier «Free of charge», Google claims no ownership of output, Saudi Arabia available, style prompts + pause tags + Voice design). ElevenLabs free needs «elevenlabs.io» in the published title and is non-commercial; Speechma bans automated use outside its paid API; Narakeet, Samar and Fliki free tiers are personal/non-commercial (Fliki adds a watermark). Tooling: `tools/vo_gemini.py` (voices, design, audition, choose, build) and `tools/revoice_all.py` (everything after the key, resumable). Direction per line: `scripts/voice_direction.json`. **Blocked on one user action: a free Gemini API key added to the cloud environment** (never in chat or in the repo; the repo is public).
 - **Voice (previous, being replaced):** free local synthetic voice, Piper (`piper-tts`, GPL-3.0 software) with the published stock voice `ar_JO-kareem-medium` (rhasspy/piper-voices, MIT repository; male; median pitch ≈107 Hz, lowered 1 semitone with formants preserved). No cloning, no paid service, no account. The dataset licence link in the model card (github.com/AliMokhammad/arabicttstrain) no longer resolves: noted in the sources files as needing confirmation.
 - **Pacing:** ≈1.9 words/s with pauses: ⏸ 0.32 s, ⏸⏸ 0.95 s, plus the pausal form (waqf) before every pause.
@@ -144,9 +145,36 @@ The venv: `python3 -m venv <dir> && <dir>/bin/pip install -r tools/requirements-
   most the whole reading can take (gaps down to 0.35 s and tempo 1.06, the limits of `vo_gemini.fit`).
 - Asked of the recording: one file per film, 2 s of silence between lines, a mistake = 2 s of silence then the whole line
   again (the last clean reading of each line is used), any phone format.
-- Waiting for the recordings. Next: keep them git-ignored like `reference/film-4/` (a person's voice, public repo);
-  cut lines and phrases with Whisper alignment, clean without pitch change, rebuild `timelines/film-N.json`, re-render,
-  and change the AI disclosure (narration no longer generated).
+- Recordings received the same day and used: see the next section.
+
+## Human narration: the trainee's own voice (2026-12-09, all six films)
+- Request: «الآن أريدك أن تستخدمي الأصوات هذه مع توضيحها أكثر وجعلها أكثر صفاءً مع مؤثرات صوتية مناسبة بدون موسيقى
+  واحذفي في نهاية الفيديوهات أن الأصوات من قِبَل الذكاء الاصطناعي وضعي بدالها صوت المتدرب», with six m4a phone recordings.
+- Originals: `reference/voice/original/62482_17…22.m4a` (git-ignored: a person's voice, public repo; the container is the
+  only copy here, the user keeps their own). Matched to films by transcription: `scripts/voice_human.json`.
+- Tool: `tools/vo_human.py build film-N --check` (venv with faster-whisper; `HF_HUB_OFFLINE=1`). No speech generation,
+  no voice change, no pitch change. Steps: decode → matching EQ (third-octave long-term spectrum pulled 70 % toward a clear
+  speech curve, `HUMAN_EQ` to change; the phone recordings were very muffled, 1–3 kHz 40–50 dB under the 125 Hz peak) →
+  Whisper medium word times aligned to the script → phrase cuts by a Viterbi search over silences (distance to Whisper's
+  boundary, silence length, letters-at-the-reader's-pace prior; where the reader ran on, a join at a level dip inside the
+  speech, no margins, fades or pauses) → pauses as read, capped (⏸ 0.75 s, ⏸⏸ 1.15 s, others 0.45 s) → high-pass, de-esser,
+  light compressor → one gain per film. All six fit at the first cap level with tempo 1.000.
+- Version h5 (cuts are in the line cache key): h4 let a join land in the silence at the edge of a speech island, which in
+  film 2 pushed the l1|l2 cut into «يقدّم» (l1 ended «…أن ما يقد», l2 began «دّم مجانًا»). h5 joins only at dips inside the
+  speech; the changed cuts of all six films were checked phrase by phrase with Whisper (h4 vs h5: film 2 0.67 → 4.00,
+  film 1 1.00 → 3.00, the others equal or better except film 5 l7, 1.42 → 1.32, both cuts imperfect inside one line).
+- Disclosure: `mg.disclosure()` follows the engine; for a human voice the AI sentence ends with a full stop and the card
+  says «التعليق الصوتي بصوت المتدرب. لا صور ولا مقاطع مولّدة، ولا موسيقى.»; the note under it says «لا أشخاص حقيقيون في
+  المشاهد» (not «في الفيلم»: a real person narrates). Checked on the film 2 frame.
+- SFX and scenes unchanged; no music. Covers re-picked at the same story moments under the new timing (times in each
+  `edit.py` docstring; film 5: 33.6). The Audar renders are kept in `films/film-N/out/audar/`, their timelines and checks in
+  `timelines/_previous/audar/`.
+- Checks: `timelines/film-N.asr.json` (medium, per line) and `timelines/film-N.asr-large.json` (large-v3 on each line and
+  phrase of the final narration, plus the same span of the original recording, so a low score that is also low in the
+  original is the reading or the model, not the cutting). A before/after sample: `deliverables/مقارنة تنقية الصوت (قبل ثم بعد).mp3`
+  (film 3 l1–l2, raw then cleaned, both at −18 LUFS; git-ignored).
+- Nobody has listened yet. Human steps: listen to all six (the voice, the cleaning, every cut), especially the lines listed
+  in each `deliverables/film-N/تقرير التحقق.md`.
 
 ## "tones" narration variant (paused, nothing built)
 - Request (2026-12-09): «جربي الفيديوهات الستة بأصوات ثانية وبنبرة مناسبة حسب كل كلمة». Superseded by the human

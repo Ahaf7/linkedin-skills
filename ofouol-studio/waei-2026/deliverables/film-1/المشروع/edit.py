@@ -5,7 +5,7 @@ one voice → a filter called «the question» stops it → many voices return, 
 Ink is simulated (particles advected by an analytic curl-noise field, plus a noise-textured fill inside
 the head), rendered as a density field in numpy; line art and type are Skia vectors. No images.
 
-    python3 edit.py --half --stills 1,5,12   |   python3 edit.py --jobs 3   |   python3 edit.py --cover 40
+    python3 edit.py --half --stills 1,5,12   |   python3 edit.py --jobs 3   |   python3 edit.py --cover 40.28
 """
 import math
 import sys

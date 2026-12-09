@@ -9,7 +9,7 @@ time slows and the colour drains: «تمهّل». The finger withdraws, the door
 slides a teal bolt shut. A knock that is not answered; the camera comes back out of the phone; a gold key.
 Synthetic narration from the timeline (tools/vo_audar.py), no music.
 
-    python3 edit.py --half --stills 6,13,18.5,24,31,37,52   |   python3 edit.py --jobs 3   |   python3 edit.py --cover 36
+    python3 edit.py --half --stills 6,13,18.5,24,31,37,52   |   python3 edit.py --jobs 3   |   python3 edit.py --cover 37.6
 """
 import math
 import sys
