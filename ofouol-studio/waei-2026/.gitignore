@@ -4,3 +4,4 @@ deliverables/**/*.mp4
 public/vo/
 .cache/
 __pycache__/
+deliverables/**/*.mp3

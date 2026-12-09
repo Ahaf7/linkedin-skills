@@ -55,7 +55,8 @@
     "l8": "practical and clear, like advice to a younger brother",
     "l9": "reflective and slow",
     "l10": "the slowest line of the film, quiet and final"
-   }
+   },
+   "audar_voice": "narrator_m3"
   },
   "film-2": {
    "voice": null,
@@ -74,7 +75,8 @@
     "l7": "warm, with the word no short and decisive",
     "l8": "supportive and kind",
     "l9": "the closing line, slow and calm"
-   }
+   },
+   "audar_voice": "narrator_m2"
   },
   "film-3": {
    "voice": null,
@@ -89,7 +91,8 @@
     "l7": "firm",
     "l8": "firm, the last phrase with a light smile",
     "l9": "the closing line, slow"
-   }
+   },
+   "audar_voice": "narrator_m2"
   },
   "film-4": {
    "voice": null,
@@ -105,7 +108,8 @@
     "l9": "firm and reassuring",
     "l10": "reflective",
     "l11": "the closing line, calm and final"
-   }
+   },
+   "audar_voice": "narrator_m3"
   },
   "film-5": {
    "voice": null,
@@ -121,7 +125,8 @@
     "l8": "direct and close",
     "l9": "practical and warm",
     "l10": "the closing line, low and steady"
-   }
+   },
+   "audar_voice": "narrator_m2"
   }
  }
 }
