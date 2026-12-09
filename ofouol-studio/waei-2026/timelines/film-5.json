@@ -334,9 +334,9 @@
   "drop": 47.94,
   "sourcesCard": 75.33,
   "endCard": 79.53,
-  "bedGainDb": 9.2,
-  "bedRule": "compressor 3:1 above voice median -18.0 dB; gain so the bed's loud moments sit -8.0 dB from the voice median (0..20.0 dB); limiter at voice median +0.0 dB; under speech at least 12.0 dB below the voice; low thumps get upper harmonics",
-  "voOverBedDb": 25.8
+  "bedGainDb": 9.3,
+  "bedRule": "compressor 3:1 above voice median -18.0 dB; gain so the bed's loud moments sit -6.0 dB from the voice median (0..20.0 dB); limiter at voice median +0.0 dB; under speech at least 12.0 dB below the voice; low thumps get upper harmonics",
+  "voOverBedDb": 24.3
  },
  "endCard": {
   "at": 79.53,
@@ -614,6 +614,144 @@
    "stem": "amb",
    "sound": "room_tone",
    "db": -44
+  },
+  {
+   "t": 5.32,
+   "stem": "sfx",
+   "sound": "hit:70",
+   "db": -17
+  },
+  {
+   "t": 8.16,
+   "stem": "sfx",
+   "sound": "swoosh:81",
+   "db": -20
+  },
+  {
+   "t": 11.9,
+   "stem": "sfx",
+   "sound": "pop:88",
+   "db": -21
+  },
+  {
+   "t": 13.51,
+   "stem": "sfx",
+   "sound": "pop:89",
+   "db": -21
+  },
+  {
+   "t": 14.87,
+   "stem": "sfx",
+   "sound": "hit:71",
+   "db": -16
+  },
+  {
+   "t": 18.59,
+   "stem": "sfx",
+   "sound": "swoosh:82",
+   "db": -21
+  },
+  {
+   "t": 24.65,
+   "stem": "sfx",
+   "sound": "hit:72",
+   "db": -17
+  },
+  {
+   "t": 26.26,
+   "stem": "sfx",
+   "sound": "hit:73",
+   "db": -14
+  },
+  {
+   "t": 27.81,
+   "stem": "sfx",
+   "sound": "pop:83",
+   "db": -19
+  },
+  {
+   "t": 30.41,
+   "stem": "sfx",
+   "sound": "swipe:84",
+   "db": -21
+  },
+  {
+   "t": 32.59,
+   "stem": "sfx",
+   "sound": "hit:74",
+   "db": -14
+  },
+  {
+   "t": 35.07,
+   "stem": "sfx",
+   "sound": "swoosh:85",
+   "db": -22
+  },
+  {
+   "t": 46.54,
+   "stem": "sfx",
+   "sound": "rise:86",
+   "db": -27
+  },
+  {
+   "t": 47.94,
+   "stem": "sfx",
+   "sound": "boom:75",
+   "db": -10
+  },
+  {
+   "t": 49.45,
+   "stem": "sfx",
+   "sound": "hit:76",
+   "db": -16
+  },
+  {
+   "t": 54.8,
+   "stem": "sfx",
+   "sound": "pop:87",
+   "db": -20
+  },
+  {
+   "t": 56.08,
+   "stem": "sfx",
+   "sound": "hit:77",
+   "db": -15
+  },
+  {
+   "t": 59.84,
+   "stem": "sfx",
+   "sound": "pop:90",
+   "db": -20
+  },
+  {
+   "t": 62.67,
+   "stem": "sfx",
+   "sound": "pop:91",
+   "db": -20
+  },
+  {
+   "t": 65.91,
+   "stem": "sfx",
+   "sound": "pop:92",
+   "db": -20
+  },
+  {
+   "t": 67.83,
+   "stem": "sfx",
+   "sound": "pop:93",
+   "db": -20
+  },
+  {
+   "t": 69.41,
+   "stem": "sfx",
+   "sound": "rise:94",
+   "db": -27
+  },
+  {
+   "t": 70.96,
+   "stem": "sfx",
+   "sound": "boom:95",
+   "db": -13
   }
  ],
  "board": [
