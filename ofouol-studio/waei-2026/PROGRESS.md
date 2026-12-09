@@ -42,10 +42,10 @@ python3 tools/deliver.py film-N                   # deliverables/film-N/ + verif
 ```
 
 ## Status
-| Film | Voice | Scenes | Render (2026-12-09 night: the recording as read, more effects) | Deliverables |
+| Film | Voice | Scenes | Render (2026-12-09 late night: the recording as read, more effects, words kept clear) | Deliverables |
 |---|---|---|---|---|
-| 5 الحلقة الأضعف (pilot) | trainee (recorded) | done | 84.73 s, -14.0 LUFS, TP -2.3, ASR medium 0.85 / large-v3 0.96 | done (PASS) |
-| 1 قطرة حبر (ink on white) | trainee (recorded) | done | 89.80 s, -14.0 LUFS, TP -1.6, ASR medium 0.75 / large-v3 0.90 | done (PASS) |
+| 5 الحلقة الأضعف (pilot) | trainee (recorded) | done | 84.73 s, -14.1 LUFS, TP -2.2, ASR medium 0.85 / large-v3 0.96 | done (PASS) |
+| 1 قطرة حبر (ink on white) | trainee (recorded) | done | 89.80 s, -14.0 LUFS, TP -2.0, ASR medium 0.75 / large-v3 0.90 | done (PASS) |
 | 2 الفاتورة (thermal receipt) | trainee (recorded) | done | 82.59 s, -13.7 LUFS, TP -2.2, ASR medium 0.87 / large-v3 0.98 | done (PASS) |
 | 3 أعيد توجيهها (night network) | trainee (recorded) | done | 70.60 s, -13.5 LUFS, TP -2.1, ASR medium 0.87 / large-v3 0.92 | done (PASS) |
 | 4 الباب الذي في جيبك (door, from the vertical original) | trainee (recorded) | done | 78.53 s, -13.8 LUFS, TP -2.1, ASR medium 0.91 / large-v3 0.95 | done (PASS) |
