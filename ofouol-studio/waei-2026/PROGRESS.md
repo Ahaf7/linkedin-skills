@@ -42,14 +42,14 @@ python3 tools/deliver.py film-N                   # deliverables/film-N/ + verif
 ```
 
 ## Status
-| Film | Voice | Scenes | Render (2026-12-09, trainee's voice) | Deliverables |
+| Film | Voice | Scenes | Render (2026-12-09 night: the recording as read, more effects) | Deliverables |
 |---|---|---|---|---|
-| 5 الحلقة الأضعف (pilot) | trainee (recorded) | done | 84.73 s, -14.0 LUFS, TP -2.3, ASR medium 0.88 / large-v3 0.96 | done (PASS) |
-| 1 قطرة حبر (ink on white) | trainee (recorded) | done | 89.80 s, -13.9 LUFS, TP -2.3, ASR medium 0.81 / large-v3 0.92 | done (PASS) |
-| 2 الفاتورة (thermal receipt) | trainee (recorded) | done | 82.59 s, -13.7 LUFS, TP -2.3, ASR medium 0.94 / large-v3 0.97 | done (PASS) |
-| 3 أعيد توجيهها (night network) | trainee (recorded) | done | 70.60 s, -14.0 LUFS, TP -2.4, ASR medium 0.90 / large-v3 0.96 | done (PASS) |
-| 4 الباب الذي في جيبك (door, from the vertical original) | trainee (recorded) | done | 78.53 s, -13.8 LUFS, TP -2.3, ASR medium 0.93 / large-v3 0.98 | done (PASS) |
-| 6 الخيط (Sadu thread, pure motion graphics) | trainee (recorded) | done | 76.80 s, -13.6 LUFS, TP -2.2, ASR medium 0.92 / large-v3 0.96 | done (PASS) |
+| 5 الحلقة الأضعف (pilot) | trainee (recorded) | done | 84.73 s, -14.0 LUFS, TP -2.3, ASR medium 0.85 / large-v3 0.96 | done (PASS) |
+| 1 قطرة حبر (ink on white) | trainee (recorded) | done | 89.80 s, -14.0 LUFS, TP -1.6, ASR medium 0.75 / large-v3 0.90 | done (PASS) |
+| 2 الفاتورة (thermal receipt) | trainee (recorded) | done | 82.59 s, -13.7 LUFS, TP -2.2, ASR medium 0.87 / large-v3 0.98 | done (PASS) |
+| 3 أعيد توجيهها (night network) | trainee (recorded) | done | 70.60 s, -13.5 LUFS, TP -2.1, ASR medium 0.87 / large-v3 0.92 | done (PASS) |
+| 4 الباب الذي في جيبك (door, from the vertical original) | trainee (recorded) | done | 78.53 s, -13.8 LUFS, TP -2.1, ASR medium 0.91 / large-v3 0.95 | done (PASS) |
+| 6 الخيط (Sadu thread, pure motion graphics) | trainee (recorded) | done | 76.80 s, -13.9 LUFS, TP -2.0, ASR medium 0.83 / large-v3 0.91 | done (PASS) |
 
 Comparative evaluation: `deliverables/تقرير التقييم المقارن.md` (recommends film 3).
 Large files are git-ignored (`.gitignore`): rebuild with the commands above.
@@ -160,7 +160,8 @@ The venv: `python3 -m venv <dir> && <dir>/bin/pip install -r tools/requirements-
   Whisper medium word times aligned to the script → phrase cuts by a Viterbi search over silences (distance to Whisper's
   boundary, silence length, letters-at-the-reader's-pace prior; where the reader ran on, a join at a level dip inside the
   speech, no margins, fades or pauses) → pauses as read, capped (⏸ 0.75 s, ⏸⏸ 1.15 s, others 0.45 s) → high-pass, de-esser,
-  light compressor → one gain per film. All six fit at the first cap level with tempo 1.000.
+  light compressor → one gain per film. All six fit at the first cap level with tempo 1.000. (That was h5. Since h6 the
+  sound has no EQ, de-esser or compressor, at the trainee's request: section «Sound update» below.)
 - Version h5 (cuts are in the line cache key): h4 let a join land in the silence at the edge of a speech island, which in
   film 2 pushed the l1|l2 cut into «يقدّم» (l1 ended «…أن ما يقد», l2 began «دّم مجانًا»). h5 joins only at dips inside the
   speech; the changed cuts of all six films were checked phrase by phrase with Whisper (h4 vs h5: film 2 0.67 → 4.00,
@@ -203,6 +204,20 @@ The venv: `python3 -m venv <dir> && <dir>/bin/pip install -r tools/requirements-
   hit), `swoosh` (scene change), `swipe`, `pop` (something appears), `glitch` (a scam message, an unverified card).
   Each film got an «accents» block at the end of its sound section: hits on the key words (0.15 s before the phrase,
   in the breath), swooshes on scene changes, pops on icons and list items, one or two rise + boom at the peak.
+  Two film 5 effects under speech were lowered (paper slide −26, low hit −28) after the overlap check.
+- Measured on the stems (scratch tools `sfxmeas.py`, `accmeas.py`, `overlap.py`): the bed's loud moments now sit 3.5–6.3 dB
+  under the voice median (before this evening: 12–25 dB); 15–23 accents per film, their median peak 7–13 dB under the
+  voice median; while the voice speaks the bed is 24–31 dB under it on average, and in 10 ms windows it comes within
+  6 dB of the speaking voice only in 0–4 spans of 30–80 ms per film (soft syllables next to a pre-existing effect).
+- Results: all six PASS (table above). Whisper scores fell a little without the EQ, as expected (the muffled recording
+  is harder for the machine; the words are the same): large-v3 means 0.90 / 0.98 / 0.92 / 0.95 / 0.96 / 0.91 for films
+  1–6 (with the EQ: 0.92 / 0.97 / 0.96 / 0.98 / 0.96 / 0.96). Lines under 0.9 (final / same span of the original):
+  film 1 l1 0.86/1.00 «بقطرة» heard «بقطر»; l6 0.88/0.88; l7 0.76/0.76; l10 0.75/0.75. film 2 l6 0.80/0.80 «بل ألّا»
+  heard «الآن لا». film 3 l5 0.89/0.89; l8 0.80/0.80 «يريب» heard «يريد»; l9 0.87/0.87. film 4 l2 0.76/0.73; l9 0.89/0.89.
+  film 5 l8 0.81/0.81. film 6 l2 0.60/0.70 «كلّك» heard «ككل», «بلطف» heard «بلط»; l3 0.88/1.00 «منك» heard «من»;
+  l6 0.85/0.90. Listen first to the four lines under their original: film 1 l1, film 6 l2, l3, l6.
+- Nobody has listened yet. If the voice sounds too dull after all, `HUMAN_EQ=0.5` (or 0.7) rebuilds it with the EQ
+  (timing unchanged), then `edit.py --remix` and `deliver.py`. Effects too loud or too soft: `WAEI_BED_HITS_DB` (now −6).
 
 ## "tones" narration variant (paused, nothing built)
 - Request (2026-12-09): «جربي الفيديوهات الستة بأصوات ثانية وبنبرة مناسبة حسب كل كلمة». Superseded by the human
