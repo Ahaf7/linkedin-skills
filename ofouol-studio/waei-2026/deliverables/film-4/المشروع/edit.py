@@ -839,4 +839,25 @@ f.sfx(T_KEY + 0.2, "glass_ring:9", db=-33)
 f.sfx(T_TURN, "lock_turn", db=-23)
 f.silence(L["l11"].speechEnd + 0.2, END)
 
+# ------------------------------------------------------------------ accents (2026-12-09: «اضيفي مؤثرات صوتية أكثر واوضح
+# وتشد الانتباه»): a hit on the key words, swooshes on scene changes, pops when things appear, a rise and a deep
+# boom at the peak. Hits sit just before the phrase, in the breath, so the crack does not cover a word.
+f.sfx(T_LIGHT - 1.4, "rise:80", db=-25)                              # the screen shows a door
+f.sfx(T_LIGHT, "hit:70", db=-17)
+f.sfx(T_DIVE0 + 0.1, "swoosh:81", db=-20)                            # into the screen
+f.sfx(T_MSG + 0.25, "glitch:90", db=-21)                             # the message
+f.sfx(T_FEAR, "pop:82", db=-21)                                      # «ما الّذي يخيفك»
+f.sfx(T_EYE, "hit:71", db=-16)                                       # hurry: the eye
+f.sfx(ph("l3", 2).at - 0.15, "hit:72", db=-17)                        # «إذا أقنعك أن تفتحه بنفسك»
+f.sfx(T_SLOW, "boom:73", db=-12)                                     # time stops, then silence
+f.sfx(T_RES, "hit:74", db=-16)                                       # time resumes
+for i, ti in enumerate(ICON_AT):
+    f.sfx(ti + 0.38, f"pop:{83 + i}", db=-21)                        # each safe habit
+f.sfx(ph("l9", 1).at - 0.15, "hit:76", db=-17)                       # «فلا تدفع»
+f.sfx(T_REPORT - 0.08, "hit:75", db=-16)                             # «وبلّغ فورًا»
+f.sfx(T_PB0 - 0.1, "swoosh:91", db=-21)                              # back out of the screen
+f.sfx(T_KEY - 1.4, "rise:92", db=-25)                                # the gold key
+f.sfx(T_KEY + 0.2, "hit:77", db=-15)
+f.sfx(ph("l11", 1).at - 0.15, "boom:78", db=-13)                     # «مفتاح أمانك»
+
 f.finish()
