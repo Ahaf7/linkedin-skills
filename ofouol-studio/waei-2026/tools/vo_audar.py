@@ -132,6 +132,8 @@ def llm():
         from llama_cpp import Llama
         _LLM = Llama(model_path=str(MODEL_DIR / GGUF), n_ctx=4096, n_threads=os.cpu_count() or 4,
                      n_batch=512, verbose=False)
+        import atexit
+        atexit.register(_LLM.close)          # free before interpreter teardown (avoids a noisy traceback)
     return _LLM
 
 
