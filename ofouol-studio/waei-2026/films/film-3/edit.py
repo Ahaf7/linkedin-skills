@@ -765,7 +765,7 @@ f.silence(L["l9"].speechEnd + 0.2, END)
 # boom at the peak. Hits sit just before the phrase, in the breath, so the crack does not cover a word.
 f.sfx(ph("l1", 1).at - 0.15, "hit:70", db=-17)                        # «لكنّنا جميعًا أرسلناها»
 for i, (ph_, *_r) in enumerate(CARDS):
-    f.sfx(ph_.at + 0.02, f"glitch:{90 + i}", db=-22)                 # three unverified cards
+    f.sfx(ph_.at - 0.35, f"glitch:{90 + i}", db=-22)                 # three unverified cards (ends as each appears)
 f.sfx(T_PRESS - 0.04, "hit:71", db=-17)                              # «ضغطة منك»
 f.sfx(T_ALL - 1.4, "rise:80", db=-25)                                # the city lights up...
 f.sfx(T_ALL, "boom:76", db=-13)                                      # ...all of it, then silence

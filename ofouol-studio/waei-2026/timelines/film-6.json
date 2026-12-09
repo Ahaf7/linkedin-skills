@@ -277,9 +277,9 @@
   ],
   "sourcesCard": 67.4,
   "endCard": 71.6,
-  "bedGainDb": 10.8,
-  "bedRule": "compressor 3:1 above voice median -18.0 dB; gain so the bed's loud moments sit -8.0 dB from the voice median (0..20.0 dB); limiter at voice median +0.0 dB; under speech at least 12.0 dB below the voice; low thumps get upper harmonics",
-  "voOverBedDb": 24.0
+  "bedGainDb": 10.2,
+  "bedRule": "compressor 3:1 above voice median -18.0 dB; gain so the bed's loud moments sit -6.0 dB from the voice median (0..20.0 dB); limiter at voice median +0.0 dB; under speech at least 12.0 dB below the voice; low thumps get upper harmonics",
+  "voOverBedDb": 23.0
  },
  "endCard": {
   "at": 71.6,
@@ -632,6 +632,96 @@
    "stem": "amb",
    "sound": "wind_soft",
    "db": -31
+  },
+  {
+   "t": 5.47,
+   "stem": "sfx",
+   "sound": "hit:70",
+   "db": -18
+  },
+  {
+   "t": 13.98,
+   "stem": "sfx",
+   "sound": "hit:71",
+   "db": -16
+  },
+  {
+   "t": 16.15,
+   "stem": "sfx",
+   "sound": "swipe:80",
+   "db": -21
+  },
+  {
+   "t": 13.93,
+   "stem": "sfx",
+   "sound": "pop:81",
+   "db": -21
+  },
+  {
+   "t": 18.14,
+   "stem": "sfx",
+   "sound": "pop:82",
+   "db": -21
+  },
+  {
+   "t": 20.14,
+   "stem": "sfx",
+   "sound": "pop:83",
+   "db": -21
+  },
+  {
+   "t": 23.04,
+   "stem": "sfx",
+   "sound": "pop:84",
+   "db": -21
+  },
+  {
+   "t": 31.39,
+   "stem": "sfx",
+   "sound": "hit:72",
+   "db": -15
+  },
+  {
+   "t": 33.24,
+   "stem": "sfx",
+   "sound": "boom:73",
+   "db": -13
+  },
+  {
+   "t": 39.09,
+   "stem": "sfx",
+   "sound": "hit:74",
+   "db": -14
+  },
+  {
+   "t": 48.89,
+   "stem": "sfx",
+   "sound": "hit:77",
+   "db": -16
+  },
+  {
+   "t": 55.93,
+   "stem": "sfx",
+   "sound": "hit:75",
+   "db": -16
+  },
+  {
+   "t": 57.25,
+   "stem": "sfx",
+   "sound": "rise:85",
+   "db": -25
+  },
+  {
+   "t": 58.65,
+   "stem": "sfx",
+   "sound": "boom:76",
+   "db": -14
+  },
+  {
+   "t": 64.02,
+   "stem": "sfx",
+   "sound": "hit:78",
+   "db": -15
   }
  ],
  "board": [

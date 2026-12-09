@@ -849,7 +849,7 @@ def bus_compress(x, thr_db, ratio=3.0, att=0.005, rel=0.25):
 
 def voice_ceiling(bed, vo, duck, margin_db, hop=64, active_db=-25.0):
     """While the voice speaks, hold the bed at least margin_db under the voice's own level (envelopes over 64-sample
-    frames: voice attack 10 ms / release 300 ms after a 15 ms look-ahead, gain attack 5 ms / release 150 ms). Effects keep their full level
+    frames: voice attack 10 ms / release 300 ms, gain attack 1 ms / release 150 ms; voice and bed both seen 15 ms ahead). Effects keep their full level
     between lines and never cover a word. The ceiling holds only while the voice envelope is within active_db of the
     voice's median: in a pause inside a line (digital silence) it lets go, so the room and an accent placed in the
     breath are not pushed down to nothing (until 2026-12-09 they were)."""
@@ -871,10 +871,11 @@ def voice_ceiling(bed, vo, duck, margin_db, hop=64, active_db=-25.0):
             out[i] = e
         return out
     ve = follow(v, 0.010, 0.300)
+    b = np.maximum(b, np.concatenate([b[la:], np.full(la, b[-1])]))           # and an accent's crack is seen early
     be = follow(b, 0.002, 0.050)
     on = ve > v_med + active_db              # the voice itself, not the slower duck signal: onsets are covered too
     over = np.where(on, np.maximum(0.0, be - (ve - margin_db)), 0.0)            # dB the bed must come down
-    gr = -follow(over, 0.005, 0.150)                                             # fast down, slow back up
+    gr = -follow(over, 0.001, 0.150)                                             # fast down, slow back up
     g = np.ones(len(bed), np.float32)
     g[: k * hop] = np.interp(np.arange(k * hop), np.arange(k) * hop + hop / 2, 10 ** (gr / 20))
     return bed * g[:, None]
