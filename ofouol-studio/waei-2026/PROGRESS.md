@@ -222,6 +222,30 @@ The venv: `python3 -m venv <dir> && <dir>/bin/pip install -r tools/requirements-
 - Nobody has listened yet. If the voice sounds too dull after all, `HUMAN_EQ=0.5` (or 0.7) rebuilds it with the EQ
   (timing unchanged), then `edit.py --remix` and `deliver.py`. Effects too loud or too soft: `WAEI_BED_HITS_DB` (now −6).
 
+### Words kept clear under the new effects (2026-12-09, late night)
+- Check: Whisper medium on every line, voice stem alone vs the final mix (scratch `asr/maskcheck2.py`). With the first
+  accent mix (bed 12 dB under the voice) film 2 fell from 0.865 to 0.613: «صديق يبتعد» was heard «صديقني أكتب».
+- Cause: the recording as read is dark (long-term spectrum about 15 dB weak in 1–3 kHz against an ordinary voice), so
+  the thermal printer under each bill item and the tails of hits sat in the consonant band while the total level still
+  looked far down. A broadband margin of 16 dB (PROMPT 6.4: 15–18) alone took film 2 only to 0.613 → 0.765.
+- Fix in `tools/mg.py`: `spectral_ceiling()` (15 dB under the voice in every third-octave band 100 Hz–8 kHz, 65 ms
+  before and after each word; `WAEI_BAND_MARGIN_DB`), then `voice_ceiling()` at 16 dB; `Film.sfx()` moves a pop, hit,
+  swipe, glitch or boom set from 0.12 s before to 0.05 s into a phrase into the breath 0.15 s before it (30 moves over
+  the six films, 0.05–0.18 s each; listed in each timeline under `cues.accentsMoved`). Film 2's pop on «قل لا» lowered
+  to −21 dB: in the pause at −18 its AAC encode overshot to −0.3 dBTP (FAIL); now −2.2.
+- Final (voice alone / mix, mean over lines): film 1 0.782/0.765, film 2 0.865/0.861, film 3 0.867/0.868, film 4
+  0.929/0.866, film 5 0.828/0.910, film 6 0.849/0.812. Under the words the bed is now 33–56 dB below the voice; in
+  10 ms windows it never comes within 6 dB of the speaking voice (was 0–4 spans per film). The remaining differences
+  were traced line by line (scratch `asr/maskwhere.py`: the bed kept only inside the words, only in the pauses, or only
+  more than 60 ms from any word): with the bed inside the words alone Whisper matches the voice alone (film 1 l6, film 4
+  l2/l11, film 6 l1/l5, film 2 l8); the changes come from accents in the pauses, even more than 60 ms from any word, and
+  in film 4 l11 the word that changed («ووعيك») comes before the boom. Whisper medium on this recording also flips with
+  white noise 25 dB under the voice, and film 5 scores higher with the effects than without. These are the
+  recognizer's sensitivity, not covered words, but no person has listened yet.
+- Cost: an accent that falls on a word is now quieter (film 4 median accent peak 17 dB under the voice median; the
+  others 8–11 dB). Between lines nothing changed: the bed's loud moments still sit 3.5–6.3 dB under the voice median.
+  Effects wanted louder on words: `WAEI_BAND_MARGIN_DB=12` (and less margin), then `edit.py --remix` and `deliver.py`.
+
 ## "tones" narration variant (paused, nothing built)
 - Request (2026-12-09): «جربي الفيديوهات الستة بأصوات ثانية وبنبرة مناسبة حسب كل كلمة». Superseded by the human
   recording above before any film was built.
