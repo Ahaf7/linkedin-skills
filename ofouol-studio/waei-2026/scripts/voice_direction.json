@@ -1,0 +1,127 @@
+{
+ "_doc": "Voice direction for tools/vo_gemini.py (Gemini 3.8 Flash TTS). The narration text itself stays in scripts/vo_v3.json; this file only says HOW each line is performed. persona = permanent narrator traits (used as the style prefix with prebuilt voices); films.<film>.mood = the film's emotional colour; films.<film>.lines.<id> = the line's own delivery, translated from the Arabic 'tone' field of vo_v3.json. voice = the chosen voice per film (set after the audition). Styles are English because the API documents English style prompts; the spoken text is Arabic.",
+ "model": "gemini-3.8-flash-tts",
+ "persona": "Male documentary narrator speaking Modern Standard Arabic; deep, warm and human, like the voice-over of an award-winning short film. Unhurried phrasing, natural breaths and real pauses; never a newsreader, never robotic.",
+ "audition": {
+  "lines": [
+   [
+    "film-1",
+    "l1"
+   ],
+   [
+    "film-3",
+    "l4"
+   ]
+  ],
+  "prebuilt": [
+   "Charon",
+   "Orus",
+   "Algenib",
+   "Gacrux",
+   "Iapetus",
+   "Rasalgethi",
+   "Alnilam",
+   "Sadaltager",
+   "Schedar"
+  ],
+  "library_max": 4,
+  "designed": [
+   {
+    "key": "narrator-deep",
+    "display_name": "Arabic documentary narrator (deep)",
+    "input": "A deep, warm Arab man in his mid-40s narrating a documentary in clear Modern Standard Arabic; rich low baritone, calm authority, natural breaths and unhurried, human phrasing."
+   },
+   {
+    "key": "narrator-close",
+    "display_name": "Arabic short-film narrator (close)",
+    "input": "A Saudi man in his late 30s with a warm, slightly husky baritone, telling a true story in Modern Standard Arabic as a short-film voice-over: intimate, sincere and spontaneous, never like a newsreader."
+   }
+  ],
+  "per_film_top": 3,
+  "_doc": "Stage 1: every candidate reads the two lines above (one request each, cached). Stage 2: the best per_film_top voices read the first and last line of each film; the best score per film is written to films.<film>.voice. Free-tier requests: about 30 + 30 + 52 for the full narration."
+ },
+ "films": {
+  "film-1": {
+   "voice": null,
+   "mood": "intimate and reflective, a quiet gravity that turns warm and hopeful",
+   "lines": {
+    "l1": "low and confidential, as if sharing a secret; slow",
+    "l2": "soft and close, a persuasive half-whisper",
+    "l3": "the same soft tone, a little slower",
+    "l4": "a heavy realisation, grave and quiet",
+    "l5": "the turning point: warmer, steadier and grounded",
+    "l6": "each question asked on its own, genuinely curious, rising at the end",
+    "l7": "warm and reassuring",
+    "l8": "practical and clear, like advice to a younger brother",
+    "l9": "reflective and slow",
+    "l10": "the slowest line of the film, quiet and final"
+   }
+  },
+  "film-2": {
+   "voice": null,
+   "mood": "calm with a dry, ironic edge that turns serious and compassionate",
+   "lines": {
+    "l1": "calm, with a faint ironic half-smile",
+    "l2": "serious",
+    "l3": "slow and deliberate, item by item",
+    "l4a": "listing the cost, each item heavier than the last",
+    "l4b": "listing the cost, heavier",
+    "l4c": "listing the cost, heavier still",
+    "l4d": "listing the cost, heavy",
+    "l4e": "listing the cost, the heaviest item",
+    "l5": "low, almost a whisper",
+    "l6": "the turning point: clear and confident",
+    "l7": "warm, with the word no short and decisive",
+    "l8": "supportive and kind",
+    "l9": "the closing line, slow and calm"
+   }
+  },
+  "film-3": {
+   "voice": null,
+   "mood": "a quiet confession that builds into urgency, then calm resolve",
+   "lines": {
+    "l1": "a quiet confession",
+    "l2": "neutral and matter-of-fact, like a bulletin, but human",
+    "l3": "noticeably accelerating",
+    "l4": "the central paradox, slow and weighty",
+    "l5": "a shift to warmth and resolve",
+    "l6": "practical and clear",
+    "l7": "firm",
+    "l8": "firm, the last phrase with a light smile",
+    "l9": "the closing line, slow"
+   }
+  },
+  "film-4": {
+   "voice": null,
+   "mood": "close and calm, with a noir suspense that resolves into reassuring firmness",
+   "lines": {
+    "l1": "calm and close",
+    "l2": "a quiet warning",
+    "l3": "slightly faster and tense",
+    "l5": "the irony, understated",
+    "l6": "time stops: slow and suspended",
+    "l7": "practical",
+    "l8": "practical",
+    "l9": "firm and reassuring",
+    "l10": "reflective",
+    "l11": "the closing line, calm and final"
+   }
+  },
+  "film-5": {
+   "voice": null,
+   "mood": "investigative and measured, grave, with restrained irony",
+   "lines": {
+    "l1": "investigative and calm",
+    "l2": "investigative, each step a short pulse",
+    "l3": "short and dry, like a stamp",
+    "l4": "very light irony",
+    "l5": "heavy",
+    "l6": "serious and balanced",
+    "l7": "a principle stated slowly, then a break in the voice",
+    "l8": "direct and close",
+    "l9": "practical and warm",
+    "l10": "the closing line, low and steady"
+   }
+  }
+ }
+}

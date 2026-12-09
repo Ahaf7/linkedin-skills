@@ -16,7 +16,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STUDIO = ROOT.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mg import DISCLOSURE, INSTITUTION, ebur128  # noqa: E402
+from mg import INSTITUTION, disclosure, ebur128  # noqa: E402
+
+
+def voice_gemini(eng):
+    """Licence lines for the Gemini narration (checked on the official pages, see the voice comparison file)."""
+    return [
+        f"- النموذج `{eng.get('model')}` (Gemini API من Google عبر Google AI Studio)، الطبقة المجانية: سعر الإدخال والإخراج "
+        "«Free of charge» في صفحة الأسعار الرسمية، دون فوترة ولا اشتراك.",
+        f"- الصوت `{eng.get('voice')}`: صوت جاهز أو صوت صُمّم بوصف نصي (Voice design). لا استنساخ لصوت أي شخص، ولا تسجيل بشري.",
+        "- شروط Gemini API الإضافية: «Google won't claim ownership over that content»، والمستخدم مسؤول عن استخدام المخرجات. "
+        "الطبقة المجانية تسمح لـ Google باستخدام النصوص المرسلة لتحسين خدماتها، والمرسل نصوص التعليق العامة فقط بلا بيانات شخصية.",
+        "- شرط العمر في الشروط: 18 عامًا فأكثر لصاحب المفتاح.",
+        "- المصادر: ai.google.dev/gemini-api/docs/speech-generation · ai.google.dev/gemini-api/docs/pricing · "
+        "ai.google.dev/gemini-api/terms (تاريخ الوصول 2026-12-08).",
+        "- المقارنة بين المواقع الستة وأسباب الاختيار: `مقارنة مواقع الأصوات وتراخيصها.md`."]
 
 # what each sound does in the story (the sound map's "function" column)
 ROLE = {
@@ -148,15 +162,25 @@ def main(film):
     for ln, sg in zip(S["lines"], tl["vo"]["segments"]):
         lines.append(sg["text"])
         lines.append("")
+    eng = tl["vo"].get("engine", {})
+    gem = "gemini" in str(eng.get("engine", "")).lower()
+    DISCLOSURE = disclosure(eng.get("engine", ""))
     lines += ["## النسخة الإخراجية", "",
-              "الوقفة ⏸ = 0.32 ث، والوقفة ⏸⏸ = 0.95 ث. ما بين ** ** كلمة مشدّدة (تُبطّأ 7%). السرعة = مقياس الطول في المحرك "
-              "(أقل = أسرع). الوقف بالسكون قبل كل وقفة.", "",
+              ("الوقفة ⏸ تُرسل وسم «short pause» والوقفة ⏸⏸ وسم «long pause»، والنبرة تُترجم إلى توجيه أداء "
+               "(scripts/voice_direction.json). عمود السرعة لا يستخدمه هذا المحرك." if gem else
+               "الوقفة ⏸ = 0.32 ث، والوقفة ⏸⏸ = 0.95 ث. ما بين ** ** كلمة مشدّدة (تُبطّأ 7%). السرعة = مقياس الطول في المحرك "
+               "(أقل = أسرع). الوقف بالسكون قبل كل وقفة."), "",
               "| السطر | النص بالتشكيل والوقفات | النبرة | السرعة | الفاصل قبله | يبدأ | المدة |", "|---|---|---|---|---|---|---|"]
     for ln, sg in zip(S["lines"], tl["vo"]["segments"]):
         lines.append(f"| {ln['id']} | {ln['text']} | {ln.get('tone', '')} | {ln.get('speed', '')} | {ln.get('gap', '')} ث | "
                      f"{fmt_t(sg['at'])} | {sg['speechEnd'] - sg['at']:.2f} ث |")
-    lines += ["", f"المحرك: {data['voice'].get('engine', 'piper')} · الصوت `{data['voice'].get('model')}` · "
-              f"خفض الطبقة {data['voice'].get('pitch_semitones')} نصف درجة مع حفظ الفورمنت."]
+    if gem:
+        lines += ["", f"المحرك: {eng['engine']} · النموذج `{eng.get('model')}` · الصوت `{eng.get('voice')}`"
+                  + (f" · تسريع {eng['tempo']}" if eng.get("tempo", 1) > 1 else ""),
+                  "", f"شخصية الراوي (توجيه الأداء): {eng.get('persona', '')}", "", f"مزاج الفيلم: {eng.get('mood', '')}"]
+    else:
+        lines += ["", f"المحرك: {data['voice'].get('engine', 'piper')} · الصوت `{data['voice'].get('model')}` · "
+                  f"خفض الطبقة {data['voice'].get('pitch_semitones')} نصف درجة مع حفظ الفورمنت."]
     (D / "نص التسجيل.md").write_text("\n".join(lines) + "\n")
 
     # ---------------------------------------------------------------- sources and licences
@@ -173,12 +197,13 @@ def main(film):
     lines += ["", "## الشعار", "",
               "- شعار المؤسسة العامة للتدريب التقني والمهني: النسخة الرسمية دون تعديل (ملونة/بيضاء حسب الخلفية)، "
               "مصدرها الموقع الرسمي tvtc.gov.sa. يُستخدم علامة مائية وفي الخاتمة فقط.",
-              "", "## التعليق الصوتي", "",
+              "", "## التعليق الصوتي", ""]
+    lines += voice_gemini(eng) if gem else [
               "- محرك Piper (piper-tts، برمجيات GPL-3.0) يعمل محليًا ومجانًا، دون حساب ولا رصيد.",
               "- الصوت الجاهز `ar_JO-kareem-medium` من مستودع rhasspy/piper-voices (ترخيص المستودع MIT). "
               "رابط ترخيص بيانات التدريب في بطاقة النموذج لم يعد يعمل: **يحتاج تأكيدًا بشريًا قبل الاعتماد النهائي**.",
-              "- لا استنساخ لصوت أي شخص، ولا تسجيل بشري.",
-              "", "## الرسوم والصوت", "",
+              "- لا استنساخ لصوت أي شخص، ولا تسجيل بشري."]
+    lines += ["", "## الرسوم والصوت", "",
               "- كل الرسوم برمجية أصلية (Skia عبر skia-python، ترخيص BSD-3) بأيقونات خطية رُسمت لهذا المشروع (`tools/icons.py`).",
               "- لا صور ولا مقاطع فيديو مولدة بالذكاء الاصطناعي، ولا لقطات حقيقية، ولا موسيقى.",
               "- المؤثرات الصوتية مولّدة برمجيًا (`tools/sfx.py`، numpy/scipy) دون ملفات خارجية.",
@@ -232,7 +257,8 @@ def main(film):
     lines += ["", "## ما يحتاج مراجعة بشرية", "",
               "1. استماع كامل للتعليق (النطق، والوقف، وسلامة الكلمات المشدّدة)، خاصة الأسطر الأضعف أعلاه.",
               "2. مشاهدة كاملة على شاشة كبيرة وهاتف (قراءة الترجمة والمصادر).",
-              "3. تأكيد ترخيص بيانات تدريب صوت `ar_JO-kareem-medium`.",
+              ("3. إعادة التحقق من شروط Gemini API قبل التسليم (`مقارنة مواقع الأصوات وتراخيصها.md`)." if gem else
+               "3. تأكيد ترخيص بيانات تدريب صوت `ar_JO-kareem-medium`."),
               "4. مراجعة النصوص قبل الاعتماد (PROMPT 1.6).", "",
               "## نص الإفصاح", "", DISCLOSURE.replace("\n", " ")]
     (D / "تقرير التحقق.md").write_text("\n".join(lines) + "\n")

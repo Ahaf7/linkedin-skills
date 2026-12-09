@@ -4,7 +4,8 @@ Read this first when resuming. Then check `films/film-N/out/` and `deliverables/
 
 ## Decisions (with reasons)
 - **Engine:** the existing Python compositor (`tools/cine.py`) plus `tools/mg.py` (Skia vectors, HarfBuzz Arabic via Pillow raqm, captions, watermark, sources card, end card, mix, delivery). PROMPT allows a free non-Remotion path; this one already worked and avoids downloading a headless Chrome. 1920×1080, 30 fps, H.264 + AAC.
-- **Voice:** free local synthetic voice, Piper (`piper-tts`, GPL-3.0 software) with the published stock voice `ar_JO-kareem-medium` (rhasspy/piper-voices, MIT repository; male; median pitch ≈107 Hz, lowered 1 semitone with formants preserved). No cloning, no paid service, no account. The dataset licence link in the model card (github.com/AliMokhammad/arabicttstrain) no longer resolves: noted in the sources files as needing confirmation.
+- **Voice (replacement requested 2026-12-08, in progress):** the user asked to replace the Piper voice with a natural, human-sounding Arabic narrator from one of six named sites, free and licensed. Terms checked on the official pages (`deliverables/مقارنة مواقع الأصوات وتراخيصها.md`): only **Google AI Studio / Gemini 3.8 Flash TTS** fits (free tier «Free of charge», Google claims no ownership of output, Saudi Arabia available, style prompts + pause tags + Voice design). ElevenLabs free needs «elevenlabs.io» in the published title and is non-commercial; Speechma bans automated use outside its paid API; Narakeet, Samar and Fliki free tiers are personal/non-commercial (Fliki adds a watermark). Tooling: `tools/vo_gemini.py` (voices, design, audition, choose, build) and `tools/revoice_all.py` (everything after the key, resumable). Direction per line: `scripts/voice_direction.json`. **Blocked on one user action: a free Gemini API key added to the cloud environment** (never in chat or in the repo; the repo is public).
+- **Voice (previous, being replaced):** free local synthetic voice, Piper (`piper-tts`, GPL-3.0 software) with the published stock voice `ar_JO-kareem-medium` (rhasspy/piper-voices, MIT repository; male; median pitch ≈107 Hz, lowered 1 semitone with formants preserved). No cloning, no paid service, no account. The dataset licence link in the model card (github.com/AliMokhammad/arabicttstrain) no longer resolves: noted in the sources files as needing confirmation.
 - **Pacing:** ≈1.9 words/s with pauses: ⏸ 0.32 s, ⏸⏸ 0.95 s, plus the pausal form (waqf) before every pause.
 - **Pronunciation check:** each line is transcribed back with Whisper medium (`tools/vo.py film-N --check` → `timelines/film-N.asr.json`). A machine check only: a human listen is still needed.
 - **On-screen text:** no harakat; only shadda and tanween fath are kept (PROMPT 5.2). No film titles anywhere, no personal names.
@@ -64,6 +65,20 @@ Film 4: no earlier project or recording exists in this environment (`reference/f
 - Mean Whisper word match now 0.86–0.94 per film; the remaining low scores are short isolated phrases
   (e.g. «صديق يبتعد…») where Whisper itself is unreliable. A human listen is still required.
 
+## Voice replacement and script polish (2026-12-08/09)
+- Scripts improved on request (`deliverables/تعديلات النصوص.md`): 11 lines in films 1–5. Same line ids, same phrase
+  count per line, same beats; on-screen sentences and report numbers unchanged.
+- On-screen disclosure and the delivery docs now follow the engine recorded in the timeline (`mg.disclosure`,
+  `deliver.py`): with Gemini they name «جيميناي» from «جوجل» and the Gemini licence lines.
+- `tools/vo_gemini.py`: one request per line (intonation kept across the line), ⏸/⏸⏸ → `<short pause>`/`<long pause>`,
+  phrase times measured (Whisper word times snapped to real silences; selftest on 26 known lines: worst edge 0.055 s),
+  fits each film under 89.8 s (shrinks gaps, then at most 6 % tempo), same timeline schema as `tools/vo.py`.
+- Dry run on a scratch copy with stand-in audio: build → render → cover → deliver → light copy (see below).
+- Finish, once the key is in the environment (new session):
+  `cd ofouol-studio/waei-2026 && python3 tools/revoice_all.py` → then look at each `deliverables/film-N/المشروع/contact_final.jpg`,
+  update this file, commit, send the light copies. The previous timelines are kept in `timelines/_previous/`.
+
 ## Next step
-All five films are delivered. `deliverables/film-N/film-N-light.mp4` are lighter copies (≈6 Mb/s) for
+Blocked: the Gemini API key (see Voice above). Until then the delivered films still carry the Piper voice and the old texts.
+Before the replacement, all five films were delivered. `deliverables/film-N/film-N-light.mp4` are lighter copies (≈6 Mb/s) for
 download only; the submitted file is `film-N.mp4`. Then the human steps: watch and listen to every film, review the texts, confirm the voice dataset licence.

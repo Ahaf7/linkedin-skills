@@ -415,8 +415,18 @@ class Seg:
         return f"<{getattr(self, 'line', '')} {self.at:.2f}-{self.end:.2f}>"
 
 
-DISCLOSURE = ("استخدمت أدوات الذكاء الاصطناعي في تطوير الفكرة والسيناريو وبرمجة الرسوم والتحرير،"
-              "\nوولّد التعليق الصوتي محرك نطق اصطناعي مجاني مفتوح المصدر. لا صور ولا مقاطع مولّدة، ولا موسيقى.")
+_AI_USE = "استخدمت أدوات الذكاء الاصطناعي في تطوير الفكرة والسيناريو وبرمجة الرسوم والتحرير،"
+_VOICE_USE = {"piper": "وولّد التعليق الصوتي محرك نطق اصطناعي مجاني مفتوح المصدر.",
+              "gemini": "وولّد التعليق الصوتي نموذج النطق «جيميناي» من «جوجل» بصوت اصطناعي لا يحاكي شخصًا بعينه."}
+
+
+def disclosure(engine="") -> str:
+    """On-screen AI disclosure; the voice sentence follows the engine recorded in the timeline."""
+    key = "gemini" if "gemini" in str(engine).lower() else "piper"
+    return f"{_AI_USE}\n{_VOICE_USE[key]} لا صور ولا مقاطع مولّدة، ولا موسيقى."
+
+
+DISCLOSURE = disclosure()
 INSTITUTION = "المؤسسة العامة للتدريب التقني والمهني . الكلية التقنية بخميس مشيط"
 
 
@@ -511,7 +521,7 @@ class Film(Comp):
         src_lines = []
         for s_ in srcs:
             src_lines += wrap(s_, 64).split("\n")
-        disc = wrap(DISCLOSURE.replace("\n", " "), 66)
+        disc = wrap(disclosure(self.tl["vo"].get("engine", {}).get("engine", "")).replace("\n", " "), 66)
         n_s, n_d = len(src_lines), disc.count("\n") + 1
         lh = 54
         block = 70 + n_s * lh + 90 + 70 + n_d * lh + 30 + 50
