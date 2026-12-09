@@ -3,7 +3,7 @@
  "slug": "alfatura",
  "track": "الوقاية من المخدرات والمؤثرات العقلية",
  "fps": 30,
- "durationSec": 82.77,
+ "durationSec": 82.59,
  "vo": {
   "src": "public/vo/clean/film-2.wav",
   "engine": {
@@ -385,20 +385,450 @@
  "cues": {
   "silences": [
    [
-    42.85,
-    44.09
+    42.49,
+    43.62
    ],
    [
-    72.12,
-    73.37
+    71.94,
+    73.19
    ]
   ],
-  "sourcesCard": 73.37,
-  "endCard": 77.57,
-  "voOverBedDb": 34.6
+  "sourcesCard": 73.19,
+  "endCard": 77.39,
+  "voOverBedDb": 37.0
  },
  "endCard": {
-  "at": 77.57,
+  "at": 77.39,
   "duration": 5.2
- }
+ },
+ "bodyEnd": 73.19,
+ "sourcesCard": {
+  "at": 73.19,
+  "duration": 4.2
+ },
+ "sound": [
+  {
+   "t": [
+    0.0,
+    73.59
+   ],
+   "stem": "amb",
+   "sound": "room_tone",
+   "db": -46
+  },
+  {
+   "t": [
+    0.5,
+    1.9
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:40",
+   "db": -27
+  },
+  {
+   "t": [
+    1.95,
+    2.3
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:41",
+   "db": -27
+  },
+  {
+   "t": [
+    4.73,
+    5.53
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:42",
+   "db": -27
+  },
+  {
+   "t": 5.41,
+   "stem": "sfx",
+   "sound": "print_line:2",
+   "db": -26
+  },
+  {
+   "t": [
+    10.86,
+    11.26
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:43",
+   "db": -27
+  },
+  {
+   "t": [
+    17.27,
+    17.67
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:44",
+   "db": -27
+  },
+  {
+   "t": [
+    18.14,
+    18.54
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:45",
+   "db": -27
+  },
+  {
+   "t": [
+    19.95,
+    20.85
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:46",
+   "db": -27
+  },
+  {
+   "t": 20.715,
+   "stem": "sfx",
+   "sound": "print_line:6",
+   "db": -26
+  },
+  {
+   "t": [
+    22.25,
+    23.15
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:47",
+   "db": -27
+  },
+  {
+   "t": 23.015,
+   "stem": "sfx",
+   "sound": "print_line:7",
+   "db": -26
+  },
+  {
+   "t": [
+    24.01,
+    24.91
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:48",
+   "db": -27
+  },
+  {
+   "t": 24.775,
+   "stem": "sfx",
+   "sound": "print_line:8",
+   "db": -26
+  },
+  {
+   "t": [
+    26.54,
+    27.44
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:49",
+   "db": -27
+  },
+  {
+   "t": 27.305,
+   "stem": "sfx",
+   "sound": "print_line:9",
+   "db": -26
+  },
+  {
+   "t": [
+    29.04,
+    29.94
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:50",
+   "db": -27
+  },
+  {
+   "t": 29.805,
+   "stem": "sfx",
+   "sound": "print_line:10",
+   "db": -26
+  },
+  {
+   "t": [
+    32.41,
+    33.31
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:51",
+   "db": -27
+  },
+  {
+   "t": 33.175,
+   "stem": "sfx",
+   "sound": "print_line:11",
+   "db": -26
+  },
+  {
+   "t": [
+    37.79,
+    38.29
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:52",
+   "db": -27
+  },
+  {
+   "t": [
+    40.23,
+    40.83
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:53",
+   "db": -27
+  },
+  {
+   "t": [
+    41.38,
+    41.68
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:54",
+   "db": -27
+  },
+  {
+   "t": 41.635,
+   "stem": "sfx",
+   "sound": "print_line:14",
+   "db": -26
+  },
+  {
+   "t": [
+    41.7,
+    41.92
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:55",
+   "db": -27
+  },
+  {
+   "t": [
+    51.15,
+    52.95
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:60",
+   "db": -31
+  },
+  {
+   "t": [
+    51.86,
+    52.96
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:61",
+   "db": -31
+  },
+  {
+   "t": 52.795,
+   "stem": "sfx",
+   "sound": "print_line:1",
+   "db": -26
+  },
+  {
+   "t": [
+    54.68,
+    55.78
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:62",
+   "db": -31
+  },
+  {
+   "t": 55.615,
+   "stem": "sfx",
+   "sound": "print_line:2",
+   "db": -26
+  },
+  {
+   "t": [
+    60.53,
+    61.63
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:63",
+   "db": -31
+  },
+  {
+   "t": 61.465,
+   "stem": "sfx",
+   "sound": "print_line:3",
+   "db": -26
+  },
+  {
+   "t": [
+    62.56,
+    63.66
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:64",
+   "db": -31
+  },
+  {
+   "t": 63.495,
+   "stem": "sfx",
+   "sound": "print_line:4",
+   "db": -26
+  },
+  {
+   "t": [
+    65.08,
+    65.48
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:65",
+   "db": -31
+  },
+  {
+   "t": [
+    65.58,
+    66.98
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:66",
+   "db": -31
+  },
+  {
+   "t": [
+    66.53,
+    67.03
+   ],
+   "stem": "amb",
+   "sound": "thermal_print:67",
+   "db": -31
+  },
+  {
+   "t": 5.48,
+   "stem": "sfx",
+   "sound": "glass_tap:7",
+   "db": -30
+  },
+  {
+   "t": [
+    6.89,
+    36.34
+   ],
+   "stem": "amb",
+   "sound": "heartbeat_slow",
+   "db": -37
+  },
+  {
+   "t": 41.94,
+   "stem": "sfx",
+   "sound": "stamp",
+   "db": -9
+  },
+  {
+   "t": 41.94,
+   "stem": "sfx",
+   "sound": "low_hit:2",
+   "db": -20
+  },
+  {
+   "t": 43.67,
+   "stem": "sfx",
+   "sound": "reverse_swell",
+   "db": -22
+  },
+  {
+   "t": [
+    50.75,
+    68.41
+   ],
+   "stem": "amb",
+   "sound": "room_tone:3",
+   "db": -41
+  },
+  {
+   "t": 67.46,
+   "stem": "sfx",
+   "sound": "paper_cut",
+   "db": -19
+  },
+  {
+   "t": 67.91,
+   "stem": "sfx",
+   "sound": "paper_slide",
+   "db": -24
+  }
+ ],
+ "board": [
+  {
+   "t": 1.4,
+   "name": "الطابعة",
+   "desc": "ظلام تام وطابعة حرارية تبدأ: «إيصال»"
+  },
+  {
+   "t": 5.91,
+   "name": "الأولى علينا",
+   "desc": "أول سطر: «الأولى ........ مجانًا»"
+  },
+  {
+   "t": 18.64,
+   "name": "سطرًا بعد سطر",
+   "desc": "الإيصال يطول بخطوات المحرك القصيرة"
+  },
+  {
+   "t": 25.42,
+   "name": "البنود",
+   "desc": "كل بند يُطبع بإيقاع الإلقاء، والسعر علامة سوداء تطول"
+  },
+  {
+   "t": 31.29,
+   "name": "ثقة في عين أم",
+   "desc": "البند الخامس، والنص كبير في المساحة الجانبية"
+  },
+  {
+   "t": 42.34,
+   "name": "المدفوع: أنت",
+   "desc": "آخر سطر وختم أحمر واحد، ثم صمت تام"
+  },
+  {
+   "t": 44.41,
+   "name": "الارتداد",
+   "desc": "الإيصال كله يرتد إلى الطابعة بتسارع"
+  },
+  {
+   "t": 50.15,
+   "name": "ألّا تفتح الحساب",
+   "desc": "لا ورق: الطابعة صامتة"
+  },
+  {
+   "t": 63.76,
+   "name": "وقاية",
+   "desc": "إيصال جديد أهدأ وأدفأ: قل لا، اختر صحبتك، اطلب المساعدة"
+  },
+  {
+   "t": 67.06,
+   "name": "1955",
+   "desc": "استشارات الإدمان، سرية ومجانية"
+  },
+  {
+   "t": 72.19,
+   "name": "ليس كل مجاني بلا ثمن",
+   "desc": "الورق يملأ الكادر والجملة الأخيرة وحدها"
+  },
+  {
+   "t": 74.79,
+   "name": "المصادر والإفصاح",
+   "desc": "مصادر المعلومات ونص الإفصاح عن استخدام الذكاء الاصطناعي"
+  },
+  {
+   "t": 78.09,
+   "name": "الخاتمة: العبارة",
+   "desc": "العبارة السفلية تظهر أولًا"
+  },
+  {
+   "t": 80.39,
+   "name": "الخاتمة: الشعار",
+   "desc": "الشعار المركزي، ثم تلاشٍ تدريجي إلى الأسود"
+  }
+ ]
 }

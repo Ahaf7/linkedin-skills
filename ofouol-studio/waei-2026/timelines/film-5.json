@@ -66,7 +66,7 @@
     "4000": -9.2,
     "8000": -10.4
    },
-   "version": "h4"
+   "version": "h5"
   },
   "segments": [
    {
@@ -78,7 +78,7 @@
     "end": 7.95,
     "speechEnd": 7.7,
     "big": false,
-    "cache": "1d17ea3e49a2",
+    "cache": "b430f3813e5a",
     "phrases": [
      {
       "text": "علبة دواء تبدو سليمة…",
@@ -101,7 +101,7 @@
     "end": 18.58,
     "speechEnd": 18.33,
     "big": false,
-    "cache": "7bc33c3565a6",
+    "cache": "3e1b1e1f71bc",
     "phrases": [
      {
       "text": "لنرجع في السّلسلة خطوةً خطوة:",
@@ -134,7 +134,7 @@
     "end": 27.35,
     "speechEnd": 27.1,
     "big": false,
-    "cache": "50eab6d3fabb",
+    "cache": "8f276b1d6044",
     "phrases": [
      {
       "text": "سجّل الجهاز كلّ شيء،",
@@ -167,7 +167,7 @@
     "end": 29.93,
     "speechEnd": 29.68,
     "big": false,
-    "cache": "e469debfd0b4",
+    "cache": "073f60722f82",
     "phrases": [
      {
       "text": "مقابل «هديّة بسيطة».",
@@ -185,7 +185,7 @@
     "end": 34.66,
     "speechEnd": 34.41,
     "big": true,
-    "cache": "a78f60f153a4",
+    "cache": "c543366c5e17",
     "phrases": [
      {
       "text": "لم يسرق ريالًا واحدًا…",
@@ -208,7 +208,7 @@
     "end": 40.55,
     "speechEnd": 40.3,
     "big": false,
-    "cache": "1bec6a0b8b4a",
+    "cache": "2833710544e2",
     "phrases": [
      {
       "text": "وحين يباع التّوقيع…",
@@ -231,7 +231,7 @@
     "end": 48.01,
     "speechEnd": 47.76,
     "big": false,
-    "cache": "8d43b8292cdc",
+    "cache": "37981c86fb76",
     "phrases": [
      {
       "text": "وفي علم الإمداد قاعدة لا تخطئ:",
@@ -241,11 +241,11 @@
      {
       "text": "السّلسلة لا تكون أقوى…",
       "at": 44.53,
-      "end": 46.1
+      "end": 46.36
      },
      {
       "text": "من أضعف حلقاتها.",
-      "at": 46.1,
+      "at": 46.36,
       "end": 47.76
      }
     ]
@@ -259,7 +259,7 @@
     "end": 57.98,
     "speechEnd": 57.73,
     "big": false,
-    "cache": "c1dc45526c41",
+    "cache": "6f367e9a07a9",
     "phrases": [
      {
       "text": "وغدًا ستكون أنت حلقة؛",
@@ -292,7 +292,7 @@
     "end": 70.38,
     "speechEnd": 70.13,
     "big": false,
-    "cache": "c9d1c3840910",
+    "cache": "36dc7e25c5ee",
     "phrases": [
      {
       "text": "كن شفّافًا:",
@@ -335,7 +335,7 @@
     "end": 74.28,
     "speechEnd": 74.03,
     "big": true,
-    "cache": "20faa7051520",
+    "cache": "27e90361e7b1",
     "phrases": [
      {
       "text": "النّزاهة ألّا تنكسر.",
