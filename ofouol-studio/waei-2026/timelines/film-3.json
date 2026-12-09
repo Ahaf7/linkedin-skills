@@ -295,7 +295,7 @@
   "endCard": 65.41,
   "bedGainDb": 11.2,
   "bedRule": "compressor 3:1 above voice median -18.0 dB; gain so the bed's loud moments sit -6.0 dB from the voice median (0..20.0 dB); limiter at voice median +0.0 dB; under speech at least 12.0 dB below the voice; low thumps get upper harmonics",
-  "voOverBedDb": 26.8
+  "voOverBedDb": 27.8
  },
  "endCard": {
   "at": 65.41,
@@ -536,19 +536,19 @@
    "db": -17
   },
   {
-   "t": 8.42,
+   "t": 8.05,
    "stem": "sfx",
    "sound": "glitch:90",
    "db": -22
   },
   {
-   "t": 9.84,
+   "t": 9.47,
    "stem": "sfx",
    "sound": "glitch:91",
    "db": -22
   },
   {
-   "t": 12.47,
+   "t": 12.1,
    "stem": "sfx",
    "sound": "glitch:92",
    "db": -22
