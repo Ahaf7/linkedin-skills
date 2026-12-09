@@ -708,6 +708,37 @@ class Film(Comp):
             v[i:j] += x[: j - i]
         return v
 
+    BED_HITS_DB = float(os.environ.get("WAEI_BED_HITS_DB", "-6"))   # the bed's loud moments vs the voice median
+    BED_MAX_GAIN_DB = 20.0
+    BED_COMP_THR_DB = -18.0       # bed compressor threshold, relative to the voice's median 50 ms level
+    BED_PEAK_DB = 0.0             # the strongest effect (between lines) may reach the voice median + this
+    BED_MARGIN_DB = 12.0          # while the voice speaks, the bed stays at least this far under it (voice_ceiling)
+
+    def bed_level(self, vo, bed, duck):
+        """The effects bed made clearly audible, in three steps; the scene's own balance between sounds is kept:
+        a gentle compressor (3:1 above the voice median BED_COMP_THR_DB) so quiet effects can come up more than loud
+        accents; one gain that puts the bed's loud moments (99th percentile of 100 ms) BED_HITS_DB under the voice's
+        median (at most BED_MAX_GAIN_DB, never negative); a limiter that keeps any effect under the voice median +
+        BED_PEAK_DB. voice_ceiling() then keeps it BED_MARGIN_DB under the voice wherever the voice speaks.
+        Recorded in the timeline's cues."""
+        def win_db(x, sec):
+            w = int(sec * SR)
+            k = len(x) // w
+            r = np.sqrt((x[: k * w].reshape(k, w, -1) ** 2).mean(axis=(1, 2)))
+            return 20 * np.log10(r + 1e-9)
+        vwin = win_db(vo, 0.05)
+        v_med = float(np.median(vwin[vwin > vwin.max() - 30]))
+        bed = bus_compress(bed, v_med + self.BED_COMP_THR_DB)
+        b99 = float(np.percentile(win_db(bed, 0.1), 99))
+        g = float(np.clip(v_med + self.BED_HITS_DB - b99, 0.0, self.BED_MAX_GAIN_DB))
+        bed = bus_compress(bed * 10 ** (g / 20), v_med + self.BED_PEAK_DB, ratio=20.0, att=0.002, rel=0.15)
+        self.cues["bedGainDb"] = round(g, 1)
+        self.cues["bedRule"] = (f"compressor 3:1 above voice median {self.BED_COMP_THR_DB:+} dB; gain so the bed's loud "
+                                f"moments sit {self.BED_HITS_DB:+} dB from the voice median (0..{self.BED_MAX_GAIN_DB} dB); "
+                                f"limiter at voice median {self.BED_PEAK_DB:+} dB; under speech at least "
+                                f"{self.BED_MARGIN_DB} dB below the voice; low thumps get upper harmonics")
+        return bed
+
     def mix_audio(self):
         n = int(round(self.dur * SR))
         vo = self.vo_track()[:n]
@@ -726,7 +757,8 @@ class Film(Comp):
             g = (att * g + (1 - att) * x_) if x_ > g else (rel * g + (1 - rel) * x_)
             sm[i_] = g
         duck = np.interp(np.arange(n), np.arange(len(sm)) * 64, sm).astype(np.float32)
-        g_sfx = 10 ** (-4.0 * duck / 20)
+        sfx, amb = sfx_clarity(sfx), sfx_clarity(amb)
+        g_sfx = 10 ** (-5.0 * duck / 20)          # PROMPT 6.4: effects about 5 dB down under the voice
         g_amb = 10 ** (-7.0 * duck / 20)
         bed_mute = np.ones(n, np.float32)
         for a_, b_ in self.silences:
@@ -738,6 +770,7 @@ class Film(Comp):
             if j + r < n:
                 bed_mute[j:j + r] = np.minimum(bed_mute[j:j + r], np.linspace(0, 1, r))
         bed = sfx * (g_sfx * bed_mute)[:, None] + amb * (g_amb * bed_mute)[:, None]
+        bed = voice_ceiling(self.bed_level(vo, bed, duck), vo, duck, self.BED_MARGIN_DB)
         vo_st = np.stack([vo, vo], 1)
         mix = vo_st + bed
         # loudness: two loudnorm passes to -14 LUFS; true peak aimed at -2.3 dBTP so the AAC encode
@@ -794,6 +827,69 @@ class Film(Comp):
             {"t": round(self.end_at + 0.7, 2), "name": "الخاتمة: العبارة", "desc": "العبارة السفلية تظهر أولًا"},
             {"t": round(self.end_at + 3.0, 2), "name": "الخاتمة: الشعار", "desc": "الشعار المركزي، ثم تلاشٍ تدريجي إلى الأسود"}]
         self.tl_path.write_text(json.dumps(tl, ensure_ascii=False, indent=1))
+
+
+def bus_compress(x, thr_db, ratio=3.0, att=0.005, rel=0.25):
+    """Feed-forward compressor for the effects bus (64-sample frames, RMS detector): above thr_db the level rises
+    1/ratio as fast, so the loud accents (a stamp, a snap) are held while the quiet effects can come up."""
+    hop = 64
+    k = len(x) // hop
+    fr = np.sqrt((x[: k * hop].reshape(k, hop, -1) ** 2).mean(axis=(1, 2)) + 1e-12)
+    lv = 20 * np.log10(fr)
+    a, r = math.exp(-1 / (att * SR / hop)), math.exp(-1 / (rel * SR / hop))
+    env = np.empty(k)
+    e = -120.0
+    for i, v in enumerate(lv):
+        e = (a * e + (1 - a) * v) if v > e else (r * e + (1 - r) * v)
+        env[i] = e
+    gr = np.where(env > thr_db, (thr_db - env) * (1 - 1 / ratio), 0.0)
+    g = np.interp(np.arange(len(x)), np.arange(k) * hop + hop / 2, 10 ** (gr / 20)).astype(np.float32)
+    return x * g[:, None]
+
+
+def voice_ceiling(bed, vo, duck, margin_db, hop=64, active_db=-25.0):
+    """While the voice speaks, hold the bed at least margin_db under the voice's own level (envelopes over 64-sample
+    frames: voice attack 10 ms / release 300 ms after a 15 ms look-ahead, gain attack 5 ms / release 150 ms). Effects keep their full level
+    between lines and never cover a word. The ceiling holds only while the voice envelope is within active_db of the
+    voice's median: in a pause inside a line (digital silence) it lets go, so the room and an accent placed in the
+    breath are not pushed down to nothing (until 2026-12-09 they were)."""
+    k = min(len(bed), len(vo)) // hop
+    v = 20 * np.log10(np.sqrt((vo[: k * hop].reshape(k, hop) ** 2).mean(1)) + 1e-9)
+    v_med = float(np.median(v[v > v.max() - 30]))
+    v = np.maximum(v, v_med - 40.0)
+    la = max(1, int(0.015 * SR / hop))                                          # 15 ms look-ahead: down before a word
+    v = np.maximum(v, np.concatenate([v[la:], np.full(la, v[-1])]))
+    b = 20 * np.log10(np.sqrt((bed[: k * hop].reshape(k, hop, -1) ** 2).mean(axis=(1, 2))) + 1e-9)
+    d = duck[: k * hop: hop][:k]
+
+    def follow(x, att, rel, up=True):
+        a, r = math.exp(-1 / (att * SR / hop)), math.exp(-1 / (rel * SR / hop))
+        out, e = np.empty_like(x), x[0]
+        for i, xi in enumerate(x):
+            rising = xi > e if up else xi < e
+            e = (a * e + (1 - a) * xi) if rising else (r * e + (1 - r) * xi)
+            out[i] = e
+        return out
+    ve = follow(v, 0.010, 0.300)
+    be = follow(b, 0.002, 0.050)
+    on = ve > v_med + active_db              # the voice itself, not the slower duck signal: onsets are covered too
+    over = np.where(on, np.maximum(0.0, be - (ve - margin_db)), 0.0)            # dB the bed must come down
+    gr = -follow(over, 0.005, 0.150)                                             # fast down, slow back up
+    g = np.ones(len(bed), np.float32)
+    g[: k * hop] = np.interp(np.arange(k * hop), np.arange(k) * hop + hop / 2, 10 ** (gr / 20))
+    return bed * g[:, None]
+
+
+def sfx_clarity(x, harm=1.0):
+    """Effects made audible on phone and laptop speakers, which reproduce little below 150 Hz: rumble under 30 Hz
+    removed, and the low thumps (low hit, loom beat, heartbeat, fridge, impact) get their own upper harmonics, the
+    full-wave rectified low band filtered to 120 Hz–1.2 kHz (level follows the sound; no tone is added)."""
+    from scipy.signal import butter, sosfiltfilt
+    x = np.asarray(x, np.float64)
+    x = sosfiltfilt(butter(2, 30, "high", fs=SR, output="sos"), x, axis=0)
+    low = sosfiltfilt(butter(4, 150, "low", fs=SR, output="sos"), x, axis=0)
+    h = sosfiltfilt(butter(2, [120, 1200], "band", fs=SR, output="sos"), np.abs(low), axis=0)
+    return (x + harm * h).astype(np.float32)
 
 
 def loud_measure(path):

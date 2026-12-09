@@ -726,4 +726,21 @@ f.scene(T_TUG + 0.9, "يمسك بعضه بعضًا", "بلون واحد يبدو
 f.scene(T_TENT[1] + 0.4, "وهكذا الوطن", "تبتعد الكاميرا: النسيج جدار بيت شعر مضاء تحت النجوم، ونار وأناس حولها.")
 f.scene(ph("l8", 1).at + 1.2, "كن النسيج", "«لا تكن الخيط الذي يُسحب… كن النسيج الذي يحمي».")
 
+# ------------------------------------------------------------------ accents (2026-12-09: «اضيفي مؤثرات صوتية أكثر واوضح
+# وتشد الانتباه»): a hit on the key words, swooshes on scene changes, pops when things appear, a rise and a deep
+# boom at the peak. Hits sit just before the phrase, in the breath, so the crack does not cover a word.
+f.sfx(ph("l1", 1).at - 0.15, "hit:70", db=-18)                        # «خيوطه أهله، ووطنه…»
+f.sfx(ph("l2", 1).at - 0.15, "hit:71", db=-16)                       # «يكفيهم خيط واحد»
+f.sfx(ph("l2", 2).at - 0.25, "swipe:80", db=-21)                     # «يسحب بلطف»
+for j, (row, t_in, p0, p1_, _, _) in enumerate(PULLS):
+    f.sfx(t_in + 0.05, f"pop:{81 + j}", db=-21)                      # a hook arrives
+f.sfx(ph("l4", 1).at - 0.15, "hit:72", db=-15)                       # «إلّا خيط واحد»
+f.sfx(ph("l4", 2).at - 0.15, "boom:73", db=-13)                      # «في يد غيرك», then silence
+f.sfx(T_CUT, "hit:74", db=-14)                                       # the thread is cut free
+f.sfx(T_REP - 0.08, "hit:77", db=-16)                                # «فبلّغ عنه»
+f.sfx(T_HOLD - 0.05, "hit:75", db=-16)                               # «يمسك كلّ منها الآخر»
+f.sfx(ph("l7", 3).at - 1.55, "rise:85", db=-25)                      # into…
+f.sfx(ph("l7", 3).at - 0.15, "boom:76", db=-14)                      # «وهكذا الوطن»: the tent under the stars
+f.sfx(ph("l8", 1).at - 0.15, "hit:78", db=-15)                       # «كن النّسيج الّذي يحمي»
+
 f.finish()

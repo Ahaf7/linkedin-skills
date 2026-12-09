@@ -535,4 +535,26 @@ f.sfx(L["l9"].speechEnd + 0.25, "breath_out:2", db=-31)
 f.sfx(T_LAST + 0.5, "drip:9", db=-19)
 f.amb(T_LAST, f.dur, "room_tone", db=-46, fade=(1.0, 1.0))
 
+# ------------------------------------------------------------------ accents (2026-12-09: «اضيفي مؤثرات صوتية أكثر واوضح
+# وتشد الانتباه»): a hit on the key words, swooshes on scene changes, pops when things appear, a rise and a deep
+# boom at the peak. Hits sit just before the phrase, in the breath, so the crack does not cover a word.
+f.sfx(T_D1 - 1.4, "rise:80", db=-24)                                 # into the first drop
+f.sfx(T_D1, "hit:70", db=-14)
+f.sfx(ph("l2", 1).at - 0.05, "pop:82", db=-22)                       # «أنت مظلوم»
+f.sfx(T_D2, "hit:71", db=-16)                                        # the second drop
+f.sfx(T_HEAD - 0.4, "swoosh:83", db=-22)                             # the water becomes a head
+f.sfx(ph("l4", 2).at - 0.1, "pop:84", db=-21)                        # «حتّى لا يبقى فيه إلّا صوت واحد»
+f.sfx(T_FULL - 0.12, "hit:72", db=-13)                               # ink fills the head, then silence
+f.sfx(T_FIL - 0.1, "swipe:85", db=-20)                               # the filter slides in
+f.sfx(ph("l5", 2).at - 0.15, "hit:73", db=-15)                       # «السّؤال»
+for i, tq in enumerate(T_Q):
+    f.sfx(tq + 0.03, f"pop:{86 + i}", db=-20)                        # the four questions
+f.sfx(T_OPEN - 0.4, "swoosh:90", db=-22)                             # many voices return
+f.sfx(T_WIDE - 0.08, "hit:74", db=-15)                               # «ووطنك… أوسع»
+for i in range(3):
+    f.sfx(ph("l8", i).at - 0.03, f"pop:{91 + i}", db=-21)            # the three icons
+f.sfx(T_CLEAR - 0.4, "swoosh:94", db=-23)                            # the clear head
+f.sfx(L["l10"].at - 0.15, "hit:75", db=-14)                          # «عقل يسأل»
+f.sfx(ph("l10", 1).at - 0.15, "boom:76", db=-12)                     # «لا يغرق»
+
 f.finish()

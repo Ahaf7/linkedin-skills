@@ -290,4 +290,24 @@ f.sfx(T_FILL - 0.15, "paper_cut", db=-19)
 f.sfx(T_FILL + 0.3, "paper_slide", db=-24)
 f.silence(L["l9"].speechEnd + 0.25, END)
 
+# ------------------------------------------------------------------ accents (2026-12-09: «اضيفي مؤثرات صوتية أكثر واوضح
+# وتشد الانتباه»): a hit on the key words, swooshes on scene changes, pops when things appear, a rise and a deep
+# boom at the peak. Hits sit just before the phrase, in the breath, so the crack does not cover a word.
+f.sfx(ph("l1", 1).at - 0.05, "pop:82", db=-20)                       # «الأولى…»
+f.sfx(ph("l1", 2).at - 0.15, "hit:70", db=-16)                       # «علينا»
+f.sfx(ph("l2", 1).at - 0.15, "hit:71", db=-17)                        # «قد يكون أغلى ما تدفع»
+f.sfx(ph("l3", 1).at - 0.25, "swipe:84", db=-22)                      # «بل سطرًا…
+f.sfx(ph("l3", 2).at - 0.25, "swipe:85", db=-22)                      # …بعد سطر»
+for i, k in enumerate(("l4a", "l4b", "l4c", "l4d", "l4e")):
+    f.sfx(L[k].at - 0.15, f"hit:{72 + i}", db=-19)                   # each item on the bill
+f.sfx(T_STAMP - 1.4, "rise:86", db=-24)                              # into «أنت»
+f.sfx(T_STAMP, "boom:79", db=-12)                                    # the stamp: the payer is you
+f.sfx(T_REW0 + 0.05, "swoosh:87", db=-20)                            # the bill rewinds
+f.sfx(ph("l6", 1).at - 0.15, "hit:77", db=-16)                        # «بل ألّا تفتح الحساب أصلًا»
+f.sfx(ph("l7", 0).at - 0.05, "pop:88", db=-18)                       # «قل لا»
+f.sfx(ph("l8", 1).at - 0.05, "pop:89", db=-20)                       # «فاطلب المساعدة»
+f.sfx(ph("l8", 2).at - 0.05, "pop:90", db=-20)                       # «فالعلاج متاح بسرّيّة»
+f.sfx(ph("l8", 3).at - 0.15, "hit:78", db=-17)                       # «وطلبه شجاعة»
+f.sfx(ph("l9", 1).at - 0.15, "boom:91", db=-13)                      # «بلا ثمن»
+
 f.finish()

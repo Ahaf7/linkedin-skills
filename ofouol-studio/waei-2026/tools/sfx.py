@@ -731,3 +731,80 @@ def lock_close(seed=62):
     _place(x, band(noise(m, "brown", rng), 60, 900) * _decay(m, 0.04) * 1.2, 0.2)
     _place(x, band(noise(_n(0.05), "white", rng), 2000, 9000) * _decay(_n(0.05), 0.004), 0.2)
     return normalize(stereo(x), -3)
+
+
+# ============================================================ accents (2026-12-09: «مؤثرات أكثر وأوضح وتشد الانتباه»)
+# Short, bright at the front (phone speakers), still no tones that hold a pitch and no music. Each starts at once, so
+# a cue time is the moment of the hit (a rise ends at its cue time + its length: place it at t - 1.4).
+
+def hit(seed=70):
+    """Accent for a key word or a reveal: a crack, a knock, a short falling low body and a little room."""
+    rng = _rng(seed)
+    n = _n(1.0)
+    t = _t(n)
+    crack = band(noise(n, "white", rng), 2500, 12000) * np.exp(-t / 0.004)
+    knock = band(noise(n, "white", rng), 250, 2200) * np.exp(-t / 0.028) * 0.8
+    f = 46 + 74 * np.exp(-t / 0.05)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.2) * 0.9
+    tail = band(noise(n, "pink", rng), 150, 3500) * np.exp(-t / 0.3) * 0.1
+    x = (crack + knock + body + tail).astype(np.float32)
+    side = band(noise(n, "white", rng), 2500, 12000) * np.exp(-t / 0.006) * 0.35
+    return normalize(stereo(x + side, x - side), -1)
+
+
+def boom(seed=71):
+    """The biggest accent (one or two per film): a hit with a long, deep fall and a rumbling tail."""
+    rng = _rng(seed)
+    n = _n(2.4)
+    t = _t(n)
+    crack = band(noise(n, "white", rng), 2000, 11000) * np.exp(-t / 0.006)
+    thud = band(noise(n, "white", rng), 120, 1500) * np.exp(-t / 0.05)
+    f = 32 + 60 * np.exp(-t / 0.12)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.65)
+    rumble = band(noise(n, "brown", rng), 25, 220) * np.exp(-t / 0.9) * 0.6
+    air = band(noise(n, "pink", rng), 400, 6000) * np.exp(-t / 0.5) * 0.08
+    x = (crack + thud + body + rumble + air).astype(np.float32)
+    side = band(noise(n, "pink", rng), 400, 6000) * np.exp(-t / 0.5) * 0.06
+    return normalize(stereo(x + side, x - side), -1)
+
+
+def rise(seed=72):
+    """A 1.4 s noise rise into a hit (place it at the hit time - 1.4); ends in a 20 ms cut, no pitch."""
+    return G.riser(1.4, seed=seed)[0]
+
+
+def swoosh(seed=73):
+    """A fast pass across the frame for a scene change (0.65 s, peak at 0.4 s: place it 0.4 s before the cut)."""
+    return G.whoosh(0.65, peak=0.62, sub=0.35, seed=seed)[0]
+
+
+def swipe(seed=74):
+    """A short bright swipe for something that slides in (0.3 s)."""
+    return G.swish(0.3, 1500, 11000, 0.5, (-0.8, 0.8), seed=seed)[0]
+
+
+def pop(seed=75):
+    """Something appears (an icon, a word, a card): a short bright snap over a small thump, no pitch."""
+    rng = _rng(seed)
+    n = _n(0.16)
+    t = _t(n)
+    snap = band(noise(n, "white", rng), 1200, 7500) * np.exp(-t / 0.009)
+    thump = band(noise(n, "brown", rng), 70, 400) * np.exp(-t / 0.025) * 0.9
+    return normalize(stereo((snap + thump).astype(np.float32)), -2)
+
+
+def glitch(seed=76):
+    """A digital stutter (a scam, a hack, a broken signal): bursts of band noise, held and chopped, 0.4 s."""
+    rng = _rng(seed)
+    n = _n(0.42)
+    x = np.zeros(n, np.float32)
+    i = 0
+    while i < n - _n(0.02):
+        d = _n(rng.uniform(0.012, 0.045))
+        lo = rng.uniform(300, 2500)
+        b = band(noise(d, "white", rng), lo, lo * rng.uniform(2.5, 6))
+        hold = int(rng.integers(4, 40))                     # sample-and-hold: the "digital" grit
+        b = np.repeat(b[::hold], hold)[:d]
+        x[i:i + len(b)] += b * rng.uniform(0.5, 1.0)
+        i += d + _n(rng.uniform(0.004, 0.03))
+    return normalize(stereo(x, np.roll(x, _n(0.004))), -2)

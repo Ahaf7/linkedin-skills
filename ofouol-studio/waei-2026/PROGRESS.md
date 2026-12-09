@@ -185,6 +185,25 @@ The venv: `python3 -m venv <dir> && <dir>/bin/pip install -r tools/requirements-
 - Nobody has listened yet. Human steps: listen to all six (the voice, the cleaning, every cut), especially the lines above;
   if the cleaning sounds too bright or too dull, rebuild with `HUMAN_EQ=0.5` (or 0.9) and re-render.
 
+## Sound update (2026-12-09, night): the recording as read, louder and more effects
+- Requests, in order: «علي أصوات المؤثرات وخليها أوضح كمان»; «التعليق الصوتي قبل أفضل» (asked which «before»: the
+  trainee chose «صوتي قبل التنقية», the raw recording with only the very-low rumble removed and the level set);
+  «اضيفي مؤثرات صوتية أكثر واوضح وتشد الانتباه».
+- Narration, `tools/vo_human.py` h6: the sound is the recording as read. CHAIN is two 72 Hz high-passes only; no matching
+  EQ, de-esser or compressor (`HUMAN_EQ` now defaults to 0). One gain per film, then the mix's −14 LUFS. The cuts, pauses
+  and phrase times are still found on the EQ'd copy (`CUT_EQ` 0.7), so every phrase time is identical to h5 (checked for
+  all six: max difference 0.000 s) and the pictures did not need a new render (`edit.py --remix`).
+- Effects bed (`tools/mg.py`): `sfx_clarity` (rumble under 30 Hz out; the low thumps get upper harmonics so phone
+  speakers carry them); `bed_level` (3:1 compressor above voice median −18 dB, one gain so the bed's loud moments sit
+  −6 dB from the voice median, at most +20 dB, limiter at the voice median); `voice_ceiling` (while the voice speaks the
+  bed stays at least 12 dB under it, with a 15 ms look-ahead so it is down before a word starts). Bug fixed on the way:
+  the ceiling used to push the whole bed to digital silence in the pauses inside a line (the voice there is exactly 0);
+  now it lets go when the voice is more than 25 dB under its median.
+- New accents (`tools/sfx.py`, procedural, no tones that hold a pitch, no music): `hit`, `boom`, `rise` (1.4 s into a
+  hit), `swoosh` (scene change), `swipe`, `pop` (something appears), `glitch` (a scam message, an unverified card).
+  Each film got an «accents» block at the end of its sound section: hits on the key words (0.15 s before the phrase,
+  in the breath), swooshes on scene changes, pops on icons and list items, one or two rise + boom at the peak.
+
 ## "tones" narration variant (paused, nothing built)
 - Request (2026-12-09): «جربي الفيديوهات الستة بأصوات ثانية وبنبرة مناسبة حسب كل كلمة». Superseded by the human
   recording above before any film was built.

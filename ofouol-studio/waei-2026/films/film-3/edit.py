@@ -760,4 +760,23 @@ f.sfx(ph("l8", 0).at + 0.4, "low_hit", db=-31)
 f.sfx(T_FINAL + 0.4, "tap", db=-33)
 f.silence(L["l9"].speechEnd + 0.2, END)
 
+# ------------------------------------------------------------------ accents (2026-12-09: «اضيفي مؤثرات صوتية أكثر واوضح
+# وتشد الانتباه»): a hit on the key words, swooshes on scene changes, pops when things appear, a rise and a deep
+# boom at the peak. Hits sit just before the phrase, in the breath, so the crack does not cover a word.
+f.sfx(ph("l1", 1).at - 0.15, "hit:70", db=-17)                        # «لكنّنا جميعًا أرسلناها»
+for i, (ph_, *_r) in enumerate(CARDS):
+    f.sfx(ph_.at + 0.02, f"glitch:{90 + i}", db=-22)                 # three unverified cards
+f.sfx(T_PRESS - 0.04, "hit:71", db=-17)                              # «ضغطة منك»
+f.sfx(T_ALL - 1.4, "rise:80", db=-25)                                # the city lights up...
+f.sfx(T_ALL, "boom:76", db=-13)                                      # ...all of it, then silence
+f.sfx(ph("l4", 2).at - 0.15, "hit:73", db=-16)                       # «بل لأنّها تكرّرت»
+f.sfx(T_DIVE - 0.4, "swoosh:83", db=-21)                             # the dive to the one point
+f.sfx(T_BREAK, "hit:74", db=-17)                                     # the line to it breaks
+f.sfx(ph("l6", 0).at - 0.05, "pop:84", db=-21)                       # «تثبّت من المصدر الرّسميّ»
+f.sfx(ph("l6", 2).at - 0.25, "swipe:85", db=-22)                      # the fence
+f.sfx(ph("l7", 0).at - 0.05, "pop:86", db=-21)                       # «لا تنشر»
+f.sfx(ph("l8", 0).at + 0.35, "hit:75", db=-17)                       # the report shield
+f.sfx(T_FINAL, "swipe:87", db=-22)                                   # the finger comes in
+f.sfx(ph("l9", 1).at - 0.15, "hit:77", db=-14)                       # «بل من إصبع قرّر ألّا يرسل»
+
 f.finish()

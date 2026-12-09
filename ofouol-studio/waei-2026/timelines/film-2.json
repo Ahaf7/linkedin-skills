@@ -11,34 +11,10 @@
    "kind": "human",
    "source": "reference/voice/original/62482_22.m4a",
    "sha1_16": "9ae8ae41d66bb9a6",
-   "chain": "highpass=f=72,highpass=f=72,deesser=i=0.4:m=0.5:f=0.5,acompressor=threshold=-24dB:ratio=2.6:attack=6:release=130:makeup=2.5:knee=4",
-   "eq_strength": 0.7,
-   "eq_db": {
-    "63": -12.1,
-    "79": -12.9,
-    "99": -13.7,
-    "125": -12.1,
-    "157": -9.5,
-    "198": -7.1,
-    "250": -5.0,
-    "315": -3.4,
-    "397": -0.8,
-    "500": 0.2,
-    "630": 3.7,
-    "794": 6.3,
-    "1000": 9.3,
-    "1260": 10.1,
-    "1587": 10.1,
-    "2000": 10.5,
-    "2520": 10.7,
-    "3175": 9.0,
-    "4000": 5.2,
-    "5040": 1.5,
-    "6350": 0.4,
-    "8000": -0.2,
-    "10079": -3.8,
-    "12699": -7.2
-   },
+   "chain": "highpass=f=72,highpass=f=72",
+   "eq_strength": 0.0,
+   "eq_db": {},
+   "cut_eq_strength": 0.7,
    "pause_caps": {
     "p1": 0.75,
     "p2": 1.15,
@@ -57,16 +33,16 @@
     "8000": -4.0
    },
    "octave_bands_after": {
-    "63": 3.9,
-    "125": 7.6,
-    "250": 4.0,
+    "63": 18.7,
+    "125": 19.6,
+    "250": 10.3,
     "500": 0.0,
-    "1000": -7.0,
-    "2000": -12.5,
-    "4000": -8.1,
-    "8000": -12.5
+    "1000": -14.7,
+    "2000": -21.1,
+    "4000": -9.4,
+    "8000": -4.0
    },
-   "version": "h5"
+   "version": "h6"
   },
   "segments": [
    {
@@ -78,7 +54,7 @@
     "end": 6.16,
     "speechEnd": 5.91,
     "big": true,
-    "cache": "49bb3442a4f8",
+    "cache": "4289003862ce",
     "phrases": [
      {
       "text": "قالوا لك:",
@@ -106,7 +82,7 @@
     "end": 12.56,
     "speechEnd": 12.31,
     "big": false,
-    "cache": "f656389ab09f",
+    "cache": "b965d7688499",
     "phrases": [
      {
       "text": "ولم يخبروك أنّ ما يقدّم مجّانًا…",
@@ -129,7 +105,7 @@
     "end": 19.22,
     "speechEnd": 18.97,
     "big": false,
-    "cache": "87e2ba2a1357",
+    "cache": "d87753c55f65",
     "phrases": [
      {
       "text": "فالتّعاطي دين لا يسدّد دفعةً واحدة…",
@@ -157,7 +133,7 @@
     "end": 21.53,
     "speechEnd": 21.28,
     "big": true,
-    "cache": "cf82fba4c951",
+    "cache": "46c8bbd20380",
     "phrases": [
      {
       "text": "ليلة بلا نوم…",
@@ -175,7 +151,7 @@
     "end": 25.87,
     "speechEnd": 25.62,
     "big": true,
-    "cache": "cdc1c616177a",
+    "cache": "462a8adfa93f",
     "phrases": [
      {
       "text": "جسد يذبل…",
@@ -198,7 +174,7 @@
     "end": 28.37,
     "speechEnd": 28.12,
     "big": true,
-    "cache": "db0497315e6c",
+    "cache": "0167d703248e",
     "phrases": [
      {
       "text": "صديق يبتعد…",
@@ -216,7 +192,7 @@
     "end": 31.74,
     "speechEnd": 31.49,
     "big": true,
-    "cache": "3b7e8f4f63b1",
+    "cache": "90b2fffcc997",
     "phrases": [
      {
       "text": "ثقة تنطفئ في عين أمّ…",
@@ -234,7 +210,7 @@
     "end": 35.48,
     "speechEnd": 35.23,
     "big": true,
-    "cache": "4edc6318da3a",
+    "cache": "a982edf19338",
     "phrases": [
      {
       "text": "وحلم يؤجّل حتّى ينسى.",
@@ -252,7 +228,7 @@
     "end": 42.77,
     "speechEnd": 42.52,
     "big": false,
-    "cache": "10fa69c6665a",
+    "cache": "ead28c9cb620",
     "phrases": [
      {
       "text": "وفي آخر الفاتورة سطر واحد:",
@@ -280,7 +256,7 @@
     "end": 51.2,
     "speechEnd": 50.95,
     "big": false,
-    "cache": "b4d4ecaf8e25",
+    "cache": "3709ca73678e",
     "phrases": [
      {
       "text": "الوقاية ليست أن تحسن السّداد…",
@@ -303,7 +279,7 @@
     "end": 57.33,
     "speechEnd": 57.08,
     "big": false,
-    "cache": "16a3c02422a6",
+    "cache": "17dcaf4c9d63",
     "phrases": [
      {
       "text": "قل «لا» ولا تعتذر،",
@@ -326,7 +302,7 @@
     "end": 67.51,
     "speechEnd": 67.26,
     "big": false,
-    "cache": "2be782080b80",
+    "cache": "9af86169514a",
     "phrases": [
      {
       "text": "وإن ضاق بك الأمر أو بمن تحبّ…",
@@ -364,7 +340,7 @@
     "end": 71.94,
     "speechEnd": 71.69,
     "big": true,
-    "cache": "9401ff53d136",
+    "cache": "f17bea7bf889",
     "phrases": [
      {
       "text": "ليس كلّ مجّانيّ…",
@@ -395,7 +371,9 @@
   ],
   "sourcesCard": 73.19,
   "endCard": 77.39,
-  "voOverBedDb": 37.0
+  "bedGainDb": 11.4,
+  "bedRule": "compressor 3:1 above voice median -18.0 dB; gain so the bed's loud moments sit -6.0 dB from the voice median (0..20.0 dB); limiter at voice median +0.0 dB; under speech at least 12.0 dB below the voice; low thumps get upper harmonics",
+  "voOverBedDb": 26.5
  },
  "endCard": {
   "at": 77.39,
@@ -757,6 +735,120 @@
    "stem": "sfx",
    "sound": "paper_slide",
    "db": -24
+  },
+  {
+   "t": 4.68,
+   "stem": "sfx",
+   "sound": "pop:82",
+   "db": -20
+  },
+  {
+   "t": 5.16,
+   "stem": "sfx",
+   "sound": "hit:70",
+   "db": -16
+  },
+  {
+   "t": 10.31,
+   "stem": "sfx",
+   "sound": "hit:71",
+   "db": -17
+  },
+  {
+   "t": 17.02,
+   "stem": "sfx",
+   "sound": "swipe:84",
+   "db": -22
+  },
+  {
+   "t": 17.89,
+   "stem": "sfx",
+   "sound": "swipe:85",
+   "db": -22
+  },
+  {
+   "t": 19.8,
+   "stem": "sfx",
+   "sound": "hit:72",
+   "db": -19
+  },
+  {
+   "t": 22.05,
+   "stem": "sfx",
+   "sound": "hit:73",
+   "db": -19
+  },
+  {
+   "t": 26.39,
+   "stem": "sfx",
+   "sound": "hit:74",
+   "db": -19
+  },
+  {
+   "t": 28.89,
+   "stem": "sfx",
+   "sound": "hit:75",
+   "db": -19
+  },
+  {
+   "t": 32.26,
+   "stem": "sfx",
+   "sound": "hit:76",
+   "db": -19
+  },
+  {
+   "t": 40.54,
+   "stem": "sfx",
+   "sound": "rise:86",
+   "db": -24
+  },
+  {
+   "t": 41.94,
+   "stem": "sfx",
+   "sound": "boom:79",
+   "db": -12
+  },
+  {
+   "t": 43.72,
+   "stem": "sfx",
+   "sound": "swoosh:87",
+   "db": -20
+  },
+  {
+   "t": 48.6,
+   "stem": "sfx",
+   "sound": "hit:77",
+   "db": -16
+  },
+  {
+   "t": 51.81,
+   "stem": "sfx",
+   "sound": "pop:88",
+   "db": -18
+  },
+  {
+   "t": 60.48,
+   "stem": "sfx",
+   "sound": "pop:89",
+   "db": -20
+  },
+  {
+   "t": 62.51,
+   "stem": "sfx",
+   "sound": "pop:90",
+   "db": -20
+  },
+  {
+   "t": 64.73,
+   "stem": "sfx",
+   "sound": "hit:78",
+   "db": -17
+  },
+  {
+   "t": 70.72,
+   "stem": "sfx",
+   "sound": "boom:91",
+   "db": -13
   }
  ],
  "board": [

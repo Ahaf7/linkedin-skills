@@ -11,34 +11,10 @@
    "kind": "human",
    "source": "reference/voice/original/62482_19.m4a",
    "sha1_16": "ef880c0414500c3f",
-   "chain": "highpass=f=72,highpass=f=72,deesser=i=0.4:m=0.5:f=0.5,acompressor=threshold=-24dB:ratio=2.6:attack=6:release=130:makeup=2.5:knee=4",
-   "eq_strength": 0.7,
-   "eq_db": {
-    "63": -10.8,
-    "79": -11.0,
-    "99": -12.1,
-    "125": -11.6,
-    "157": -8.4,
-    "198": -4.9,
-    "250": -2.2,
-    "315": -1.8,
-    "397": 0.1,
-    "500": 1.1,
-    "630": 3.2,
-    "794": 5.7,
-    "1000": 9.9,
-    "1260": 12.2,
-    "1587": 12.4,
-    "2000": 9.7,
-    "2520": 8.1,
-    "3175": 5.0,
-    "4000": 3.1,
-    "5040": 0.1,
-    "6350": -0.1,
-    "8000": -2.0,
-    "10079": -5.5,
-    "12699": -9.8
-   },
+   "chain": "highpass=f=72,highpass=f=72",
+   "eq_strength": 0.0,
+   "eq_db": {},
+   "cut_eq_strength": 0.7,
    "pause_caps": {
     "p1": 0.75,
     "p2": 1.15,
@@ -57,16 +33,16 @@
     "8000": 0.0
    },
    "octave_bands_after": {
-    "63": 3.0,
-    "125": 7.1,
-    "250": 4.2,
+    "63": 17.2,
+    "125": 20.3,
+    "250": 9.5,
     "500": 0.0,
-    "1000": -9.8,
-    "2000": -9.6,
-    "4000": -7.8,
-    "8000": -13.9
+    "1000": -18.8,
+    "2000": -13.8,
+    "4000": -6.6,
+    "8000": -0.0
    },
-   "version": "h5"
+   "version": "h6"
   },
   "segments": [
    {
@@ -78,7 +54,7 @@
     "end": 10.2,
     "speechEnd": 9.95,
     "big": false,
-    "cache": "1632e91f08a2",
+    "cache": "09ff9334da31",
     "phrases": [
      {
       "text": "كلّ يوم تحمل في جيبك بابًا لا تراه،",
@@ -106,7 +82,7 @@
     "end": 16.94,
     "speechEnd": 16.69,
     "big": false,
-    "cache": "1c4629f6d764",
+    "cache": "c2ddf2c67776",
     "phrases": [
      {
       "text": "لن يأتيك بوجه مخيف،",
@@ -129,7 +105,7 @@
     "end": 25.53,
     "speechEnd": 25.28,
     "big": false,
-    "cache": "0c15517193cf",
+    "cache": "c840c2887454",
     "phrases": [
      {
       "text": "يستعجل قرارك قبل أن تفكّر…",
@@ -157,7 +133,7 @@
     "end": 32.41,
     "speechEnd": 32.16,
     "big": true,
-    "cache": "cf7798783622",
+    "cache": "49271ca9b339",
     "phrases": [
      {
       "text": "المحتال لا يخترق هاتفك دائمًا…",
@@ -180,7 +156,7 @@
     "end": 38.67,
     "speechEnd": 38.42,
     "big": true,
-    "cache": "772b323ed2bd",
+    "cache": "2b261b2be8f2",
     "phrases": [
      {
       "text": "تمهّل.",
@@ -208,7 +184,7 @@
     "end": 45.18,
     "speechEnd": 44.93,
     "big": false,
-    "cache": "909885c64680",
+    "cache": "894a73554de5",
     "phrases": [
      {
       "text": "لا تضغط على رابط مشبوه،",
@@ -231,7 +207,7 @@
     "end": 54.02,
     "speechEnd": 53.77,
     "big": false,
-    "cache": "91278aaa7316",
+    "cache": "613d1d87b922",
     "phrases": [
      {
       "text": "لا تعط كلمة مرورك ولا رمز التّحقّق لأحد،",
@@ -254,7 +230,7 @@
     "end": 59.49,
     "speechEnd": 59.24,
     "big": false,
-    "cache": "4d13facfec44",
+    "cache": "d6b2337437dd",
     "phrases": [
      {
       "text": "وإن ساومك أحد أو ابتزّك…",
@@ -282,7 +258,7 @@
     "end": 63.83,
     "speechEnd": 63.58,
     "big": false,
-    "cache": "e4486dea49ec",
+    "cache": "9d3fa44d37d1",
     "phrases": [
      {
       "text": "فليس كلّ من يطرق بابك…",
@@ -305,7 +281,7 @@
     "end": 67.79,
     "speechEnd": 67.54,
     "big": true,
-    "cache": "ec578908862f",
+    "cache": "44cd98421097",
     "phrases": [
      {
       "text": "وعيك…",
@@ -336,7 +312,9 @@
   ],
   "sourcesCard": 69.14,
   "endCard": 73.34,
-  "voOverBedDb": 34.2
+  "bedGainDb": 14.6,
+  "bedRule": "compressor 3:1 above voice median -18.0 dB; gain so the bed's loud moments sit -8.0 dB from the voice median (0..20.0 dB); limiter at voice median +0.0 dB; under speech at least 12.0 dB below the voice; low thumps get upper harmonics",
+  "voOverBedDb": 24.1
  },
  "endCard": {
   "at": 73.34,

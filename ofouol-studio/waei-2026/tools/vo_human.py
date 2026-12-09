@@ -12,8 +12,10 @@ scripts/voice_human.json. Nothing is generated: the words are the trainee's, onl
 2. Silences inside a line are kept as read but capped (CAPS): a ⏸ pause, a ⏸⏸ pause and any other pause have a
    ceiling, lowered step by step only when the film would not fit 90 s otherwise. Lines are spaced by the script's
    gaps, as for the synthetic narration (vo_gemini.fit: gaps first, then at most 6 % tempo).
-3. Clarity chain (classic filters, no AI processing, no pitch change): CHAIN below. One gain for the whole film,
-   so the reader's own dynamics between lines stay.
+3. The sound is the recording as read: only a high-pass under the voice (rumble, handling) and one gain for the
+   whole film, so the reader's own tone and dynamics stay (CHAIN; the trainee preferred it to the EQ'd, de-essed,
+   compressed version, 2026-12-09). The matching EQ below is now used only on a copy for finding the cuts
+   (CUT_EQ); HUMAN_EQ=0.7 puts it back on the sound.
 
 Writes the same files as tools/vo_audar.py build (timelines/film-N.json, public/vo/raw|clean/film-N.wav, the
 line files tools/mg.py mixes from), with vo.engine.engine = "human recording", which the on-screen disclosure
@@ -39,13 +41,12 @@ import vo_gemini as G  # noqa: E402
 MAP = ROOT / "scripts" / "voice_human.json"
 REC = ROOT / "reference" / "voice" / "original"
 CACHE = STUDIO / ".cache" / "human"
-VERSION = "h5"
+VERSION = "h6"
 
-# After the matching EQ: two 12 dB/oct high-passes (rumble, handling), de-essing (the lifted highs), gentle
-# compression. Octave bands before and after are kept in the timeline.
-CHAIN = ("highpass=f=72,highpass=f=72,"
-         "deesser=i=0.4:m=0.5:f=0.5,"
-         "acompressor=threshold=-24dB:ratio=2.6:attack=6:release=130:makeup=2.5:knee=4")
+# Two 12 dB/oct high-passes at 72 Hz (rumble, handling), nothing else: no EQ, de-esser or compressor on the voice
+# (until h5: matching EQ 0.7, deesser=i=0.4:m=0.5:f=0.5, acompressor=threshold=-24dB:ratio=2.6:attack=6:release=130:
+# makeup=2.5:knee=4). Octave bands before and after are kept in the timeline.
+CHAIN = "highpass=f=72,highpass=f=72"
 
 # Matching EQ: the recordings are dull (1-3 kHz, where clarity lives, 40-50 dB under the 125 Hz peak, against
 # about 10 in normal speech). Each recording's long-term spectrum is pulled part of the way (STRENGTH) toward
@@ -55,7 +56,8 @@ CHAIN = ("highpass=f=72,highpass=f=72,"
 TARGET = {63: -22, 79: -14, 99: -6, 125: -2, 157: -1, 198: 0, 250: 0, 315: 0, 397: -1, 500: -2, 630: -3,
           794: -5, 1000: -7, 1260: -8.5, 1587: -9.5, 2000: -10.5, 2520: -11, 3175: -12.5, 4000: -13.5,
           5040: -14.5, 6350: -15, 8000: -16.5, 10079: -18, 12699: -21}
-STRENGTH = float(os.environ.get("HUMAN_EQ", "0.7"))
+STRENGTH = float(os.environ.get("HUMAN_EQ", "0"))    # on the sound: 0 = the recording as read
+CUT_EQ = 0.7     # on the copy the cuts, pauses and phrase times are found on (kept from h5, so the timing holds)
 MAX_BOOST, MAX_CUT = 18.0, 15.0
 
 # ceilings (s) for silences inside a line: at a ⏸ mark, at a ⏸⏸ mark, anywhere else; tried in order
@@ -345,10 +347,12 @@ def phrase_cuts(lines, span, x):
     return [(lid, k, out_s[i], out_e[i], gap[i], joined[i]) for i, (lid, k) in enumerate(keys)]
 
 
-def squeeze(seg, cap):
-    """Shorten the pauses inside one phrase to at most cap seconds (10 ms crossfades)."""
+def squeeze(seg, cap, aud=None):
+    """Shorten the pauses inside one phrase to at most cap seconds (10 ms crossfades). The pauses are found on seg
+    and cut from aud (the same samples of the sound, when the analysis copy differs from it)."""
     db, hp, act = activity(seg)
     runs = [(s, e) for s, e in quiet_runs(act, hp, 0.12) if s > 0.05 and e < len(seg) / SR - 0.05]
+    seg = seg if aud is None else aud
     if not runs:
         return seg
     pieces, t, xf = [], 0, int(0.01 * SR)
@@ -382,8 +386,8 @@ def fade(seg, ms=8, start=True, end=True):
     return seg
 
 
-def line_audio(ln, cuts, x, cap):
-    """One line: its phrases as read, pauses kept up to the caps. Returns raw, meta.
+def line_audio(ln, cuts, x, cap, xa=None):
+    """One line: its phrases as read, pauses kept up to the caps (found on x, taken from the sound xa). Returns raw, meta.
     Phrases joined in the reading stay one piece of audio; the line's own edges always get a short fade."""
     phs = split_phrases(ln["text"])
     mine = [c for c in cuts if c[0] == ln["id"]]
@@ -391,7 +395,8 @@ def line_audio(ln, cuts, x, cap):
     prev_joined = False
     for i, ((ph, mark), (_, k, s, e, gap, joined)) in enumerate(zip(phs, mine)):
         last = i == len(mine) - 1
-        seg = squeeze(x[int(round(s * SR)): int(round(e * SR))], cap["in"])
+        a, b = int(round(s * SR)), int(round(e * SR))
+        seg = squeeze(x[a:b], cap["in"], None if xa is None else xa[a:b])
         seg = fade(seg, start=not prev_joined, end=last or not joined)
         pieces.append(seg)
         times.append({"text": display_text(ph), "start": round(t, 3), "end": round(t + len(seg) / SR, 3)})
@@ -463,8 +468,10 @@ def build(film, check=False):
     src = REC / M["file"]
     F = G.script()["films"][film]
     x0 = decode(src)
-    x, eq = match_eq(x0)
+    x, _ = match_eq(x0, CUT_EQ)                          # analysis copy: cuts, pauses, phrase times
     x = x / (np.abs(x).max() + 1e-9) * 0.5
+    xa, eq = match_eq(x0) if STRENGTH > 0 else (x0, {})  # the sound
+    xa = xa / (np.abs(xa).max() + 1e-9) * 0.5
     ws = whisper_words(src, x0)
     span, matched, inserted = align(F["lines"], ws)
     if inserted:
@@ -478,7 +485,7 @@ def build(film, check=False):
     start = F.get("start", 2.0)
     budget = G.MAX_TOTAL - overhead - start
     for level, cap in enumerate(CAPS):
-        lines = [(ln, *line_audio(ln, cuts, x, cap)) for ln in F["lines"]]
+        lines = [(ln, *line_audio(ln, cuts, x, cap, xa)) for ln in F["lines"]]
         gaps = [0.0] + [ln.get("gap", 1.0) for ln, *_ in lines[1:]]
         lens = [m["phrases"][-1]["end"] if i == len(lines) - 1 else m["dur"] for i, (_, _, m) in enumerate(lines)]
         gaps2, tempo = G.fit(lens, list(gaps), budget)
@@ -502,7 +509,7 @@ def build(film, check=False):
     for i, ((ln, raw, meta), xx, clean) in enumerate(zip(lines, raws, cleans)):
         k = len(xx) / len(raw)
         mine = json.dumps([c[2:] for c in cuts if c[0] == ln["id"]])       # the cuts too: a new cut is new audio
-        ch = hashlib.sha1(f"{VERSION}|{sha(src)}|{ln['id']}|{json.dumps(cap)}|{tempo:.4f}|{CHAIN}|{json.dumps(eq)}|{mine}"
+        ch = hashlib.sha1(f"{VERSION}|{sha(src)}|{ln['id']}|{json.dumps(cap)}|{tempo:.4f}|{CHAIN}|{STRENGTH}|{CUT_EQ}|{json.dumps(eq)}|{mine}"
                           .encode()).hexdigest()[:12]
         write_mono(LINES / f"{ch}_clean.wav", clean)
         t_film += gaps[i]
@@ -521,7 +528,7 @@ def build(film, check=False):
     before, after = bands(x0), bands(np.concatenate(cleans))
     engine = {"engine": "human recording: the trainee's own voice (no speech generation)", "kind": "human",
               "source": f"reference/voice/original/{M['file']}", "sha1_16": sha(src), "chain": CHAIN,
-              "eq_strength": STRENGTH, "eq_db": eq, "pause_caps": cap, "tempo": round(tempo, 3), "words_matched": round(matched, 3),
+              "eq_strength": STRENGTH, "eq_db": eq, "cut_eq_strength": CUT_EQ, "pause_caps": cap, "tempo": round(tempo, 3), "words_matched": round(matched, 3),
               "octave_bands_before": before, "octave_bands_after": after, "version": VERSION}
     tl = {"film": film, "slug": F["slug"], "track": F["track"], "fps": FPS, "durationSec": old.get("durationSec"),
           "vo": {"src": f"public/vo/clean/{film}.wav", "engine": engine, "segments": segs},

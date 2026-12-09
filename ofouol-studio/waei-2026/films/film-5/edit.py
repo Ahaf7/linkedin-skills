@@ -539,5 +539,31 @@ f.sfx(T_J + 0.2, "breath_out", db=-30)
 f.amb(T_J, END + 0.5, "wind_soft", db=-40, fade=(1.5, 1.5))
 f.amb(f.end_at, f.dur, "room_tone", db=-44, fade=(0.8, 1.0))
 
+# ------------------------------------------------------------------ accents (2026-12-09: «اضيفي مؤثرات صوتية أكثر واوضح
+# وتشد الانتباه»): a hit on the key words, swooshes on scene changes, pops when things appear, a rise and a deep
+# boom at the peak. Hits sit just before the phrase, in the breath, so the crack does not cover a word.
+f.sfx(ph("l1", 1).at - 0.15, "hit:70", db=-17)                        # «لكن لا أحد يعرف ما مرّ به»
+f.sfx(T_B, "swoosh:81", db=-20)                                      # box → chain
+f.sfx(ph("l2", 1).at - 0.03, "pop:88", db=-21)                       # the pharmacy
+f.sfx(ph("l2", 2).at - 0.03, "pop:89", db=-21)                       # receiving
+f.sfx(ph("l2", 3).at - 0.15, "hit:71", db=-16)                       # the truck that lost its cooling
+f.sfx(T_C, "swoosh:82", db=-21)                                      # chain → form
+f.sfx(ph("l3", 2).at - 0.15, "hit:72", db=-17)                       # «فلم يقرأه»
+f.sfx(ph("l3", 3).at - 0.15, "hit:73", db=-14)                       # «وقّع»
+f.sfx(L["l4"].at - 0.03, "pop:83", db=-19)                           # «مقابل هديّة بسيطة»
+f.sfx(T_E, "swipe:84", db=-21)                                       # the sold signature
+f.sfx(ph("l5", 1).at - 0.15, "hit:74", db=-14)                       # «لكنّه باع توقيعه»
+f.sfx(T_F, "swoosh:85", db=-22)                                      # consequences
+f.sfx(T_SNAP - 1.4, "rise:86", db=-27)                               # the chain strains...
+f.sfx(T_SNAP, "boom:75", db=-10)                                     # ...and snaps
+f.sfx(L["l8"].at - 0.15, "hit:76", db=-16)                           # «وغدًا ستكون أنت حلقة»
+f.sfx(ph("l8", 2).at - 0.03, "pop:87", db=-20)                       # «بل اسأل»
+f.sfx(ph("l8", 3).at - 0.15, "hit:77", db=-15)                       # «ماذا سيحدث بعدي؟»
+for i in range(4):
+    ts = ph("l9", i + 1).at if i < 3 else ph("l9", 4).at
+    f.sfx(ts - 0.02, f"pop:{90 + i}", db=-20)                        # the four practices
+f.sfx(T_J - 1.4, "rise:94", db=-27)                                  # the intact ring
+f.sfx(L["l10"].at - 0.15, "boom:95", db=-13)                         # «النّزاهة ألّا تنكسر»
+
 if __name__ == "__main__":
     f.finish()
