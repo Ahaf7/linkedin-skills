@@ -73,7 +73,10 @@ Film 4: no earlier project or recording exists in this environment (`reference/f
 - `tools/vo_gemini.py`: one request per line (intonation kept across the line), ⏸/⏸⏸ → `<short pause>`/`<long pause>`,
   phrase times measured (Whisper word times snapped to real silences; selftest on 26 known lines: worst edge 0.055 s),
   fits each film under 89.8 s (shrinks gaps, then at most 6 % tempo), same timeline schema as `tools/vo.py`.
-- Dry run on a scratch copy with stand-in audio: build → render → cover → deliver → light copy (see below).
+- Dry run (2026-12-09) on a scratch copy of film 5, with the old line audio standing in for Gemini: build → render →
+  cover → deliver → light copy all ran; `deliver.py` PASS · 87.92 s · −14.0 LUFS · TP −2.1; the contact sheet shows
+  the new texts and the Gemini disclosure on the sources card. It found one bug, fixed: the build wrote line audio
+  where the mixer does not read it (now `vo.LINES`). Smoke test passes. The real Gemini voice is untested (no key).
 - Finish, once the key is in the environment (new session):
   `cd ofouol-studio/waei-2026 && python3 tools/revoice_all.py` → then look at each `deliverables/film-N/المشروع/contact_final.jpg`,
   update this file, commit, send the light copies. The previous timelines are kept in `timelines/_previous/`.
