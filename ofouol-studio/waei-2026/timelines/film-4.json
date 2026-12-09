@@ -312,9 +312,9 @@
   ],
   "sourcesCard": 69.14,
   "endCard": 73.34,
-  "bedGainDb": 14.6,
-  "bedRule": "compressor 3:1 above voice median -18.0 dB; gain so the bed's loud moments sit -8.0 dB from the voice median (0..20.0 dB); limiter at voice median +0.0 dB; under speech at least 12.0 dB below the voice; low thumps get upper harmonics",
-  "voOverBedDb": 24.1
+  "bedGainDb": 10.5,
+  "bedRule": "compressor 3:1 above voice median -18.0 dB; gain so the bed's loud moments sit -6.0 dB from the voice median (0..20.0 dB); limiter at voice median +0.0 dB; under speech at least 12.0 dB below the voice; low thumps get upper harmonics",
+  "voOverBedDb": 23.8
  },
  "endCard": {
   "at": 73.34,
@@ -523,6 +523,126 @@
    "stem": "sfx",
    "sound": "lock_turn",
    "db": -23
+  },
+  {
+   "t": 2.85,
+   "stem": "sfx",
+   "sound": "rise:80",
+   "db": -25
+  },
+  {
+   "t": 4.25,
+   "stem": "sfx",
+   "sound": "hit:70",
+   "db": -17
+  },
+  {
+   "t": 6.23,
+   "stem": "sfx",
+   "sound": "swoosh:81",
+   "db": -20
+  },
+  {
+   "t": 11.01,
+   "stem": "sfx",
+   "sound": "glitch:90",
+   "db": -21
+  },
+  {
+   "t": 14.82,
+   "stem": "sfx",
+   "sound": "pop:82",
+   "db": -21
+  },
+  {
+   "t": 17.37,
+   "stem": "sfx",
+   "sound": "hit:71",
+   "db": -16
+  },
+  {
+   "t": 22.81,
+   "stem": "sfx",
+   "sound": "hit:72",
+   "db": -17
+  },
+  {
+   "t": 26.09,
+   "stem": "sfx",
+   "sound": "boom:73",
+   "db": -12
+  },
+  {
+   "t": 39.15,
+   "stem": "sfx",
+   "sound": "hit:74",
+   "db": -16
+  },
+  {
+   "t": 41.43,
+   "stem": "sfx",
+   "sound": "pop:83",
+   "db": -21
+  },
+  {
+   "t": 42.33,
+   "stem": "sfx",
+   "sound": "pop:84",
+   "db": -21
+  },
+  {
+   "t": 46.25,
+   "stem": "sfx",
+   "sound": "pop:85",
+   "db": -21
+  },
+  {
+   "t": 50.37,
+   "stem": "sfx",
+   "sound": "pop:86",
+   "db": -21
+  },
+  {
+   "t": 55.09,
+   "stem": "sfx",
+   "sound": "pop:87",
+   "db": -21
+  },
+  {
+   "t": 56.63,
+   "stem": "sfx",
+   "sound": "hit:76",
+   "db": -17
+  },
+  {
+   "t": 58.04,
+   "stem": "sfx",
+   "sound": "hit:75",
+   "db": -16
+  },
+  {
+   "t": 61.59,
+   "stem": "sfx",
+   "sound": "swoosh:91",
+   "db": -21
+  },
+  {
+   "t": 62.59,
+   "stem": "sfx",
+   "sound": "rise:92",
+   "db": -25
+  },
+  {
+   "t": 64.19,
+   "stem": "sfx",
+   "sound": "hit:77",
+   "db": -15
+  },
+  {
+   "t": 65.73,
+   "stem": "sfx",
+   "sound": "boom:78",
+   "db": -13
   }
  ],
  "board": [
