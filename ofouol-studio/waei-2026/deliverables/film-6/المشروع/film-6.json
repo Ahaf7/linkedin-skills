@@ -11,34 +11,10 @@
    "kind": "human",
    "source": "reference/voice/original/62482_21.m4a",
    "sha1_16": "cebf3d17938b5115",
-   "chain": "highpass=f=72,highpass=f=72,deesser=i=0.4:m=0.5:f=0.5,acompressor=threshold=-24dB:ratio=2.6:attack=6:release=130:makeup=2.5:knee=4",
-   "eq_strength": 0.7,
-   "eq_db": {
-    "63": -9.5,
-    "79": -8.8,
-    "99": -9.5,
-    "125": -10.9,
-    "157": -8.6,
-    "198": -5.9,
-    "250": -3.8,
-    "315": -3.8,
-    "397": -1.8,
-    "500": 0.5,
-    "630": 3.3,
-    "794": 6.4,
-    "1000": 10.5,
-    "1260": 13.8,
-    "1587": 15.8,
-    "2000": 15.2,
-    "2520": 11.6,
-    "3175": 8.1,
-    "4000": 5.4,
-    "5040": 4.5,
-    "6350": 1.9,
-    "8000": -0.5,
-    "10079": -3.3,
-    "12699": -4.5
-   },
+   "chain": "highpass=f=72,highpass=f=72",
+   "eq_strength": 0.0,
+   "eq_db": {},
+   "cut_eq_strength": 0.7,
    "pause_caps": {
     "p1": 0.75,
     "p2": 1.15,
@@ -57,16 +33,16 @@
     "8000": -6.5
    },
    "octave_bands_after": {
-    "63": 2.0,
-    "125": 7.7,
-    "250": 5.1,
+    "63": 14.4,
+    "125": 20.4,
+    "250": 12.6,
     "500": 0.0,
-    "1000": -10.9,
-    "2000": -9.9,
-    "4000": -12.1,
-    "8000": -12.2
+    "1000": -21.8,
+    "2000": -16.5,
+    "4000": -14.0,
+    "8000": -6.5
    },
-   "version": "h5"
+   "version": "h6"
   },
   "segments": [
    {
@@ -78,7 +54,7 @@
     "end": 9.93,
     "speechEnd": 9.68,
     "big": false,
-    "cache": "484ad489e1e6",
+    "cache": "accc632d8899",
     "phrases": [
      {
       "text": "كلّ واحد منّا نسيج…",
@@ -101,7 +77,7 @@
     "end": 17.64,
     "speechEnd": 17.39,
     "big": false,
-    "cache": "15588ff2c174",
+    "cache": "8cb96d3fcc99",
     "phrases": [
      {
       "text": "ودعاة التّطرّف لا يسحبونك كلّك…",
@@ -129,7 +105,7 @@
     "end": 29.18,
     "speechEnd": 28.93,
     "big": false,
-    "cache": "ef7243ad9680",
+    "cache": "7876e1afd064",
     "phrases": [
      {
       "text": "وكلّ خيط يسحب منك…",
@@ -157,7 +133,7 @@
     "end": 34.45,
     "speechEnd": 34.2,
     "big": false,
-    "cache": "070abab0b5c7",
+    "cache": "0c09bb53efee",
     "phrases": [
      {
       "text": "حتّى لا يبقى منك…",
@@ -185,7 +161,7 @@
     "end": 39.69,
     "speechEnd": 39.44,
     "big": true,
-    "cache": "226097dd1a46",
+    "cache": "c6e236d58edb",
     "phrases": [
      {
       "text": "لكنّ الخيط الّذي يسحب…",
@@ -208,7 +184,7 @@
     "end": 50.13,
     "speechEnd": 49.88,
     "big": false,
-    "cache": "22f1ad43b72a",
+    "cache": "c1c8fd7f4340",
     "phrases": [
      {
       "text": "ارجع إلى أهلك قبل أن تجيب الغريب،",
@@ -241,7 +217,7 @@
     "end": 60.07,
     "speechEnd": 59.82,
     "big": false,
-    "cache": "2bf21800dd58",
+    "cache": "5b22230f3784",
     "phrases": [
      {
       "text": "فالنّسيج لا يقوى بلون واحد…",
@@ -274,7 +250,7 @@
     "end": 66.25,
     "speechEnd": 66.0,
     "big": true,
-    "cache": "1599044f3a9b",
+    "cache": "26d22b15421c",
     "phrases": [
      {
       "text": "لا تكن الخيط الّذي يسحب…",
@@ -301,7 +277,9 @@
   ],
   "sourcesCard": 67.4,
   "endCard": 71.6,
-  "voOverBedDb": 28.0
+  "bedGainDb": 10.2,
+  "bedRule": "compressor 3:1 above voice median -18.0 dB; gain so the bed's loud moments sit -6.0 dB from the voice median (0..20.0 dB); limiter at voice median +0.0 dB; under speech at least 12.0 dB below the voice; low thumps get upper harmonics",
+  "voOverBedDb": 24.1
  },
  "endCard": {
   "at": 71.6,
@@ -654,6 +632,96 @@
    "stem": "amb",
    "sound": "wind_soft",
    "db": -31
+  },
+  {
+   "t": 5.47,
+   "stem": "sfx",
+   "sound": "hit:70",
+   "db": -18
+  },
+  {
+   "t": 13.98,
+   "stem": "sfx",
+   "sound": "hit:71",
+   "db": -16
+  },
+  {
+   "t": 16.15,
+   "stem": "sfx",
+   "sound": "swipe:80",
+   "db": -21
+  },
+  {
+   "t": 13.93,
+   "stem": "sfx",
+   "sound": "pop:81",
+   "db": -21
+  },
+  {
+   "t": 18.14,
+   "stem": "sfx",
+   "sound": "pop:82",
+   "db": -21
+  },
+  {
+   "t": 20.14,
+   "stem": "sfx",
+   "sound": "pop:83",
+   "db": -21
+  },
+  {
+   "t": 23.04,
+   "stem": "sfx",
+   "sound": "pop:84",
+   "db": -21
+  },
+  {
+   "t": 31.39,
+   "stem": "sfx",
+   "sound": "hit:72",
+   "db": -15
+  },
+  {
+   "t": 33.24,
+   "stem": "sfx",
+   "sound": "boom:73",
+   "db": -13
+  },
+  {
+   "t": 39.09,
+   "stem": "sfx",
+   "sound": "hit:74",
+   "db": -14
+  },
+  {
+   "t": 48.89,
+   "stem": "sfx",
+   "sound": "hit:77",
+   "db": -16
+  },
+  {
+   "t": 55.93,
+   "stem": "sfx",
+   "sound": "hit:75",
+   "db": -16
+  },
+  {
+   "t": 57.25,
+   "stem": "sfx",
+   "sound": "rise:85",
+   "db": -25
+  },
+  {
+   "t": 58.65,
+   "stem": "sfx",
+   "sound": "boom:76",
+   "db": -14
+  },
+  {
+   "t": 64.02,
+   "stem": "sfx",
+   "sound": "hit:78",
+   "db": -15
   }
  ],
  "board": [
