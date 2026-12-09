@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STUDIO = ROOT.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mg import INSTITUTION, disclosure, ebur128  # noqa: E402
+from mg import INSTITUTION, disclosure, ebur128, voice_kind  # noqa: E402
 
 
 def voice_gemini(eng):
@@ -31,6 +31,25 @@ def voice_gemini(eng):
         "- المصادر: ai.google.dev/gemini-api/docs/speech-generation · ai.google.dev/gemini-api/docs/pricing · "
         "ai.google.dev/gemini-api/terms (تاريخ الوصول 2026-12-08).",
         "- المقارنة بين المواقع الستة وأسباب الاختيار: `مقارنة مواقع الأصوات وتراخيصها.md`."]
+
+def voice_audar(eng):
+    """Licence lines for the Audar narration (model card, LICENSE and voice registry read on 2026-12-09)."""
+    return [
+        f"- النموذج Audar-TTS-V1-Flash من AudarAI، أوزان مفتوحة (الملف `{eng.get('model')}` من huggingface.co/audarai/"
+        "Audar-TTS-V1-Flash)، يعمل محليًا في البيئة السحابية عبر llama.cpp (MIT) وPyTorch (BSD)، دون حساب ولا رصيد ولا خدمة خارجية.",
+        "- الرخصة AudarAI Open License v1.0: استخدام المخرجات «for commercial or non-commercial purposes» (البند 2.3)، "
+        "و«No revenue cap, user cap, field-of-use restriction, royalty, or reporting obligation» (2.6)، "
+        "و«AudarAI does not claim ownership of Outputs» (4.4). لا شرط نسبة على المخرجات.",
+        f"- الصوت `{eng.get('voice')}` ({eng.get('style', '')}): مبني على ملف الصوت الاصطناعي `{eng.get('profile')}` الذي ينشره "
+        "صاحب النموذج: «interpolated from multiple speakers; they resemble no real individual; they are free to use». "
+        "لا استنساخ لصوت شخص حقيقي، ولا تسجيل بشري.",
+        "- فك ترميز الصوت: NeuCodec من Neuphonic (Apache-2.0). المستودع الرسمي يطلب تسجيل دخول، فاستُخدمت نسخة منشورة "
+        "مطابقة له بايتًا ببايت (SHA-256 30c3ea13…ebdf، وهو بصمة الملف الرسمي المعلنة)، والترخيص يسمح بإعادة التوزيع.",
+        f"- كل عبارة بين وقفتين وُلّدت {eng.get('takes_per_phrase', 3)} مرات واختيرت الأفضل نطقًا بفحص Whisper.",
+        "- المصادر: huggingface.co/audarai/Audar-TTS-V1-Flash (LICENSE وبطاقة النموذج) · github.com/AudarAI/Audar-TTS-V1 "
+        "(voices/registry.json) · huggingface.co/neuphonic/neucodec (تاريخ الوصول 2026-12-09).",
+        "- لماذا هذا المحرك وليس مواقع القائمة: `مقارنة مواقع الأصوات وتراخيصها.md`."]
+
 
 # what each sound does in the story (the sound map's "function" column)
 ROLE = {
@@ -163,18 +182,24 @@ def main(film):
         lines.append(sg["text"])
         lines.append("")
     eng = tl["vo"].get("engine", {})
-    gem = "gemini" in str(eng.get("engine", "")).lower()
+    kind = voice_kind(eng.get("engine", ""))
+    gem = kind == "gemini"
     DISCLOSURE = disclosure(eng.get("engine", ""))
     lines += ["## النسخة الإخراجية", "",
               ("الوقفة ⏸ تُرسل وسم «short pause» والوقفة ⏸⏸ وسم «long pause»، والنبرة تُترجم إلى توجيه أداء "
                "(scripts/voice_direction.json). عمود السرعة لا يستخدمه هذا المحرك." if gem else
+               "كل عبارة بين وقفتين تُولَّد وحدها (عدة محاولات تُختار أفضلها نطقًا)، ثم تُوصل بوقفات مصمَّمة: ⏸ = 0.32 ث "
+               "و⏸⏸ = 0.95 ث. الوقف بالسكون قبل كل وقفة. عمود السرعة لا يستخدمه هذا المحرك." if kind == "audar" else
                "الوقفة ⏸ = 0.32 ث، والوقفة ⏸⏸ = 0.95 ث. ما بين ** ** كلمة مشدّدة (تُبطّأ 7%). السرعة = مقياس الطول في المحرك "
                "(أقل = أسرع). الوقف بالسكون قبل كل وقفة."), "",
               "| السطر | النص بالتشكيل والوقفات | النبرة | السرعة | الفاصل قبله | يبدأ | المدة |", "|---|---|---|---|---|---|---|"]
     for ln, sg in zip(S["lines"], tl["vo"]["segments"]):
         lines.append(f"| {ln['id']} | {ln['text']} | {ln.get('tone', '')} | {ln.get('speed', '')} | {ln.get('gap', '')} ث | "
                      f"{fmt_t(sg['at'])} | {sg['speechEnd'] - sg['at']:.2f} ث |")
-    if gem:
+    if kind == "audar":
+        lines += ["", f"المحرك: {eng['engine']} · النموذج `{eng.get('model')}` · الصوت `{eng.get('voice')}` "
+                  f"({eng.get('style', '')})" + (f" · تسريع {eng['tempo']}" if eng.get("tempo", 1) > 1 else "")]
+    elif gem:
         lines += ["", f"المحرك: {eng['engine']} · النموذج `{eng.get('model')}` · الصوت `{eng.get('voice')}`"
                   + (f" · تسريع {eng['tempo']}" if eng.get("tempo", 1) > 1 else ""),
                   "", f"شخصية الراوي (توجيه الأداء): {eng.get('persona', '')}", "", f"مزاج الفيلم: {eng.get('mood', '')}"]
@@ -198,7 +223,7 @@ def main(film):
               "- شعار المؤسسة العامة للتدريب التقني والمهني: النسخة الرسمية دون تعديل (ملونة/بيضاء حسب الخلفية)، "
               "مصدرها الموقع الرسمي tvtc.gov.sa. يُستخدم علامة مائية وفي الخاتمة فقط.",
               "", "## التعليق الصوتي", ""]
-    lines += voice_gemini(eng) if gem else [
+    lines += voice_gemini(eng) if gem else voice_audar(eng) if kind == "audar" else [
               "- محرك Piper (piper-tts، برمجيات GPL-3.0) يعمل محليًا ومجانًا، دون حساب ولا رصيد.",
               "- الصوت الجاهز `ar_JO-kareem-medium` من مستودع rhasspy/piper-voices (ترخيص المستودع MIT). "
               "رابط ترخيص بيانات التدريب في بطاقة النموذج لم يعد يعمل: **يحتاج تأكيدًا بشريًا قبل الاعتماد النهائي**.",
@@ -258,6 +283,8 @@ def main(film):
               "1. استماع كامل للتعليق (النطق، والوقف، وسلامة الكلمات المشدّدة)، خاصة الأسطر الأضعف أعلاه.",
               "2. مشاهدة كاملة على شاشة كبيرة وهاتف (قراءة الترجمة والمصادر).",
               ("3. إعادة التحقق من شروط Gemini API قبل التسليم (`مقارنة مواقع الأصوات وتراخيصها.md`)." if gem else
+               "3. الاستماع إلى `اختبار الأصوات/مقارنة الأصوات.mp3` لتأكيد صوت كل فيلم، وإعادة التحقق من رخصة النموذج قبل التسليم."
+               if kind == "audar" else
                "3. تأكيد ترخيص بيانات تدريب صوت `ar_JO-kareem-medium`."),
               "4. مراجعة النصوص قبل الاعتماد (PROMPT 1.6).", "",
               "## نص الإفصاح", "", DISCLOSURE.replace("\n", " ")]

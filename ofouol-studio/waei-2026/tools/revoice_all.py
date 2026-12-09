@@ -1,15 +1,18 @@
 """revoice_all.py: finish the voice replacement end to end. Resumable: every step skips what is done.
 
-    python3 tools/revoice_all.py              # key check, voices, design, audition, choose, then all films
-    python3 tools/revoice_all.py film-3       # one film only (after the audition and the choice)
+    AUDAR_PY=/path/to/venv/bin/python python3 tools/revoice_all.py      # Audar (default): setup, audition, all films
+    python3 tools/revoice_all.py film-3                                # one film only (after the audition)
+    python3 tools/revoice_all.py --engine=gemini                       # Gemini instead (needs the API key)
 
-Per film: narration (tools/vo_gemini.py build --check), full render (edit.py --jobs 3), cover frame at the
+AUDAR_PY is a Python with tools/requirements-audar.txt (see tools/vo_audar.py); rendering stays on python3.
+Per film: narration (vo_audar.py / vo_gemini.py build --check), full render (edit.py --jobs 3), cover frame at the
 same story moment as before, deliverables (tools/deliver.py, must print PASS), light copy (~6 Mb/s).
 The scenes are not changed: the edit scripts read line and phrase times from the new timeline.
 """
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -22,6 +25,8 @@ import vo_gemini as G  # noqa: E402
 FILMS = ["film-1", "film-2", "film-3", "film-4", "film-5"]
 COVER = {"film-1": 40.0, "film-2": 42.8, "film-3": 22.6, "film-4": 39.5, "film-5": 36.4}   # Piper-era times
 PREV = ROOT / "timelines" / "_previous"
+ENGINE = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--engine=")), "audar")
+AUDAR_PY = os.environ.get("AUDAR_PY", "python3")
 
 
 def run(cmd, log=None):
@@ -69,8 +74,11 @@ def film(f):
         shutil.copy(tl_p, prev_p)
     old = json.loads(prev_p.read_text())
     cur = json.loads(tl_p.read_text())
-    if "gemini" not in json.dumps(cur["vo"].get("engine", {})).lower() or "--rebuild" in sys.argv:
-        G.build(f, check=True)
+    if ENGINE not in json.dumps(cur["vo"].get("engine", {})).lower() or "--rebuild" in sys.argv:
+        if ENGINE == "audar":
+            run([AUDAR_PY, "tools/vo_audar.py", "build", f, "--check"], log=ROOT / "films" / f / "out" / "vo.log")
+        else:
+            G.build(f, check=True)
     new = json.loads(tl_p.read_text())
     out = ROOT / "films" / f / "out"
     mp4 = out / f"{f}.mp4"
@@ -91,9 +99,15 @@ def film(f):
 
 def main():
     only = [a for a in sys.argv[1:] if a.startswith("film-")]
-    if not key_ok():
+    if ENGINE == "audar":
+        if not (ROOT / "scripts" / "voices" / "audar.json").exists():
+            run([AUDAR_PY, "tools/vo_audar.py", "setup"])
+        D = G.direction()
+        if not only and any(not D["films"][f].get("audar_voice") for f in FILMS):
+            run([AUDAR_PY, "tools/vo_audar.py", "audition"])
+    elif not key_ok():
         sys.exit(2)
-    if not only:
+    if not only and ENGINE == "gemini":
         if not (G.VOICES_DIR / "library.json").exists():
             G.cmd_voices()
         if not (G.VOICES_DIR / "designed.json").exists():

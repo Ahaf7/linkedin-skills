@@ -1,0 +1,10 @@
+# Runtime for tools/vo_audar.py (Audar-TTS-V1-Flash on CPU). Install into a separate venv:
+#   python3 -m venv --system-site-packages /path/venv && /path/venv/bin/pip install -r tools/requirements-audar.txt
+# (--system-site-packages: numpy, scipy and faster-whisper come from the system Python.)
+# Versions as used on 2026-12-09. torchao 0.18 moved NF4Tensor; vo_audar.codec() aliases the old import path.
+llama-cpp-python==0.3.38
+torch==2.15.0
+torchaudio==2.11.1
+torchao==0.18.0
+neucodec==0.0.6
+librosa==1.0.1

@@ -417,13 +417,18 @@ class Seg:
 
 _AI_USE = "استخدمت أدوات الذكاء الاصطناعي في تطوير الفكرة والسيناريو وبرمجة الرسوم والتحرير،"
 _VOICE_USE = {"piper": "وولّد التعليق الصوتي محرك نطق اصطناعي مجاني مفتوح المصدر.",
-              "gemini": "وولّد التعليق الصوتي نموذج النطق «جيميناي» من «جوجل» بصوت اصطناعي لا يحاكي شخصًا بعينه."}
+              "gemini": "وولّد التعليق الصوتي نموذج النطق «جيميناي» من «جوجل» بصوت اصطناعي لا يحاكي شخصًا بعينه.",
+              "audar": "وولّد التعليق الصوتي نموذج النطق العربي المفتوح «أودار» بصوت اصطناعي لا يحاكي شخصًا بعينه."}
+
+
+def voice_kind(engine="") -> str:
+    e = str(engine).lower()
+    return "gemini" if "gemini" in e else "audar" if "audar" in e else "piper"
 
 
 def disclosure(engine="") -> str:
     """On-screen AI disclosure; the voice sentence follows the engine recorded in the timeline."""
-    key = "gemini" if "gemini" in str(engine).lower() else "piper"
-    return f"{_AI_USE}\n{_VOICE_USE[key]} لا صور ولا مقاطع مولّدة، ولا موسيقى."
+    return f"{_AI_USE}\n{_VOICE_USE[voice_kind(engine)]} لا صور ولا مقاطع مولّدة، ولا موسيقى."
 
 
 DISCLOSURE = disclosure()
