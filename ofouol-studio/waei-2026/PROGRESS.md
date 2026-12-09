@@ -43,11 +43,11 @@ python3 tools/deliver.py film-N                   # deliverables/film-N/ + verif
 ## Status
 | Film | Voice | Scenes | Render | Deliverables |
 |---|---|---|---|---|
-| 5 الحلقة الأضعف (pilot) | done | done | 89.53 s, -14.0 LUFS, TP -2.0 | done (PASS) |
-| 1 قطرة حبر (ink on white) | done | done | 89.59 s, -14.0 LUFS, TP -2.0, ASR 0.83 | done (PASS) |
-| 2 الفاتورة (thermal receipt) | done | done | 83.73 s, -14.1 LUFS, TP -1.8, ASR 0.83 | done (PASS) |
-| 3 أعيد توجيهها (night network) | done | done | 79.07 s, -14.0 LUFS, TP -2.1, ASR 0.92 | done (PASS) |
-| 4 الباب الذي في جيبك (noir door) | done | done | 89.33 s, -14.1 LUFS, TP -2.1, ASR 0.92 | done (PASS) |
+| 5 الحلقة الأضعف (pilot) | Audar m2 | done | 88.40 s, -14.1 LUFS, TP -2.1, ASR 0.98 | done (PASS) |
+| 1 قطرة حبر (ink on white) | Audar m3 | done | 89.80 s, -14.1 LUFS, TP -2.2, ASR 0.98 | done (PASS) |
+| 2 الفاتورة (thermal receipt) | Audar m2 | done | 82.77 s, -14.0 LUFS, TP -2.2, ASR 0.97 | done (PASS) |
+| 3 أعيد توجيهها (night network) | Audar m2 | done | 76.00 s, -14.0 LUFS, TP -2.2, ASR 0.98 | done (PASS) |
+| 4 الباب الذي في جيبك (noir door) | Audar m3 | done | 81.67 s, -14.0 LUFS, TP -2.1, ASR 0.99 | done (PASS) |
 
 Comparative evaluation: `deliverables/تقرير التقييم المقارن.md` (recommends film 3).
 Large files are git-ignored (`.gitignore`): rebuild with the commands above.
@@ -83,6 +83,17 @@ Film 4: no earlier project or recording exists in this environment (`reference/f
   update this file, commit, send the light copies. The previous timelines are kept in `timelines/_previous/`.
 
 ## Next step
-In progress (2026-12-09): Audar audition → voice per film → build, render, cover, deliver, light copy for the five films (`AUDAR_PY=<venv>/bin/python python3 tools/revoice_all.py`).
-Before the replacement, all five films were delivered. `deliverables/film-N/film-N-light.mp4` are lighter copies (≈6 Mb/s) for
-download only; the submitted file is `film-N.mp4`. Then the human steps: watch and listen to every film, review the texts, confirm the voice dataset licence.
+Done (2026-12-09): the five films were re-voiced with Audar (two takes per phrase, best by Whisper match), rendered, delivered (all PASS)
+and sent as light copies. Earlier timelines are in `timelines/_previous/`. `deliverables/film-N/film-N-light.mp4` are lighter copies
+(≈6 Mb/s) for download only; the submitted file is `film-N.mp4`.
+
+Human steps left: watch and listen to every film (nobody has listened to the Audar voice yet), and review the texts. Lines the
+machine check flagged (Whisper can also be the one at fault):
+- film 1 l7 (0.78): «التسامح» heard «التسامف», «عدوًّا» heard «عدوة».
+- film 2 l5 (0.86): «سطر» heard «صطر»; l8 (0.71): «فاطلب» heard «فاطل», «ضاق بك» heard «ضاقبك».
+- film 3 l7 (0.92), l8 (0.90): spelling differences only («صدى»/«صدًا», shadda).
+- film 4 l8 (0.95): «لا تعطِ» heard «لا تعطي» (a long final vowel would be a grammar slip); l11: «وعيك» heard with a doubled ي.
+- film 5 l2 (0.93): «الصيدلية» heard «الصيدالية»; l9 (0.95): «شفافًا» heard «شفافة».
+To retake: `AUDAR_TAKES=4 <venv>/bin/python tools/vo_audar.py build film-N --check` (the take count is in the line cache key, so
+every line gets more candidates; existing takes are reused), then `python3 films/film-N/edit.py --jobs 3` and `python3 tools/deliver.py film-N`.
+The venv: `python3 -m venv <dir> && <dir>/bin/pip install -r tools/requirements-audar.txt` (`setup` fetches the model and codec).
