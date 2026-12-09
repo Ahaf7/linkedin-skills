@@ -712,6 +712,7 @@ class Film(Comp):
     BED_MAX_GAIN_DB = 20.0
     BED_COMP_THR_DB = -18.0       # bed compressor threshold, relative to the voice's median 50 ms level
     BED_PEAK_DB = 0.0             # the strongest effect (between lines) may reach the voice median + this
+    BAND_MARGIN_DB = float(os.environ.get("WAEI_BAND_MARGIN_DB", "15"))  # under speech, the bed this far under the voice in every third-octave band
     BED_MARGIN_DB = 16.0          # while the voice speaks, the bed stays at least this far under it (PROMPT 6.4: 15-18)
 
     def bed_level(self, vo, bed, duck):
@@ -736,7 +737,8 @@ class Film(Comp):
         self.cues["bedRule"] = (f"compressor 3:1 above voice median {self.BED_COMP_THR_DB:+} dB; gain so the bed's loud "
                                 f"moments sit {self.BED_HITS_DB:+} dB from the voice median (0..{self.BED_MAX_GAIN_DB} dB); "
                                 f"limiter at voice median {self.BED_PEAK_DB:+} dB; under speech at least "
-                                f"{self.BED_MARGIN_DB} dB below the voice; low thumps get upper harmonics")
+                                f"{self.BED_MARGIN_DB} dB below the voice, and {self.BAND_MARGIN_DB} dB below it in every third-octave band; "
+                                f"low thumps get upper harmonics")
         return bed
 
     def mix_audio(self):
@@ -770,7 +772,8 @@ class Film(Comp):
             if j + r < n:
                 bed_mute[j:j + r] = np.minimum(bed_mute[j:j + r], np.linspace(0, 1, r))
         bed = sfx * (g_sfx * bed_mute)[:, None] + amb * (g_amb * bed_mute)[:, None]
-        bed = voice_ceiling(self.bed_level(vo, bed, duck), vo, duck, self.BED_MARGIN_DB)
+        bed = spectral_ceiling(self.bed_level(vo, bed, duck), vo, self.BAND_MARGIN_DB)
+        bed = voice_ceiling(bed, vo, duck, self.BED_MARGIN_DB)
         vo_st = np.stack([vo, vo], 1)
         mix = vo_st + bed
         # loudness: two loudnorm passes to -14 LUFS; true peak aimed at -2.3 dBTP so the AAC encode
@@ -879,6 +882,74 @@ def voice_ceiling(bed, vo, duck, margin_db, hop=64, active_db=-25.0):
     g = np.ones(len(bed), np.float32)
     g[: k * hop] = np.interp(np.arange(k * hop), np.arange(k) * hop + hop / 2, 10 ** (gr / 20))
     return bed * g[:, None]
+
+
+BANDS_HZ = (0, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000,
+            6300, 8000, 10000, 12500, 16000, 24001)
+
+
+def spectral_ceiling(bed, vo, margin_db, max_cut_db=40.0, active_db=-25.0, guard_s=0.065):
+    """While the voice speaks, hold the bed margin_db under the voice in every third-octave band from 100 Hz to 8 kHz
+    (STFT 2048/512, Hann, exact overlap-add). The trainee's recording, as read, is dark: its 1-3 kHz band, where the
+    consonants are, sits about 15 dB lower than an ordinary voice, so a print, a hiss or a hit's tail could cover a
+    word there while the total level still looked 16 dB down. The voice's reference in a band is the larger of its
+    own level there and its long-term spectrum scaled by its current loudness, so a band where the voice is quiet
+    for a moment still keeps room for it. The rule holds from guard_s before a word to guard_s after it, so an accent's
+    tail cannot sit on a word's first or last sound (the per-line Whisper check showed those near-word tails, not
+    what lies under the words, changing words). Cuts are fast down, back up over 150 ms, smoothed across neighbouring
+    bands, at most max_cut_db; elsewhere in a pause and between lines nothing changes."""
+    from scipy.signal import stft, istft
+    nper, hop = 2048, 512
+    n = min(len(bed), len(vo))
+    _, _, V = stft(vo[:n], SR, window="hann", nperseg=nper, noverlap=nper - hop, boundary="even", padded=True)
+    _, _, B = stft(bed[:n].T, SR, window="hann", nperseg=nper, noverlap=nper - hop, boundary="even", padded=True)
+    fq = np.fft.rfftfreq(nper, 1 / SR)
+    band = np.digitize(fq, BANDS_HZ[1:-1])
+    nb = len(BANDS_HZ) - 1
+    vp = np.abs(V) ** 2
+    bp = (np.abs(B) ** 2).mean(0)
+
+    def bands(p):
+        out = np.zeros((nb, p.shape[1]))
+        np.add.at(out, band, p)
+        return 10 * np.log10(out + 1e-14)
+    Vb, Bb = bands(vp), bands(bp)
+    tot = 10 * np.log10(vp.sum(0) + 1e-14)
+    if tot.max() < -100:
+        return bed
+    t_med = float(np.median(tot[tot > tot.max() - 30]))
+    act = tot > t_med + active_db
+
+    def ahead(x, la=2):
+        return np.maximum(x, np.concatenate([x[..., la:], np.repeat(x[..., -1:], la, -1)], -1))
+
+    def behind(x, la):
+        return np.maximum(x, np.concatenate([np.repeat(x[..., :1], la, -1), x[..., :-la]], -1))
+    guard = max(1, int(round(guard_s * SR / hop)))
+    act = behind(ahead(act.astype(float), guard), guard) > 0
+
+    def follow(x, att, rel):
+        a, r = math.exp(-1 / max(att * SR / hop, 1e-3)), math.exp(-1 / (rel * SR / hop))
+        out, e = np.empty_like(x), x[..., 0].copy()
+        for i in range(x.shape[-1]):
+            xi = x[..., i]
+            e = np.where(xi > e, a * e + (1 - a) * xi, r * e + (1 - r) * xi)
+            out[..., i] = e
+        return out
+    ltas = 10 * np.log10((10 ** (Vb[:, act] / 10)).mean(1) + 1e-14) if act.any() else Vb.mean(1)
+    tenv = follow(ahead(tot, guard), 0.010, 0.300)
+    ref = np.maximum(follow(ahead(Vb), 0.010, 0.300), ltas[:, None] + (tenv - t_med)[None, :])
+    over = np.where(act[None, :], np.maximum(0.0, ahead(Bb) - (ref - margin_db)), 0.0)
+    speech = np.array([lo >= 100 and hi <= 8000 for lo, hi in zip(BANDS_HZ[:-1], BANDS_HZ[1:])])
+    over = np.minimum(over, max_cut_db) * speech[:, None]   # sub and air are left to voice_ceiling()
+    cut = follow(over, 0.0, 0.150)
+    cut = np.maximum(cut, 0.5 * (np.roll(cut, 1, 0) + np.roll(cut, -1, 0)) * np.array([0] + [1] * (nb - 2) + [0])[:, None])
+    g = 10 ** (-cut[band] / 20)
+    _, y = istft(B * g[None], SR, window="hann", nperseg=nper, noverlap=nper - hop, boundary=True)
+    y = y.T[:n].astype(np.float32)
+    out = bed.copy()
+    out[:n] = y
+    return out
 
 
 def sfx_clarity(x, harm=1.0):

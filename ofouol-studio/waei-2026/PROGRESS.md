@@ -197,7 +197,10 @@ The venv: `python3 -m venv <dir> && <dir>/bin/pip install -r tools/requirements-
 - Effects bed (`tools/mg.py`): `sfx_clarity` (rumble under 30 Hz out; the low thumps get upper harmonics so phone
   speakers carry them); `bed_level` (3:1 compressor above voice median −18 dB, one gain so the bed's loud moments sit
   −6 dB from the voice median, at most +20 dB, limiter at the voice median); `voice_ceiling` (while the voice speaks the
-  bed stays at least 12 dB under it, with a 15 ms look-ahead so it is down before a word starts). Bug fixed on the way:
+  bed stays at least 16 dB under it, PROMPT 6.4 asks 15–18; 15 ms look-ahead so it is down before a word starts);
+  `spectral_ceiling` (and 15 dB under the voice in every third-octave band from 100 Hz to 8 kHz, from 65 ms before a
+  word to 65 ms after it: the recording as read is dark, its 1–3 kHz band about 15 dB lower than an ordinary voice, so
+  a printer, a hiss or a hit's tail could cover a consonant there while the total level still looked far down). Bug fixed on the way:
   the ceiling used to push the whole bed to digital silence in the pauses inside a line (the voice there is exactly 0);
   now it lets go when the voice is more than 25 dB under its median.
 - New accents (`tools/sfx.py`, procedural, no tones that hold a pitch, no music): `hit`, `boom`, `rise` (1.4 s into a
