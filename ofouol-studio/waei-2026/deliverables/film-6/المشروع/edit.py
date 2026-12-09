@@ -6,7 +6,7 @@ thread is left: a figure hanging from a string held by someone else. The thread 
 the cloth is woven back, it holds against a new tug, and it becomes the wall of a tent under the stars.
 Sound: procedural effects and silence only, no music.
 
-    python3 edit.py --half --stills 3,12,20   |   python3 edit.py --jobs 3   |   python3 edit.py --cover 70
+    python3 edit.py --half --stills 3,12,20   |   python3 edit.py --jobs 3   |   python3 edit.py --cover 65.4
 """
 import math
 import sys

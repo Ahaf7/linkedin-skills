@@ -42,14 +42,14 @@ python3 tools/deliver.py film-N                   # deliverables/film-N/ + verif
 ```
 
 ## Status
-| Film | Voice | Scenes | Render | Deliverables |
+| Film | Voice | Scenes | Render (2026-12-09, trainee's voice) | Deliverables |
 |---|---|---|---|---|
-| 5 الحلقة الأضعف (pilot) | Audar m2 | done | 88.40 s, -14.1 LUFS, TP -2.1, ASR 0.98 | done (PASS) |
-| 1 قطرة حبر (ink on white) | Audar m3 | done | 89.80 s, -14.1 LUFS, TP -2.2, ASR 0.98 | done (PASS) |
-| 2 الفاتورة (thermal receipt) | Audar m2 | done | 82.77 s, -14.0 LUFS, TP -2.2, ASR 0.97 | done (PASS) |
-| 3 أعيد توجيهها (night network) | Audar m2 | done | 76.00 s, -14.0 LUFS, TP -2.2, ASR 0.98 | done (PASS) |
-| 4 الباب الذي في جيبك (door, from the vertical original) | Audar m3 | done | 81.67 s, -14.0 LUFS, TP -2.0, ASR 0.99 | done (PASS) |
-| 6 الخيط (Sadu thread, pure motion graphics) | Audar m2 | done | 82.92 s, -14.1 LUFS, TP -2.0, ASR 1.00 (medium and large-v3) | done (PASS) |
+| 5 الحلقة الأضعف (pilot) | trainee (recorded) | done | 84.73 s, -14.0 LUFS, TP -2.3, ASR medium 0.88 / large-v3 0.96 | done (PASS) |
+| 1 قطرة حبر (ink on white) | trainee (recorded) | done | 89.80 s, -13.9 LUFS, TP -2.3, ASR medium 0.81 / large-v3 0.92 | done (PASS) |
+| 2 الفاتورة (thermal receipt) | trainee (recorded) | done | 82.59 s, -13.7 LUFS, TP -2.3, ASR medium 0.94 / large-v3 0.97 | done (PASS) |
+| 3 أعيد توجيهها (night network) | trainee (recorded) | done | 70.60 s, -14.0 LUFS, TP -2.4, ASR medium 0.90 / large-v3 0.96 | done (PASS) |
+| 4 الباب الذي في جيبك (door, from the vertical original) | trainee (recorded) | done | 78.53 s, -13.8 LUFS, TP -2.3, ASR medium 0.93 / large-v3 0.98 | done (PASS) |
+| 6 الخيط (Sadu thread, pure motion graphics) | trainee (recorded) | done | 76.80 s, -13.6 LUFS, TP -2.2, ASR medium 0.92 / large-v3 0.96 | done (PASS) |
 
 Comparative evaluation: `deliverables/تقرير التقييم المقارن.md` (recommends film 3).
 Large files are git-ignored (`.gitignore`): rebuild with the commands above.
@@ -96,6 +96,8 @@ Done (2026-12-09): the five films were re-voiced with Audar (two takes per phras
 and sent as light copies. Earlier timelines are in `timelines/_previous/`. `deliverables/film-N/film-N-light.mp4` are lighter copies
 (≈6 Mb/s) for download only; the submitted file is `film-N.mp4`.
 
+(Superseded on 2026-12-09 evening: the films now use the trainee's own voice; the human steps for it are in «Human narration:
+the trainee's own voice» below. The list that follows is about the archived Audar narration.)
 Human steps left: watch and listen to every film (nobody has listened to the Audar voice yet), and review the texts. Lines the
 machine check flagged (Whisper can also be the one at fault):
 - film 1 l7 (0.78): «التسامح» heard «التسامف», «عدوًّا» heard «عدوة».
@@ -173,8 +175,15 @@ The venv: `python3 -m venv <dir> && <dir>/bin/pip install -r tools/requirements-
   phrase of the final narration, plus the same span of the original recording, so a low score that is also low in the
   original is the reading or the model, not the cutting). A before/after sample: `deliverables/مقارنة تنقية الصوت (قبل ثم بعد).mp3`
   (film 3 l1–l2, raw then cleaned, both at −18 LUFS; git-ignored).
-- Nobody has listened yet. Human steps: listen to all six (the voice, the cleaning, every cut), especially the lines listed
-  in each `deliverables/film-N/تقرير التحقق.md`.
+- Results: all six PASS (table above). Lines large-v3 scored under 0.9 (final / original recording); where both are equal the
+  difference comes from the reading or from Whisper, not from cutting or cleaning:
+  film 1 l4 0.86/0.91 «بل يُعزل» heard «فليُعزل»; l6 0.88/0.88 «الدليل» heard «التليل»; l7 0.76/0.76 «ألّا» as «أن لا»,
+  «عدوًّا، ووطنك» as «عدو وطنك»; l10 0.75/0.75 «عقل» heard «فعقل». film 2 l4e 0.75/0.75 «ينسى» heard «ينساه»; l6 0.86/0.80
+  «ألّا» as «أن لا». film 3 l9 0.87/0.87 «ألّا» as «أن لا». film 4 l2 0.86/0.76 «برسالة» heard «فالبعسالة». film 5 l6
+  0.89/1.00 «الثّمن» heard «ثمن» (the only line lower than its original: listen to it first); l8 0.89/0.81 «فاسأل» heard
+  «فلسأل», «بعده» heard «بعدي». film 6 l2 0.80/0.70 «كلّك» heard «كله», «بلطف» heard «بلط».
+- Nobody has listened yet. Human steps: listen to all six (the voice, the cleaning, every cut), especially the lines above;
+  if the cleaning sounds too bright or too dull, rebuild with `HUMAN_EQ=0.5` (or 0.9) and re-render.
 
 ## "tones" narration variant (paused, nothing built)
 - Request (2026-12-09): «جربي الفيديوهات الستة بأصوات ثانية وبنبرة مناسبة حسب كل كلمة». Superseded by the human
