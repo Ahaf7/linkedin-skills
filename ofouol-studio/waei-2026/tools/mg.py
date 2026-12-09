@@ -423,11 +423,15 @@ _VOICE_USE = {"piper": "وولّد التعليق الصوتي محرك نطق �
 
 def voice_kind(engine="") -> str:
     e = str(engine).lower()
-    return "gemini" if "gemini" in e else "audar" if "audar" in e else "piper"
+    return ("human" if "human" in e else "gemini" if "gemini" in e else "audar" if "audar" in e else "piper")
 
 
 def disclosure(engine="") -> str:
-    """On-screen AI disclosure; the voice sentence follows the engine recorded in the timeline."""
+    """On-screen AI disclosure; the voice sentence follows the engine recorded in the timeline.
+    A human recording (tools/vo_human.py) is the trainee's own voice: no AI voice sentence, and the AI sentence
+    ends before it, so the voice cannot be read as one of the AI uses."""
+    if voice_kind(engine) == "human":
+        return f"{_AI_USE.rstrip('،')}.\nالتعليق الصوتي بصوت المتدرب. لا صور ولا مقاطع مولّدة، ولا موسيقى."
     return f"{_AI_USE}\n{_VOICE_USE[voice_kind(engine)]} لا صور ولا مقاطع مولّدة، ولا موسيقى."
 
 
@@ -527,6 +531,8 @@ class Film(Comp):
         accent = accent or self.pal.get("accent", "#d9b36c")
         srcs = self.script.get("sources", [])
         note = self.script.get("card_note", "القصة والرسوم توعوية تمثيلية · لا أشخاص حقيقيون في الفيلم")
+        if voice_kind(self.tl["vo"].get("engine", {}).get("engine", "")) == "human":
+            note = note.replace("في الفيلم", "في المشاهد")      # the narrator is a real person: the trainee
 
         src_lines = []
         for s_ in srcs:

@@ -52,6 +52,21 @@ def voice_audar(eng):
         "- لماذا هذا المحرك وليس مواقع القائمة: `مقارنة مواقع الأصوات وتراخيصها.md`."]
 
 
+def voice_human(eng):
+    """Notes for the trainee's own recorded narration (tools/vo_human.py)."""
+    cap = eng.get("pause_caps", {})
+    return [
+        "- التعليق الصوتي بصوت المتدرب نفسه: تسجيل بشري بالجوال، ملف واحد لكل فيلم. لم يُولَّد صوت ولم يُستنسخ.",
+        f"- التنقية بمرشحات صوتية تقليدية (FFmpeg وSciPy)، بلا معالجة بالذكاء الاصطناعي وبلا تغيير لطبقة الصوت: معادلة "
+        f"ترددات مطابِقة تقرّب طيف التسجيل من طيف كلام واضح (القوة {eng.get('eq_strength')})، لأن التسجيل كان مكتومًا "
+        "(نطاق 1–3 كيلوهرتز أضعف بكثير من المعتاد)، ثم مرشح تمرير عالٍ، وإزالة الصفير، وضغط خفيف، وكسب واحد للفيلم كله.",
+        "- القص والتوقيت: Whisper (faster-whisper، MIT) يحدد مواضع الكلمات فقط، والقص في مواضع الصمت. الكلمات كما قُرئت؛ "
+        f"الوقفات داخل السطر كما قرأها المتدرب بحد أقصى ({cap.get('p1')} ث عند ⏸، و{cap.get('p2')} ث عند ⏸⏸، "
+        f"و{cap.get('in')} ث في غيرهما)" + (f"، مع تسريع {eng['tempo']} دون تغيير الطبقة" if eng.get("tempo", 1) > 1 else "")
+        + "، والفواصل بين الأسطر من تصميم الفيلم.",
+        "- التسجيل الأصلي محفوظ دون تعديل في `reference/voice/original/`، خارج المستودع العام (صوت شخص)."]
+
+
 # what each sound does in the story (the sound map's "function" column)
 ROLE = {
     "fridge_hum": "طنين التبريد: حياة الشحنة السليمة", "fridge_die": "انطفاء التبريد: بداية الخلل",
@@ -186,7 +201,11 @@ def main(film):
     kind = voice_kind(eng.get("engine", ""))
     gem = kind == "gemini"
     DISCLOSURE = disclosure(eng.get("engine", ""))
+    hum = kind == "human"
     lines += ["## النسخة الإخراجية", "",
+              "سجّل المتدرب كل فيلم في ملف واحد، وقُطّعت العبارات عند مواضع الصمت ووُضعت في توقيت الفيلم؛ "
+              "الوقفات بين العبارات كما قُرئت بحد أقصى، والفواصل بين الأسطر من تصميم الفيلم. عمودا النبرة والسرعة "
+              "توجيه للقراءة فقط." if hum else
               ("الوقفة ⏸ تُرسل وسم «short pause» والوقفة ⏸⏸ وسم «long pause»، والنبرة تُترجم إلى توجيه أداء "
                "(scripts/voice_direction.json). عمود السرعة لا يستخدمه هذا المحرك." if gem else
                "كل عبارة بين وقفتين تُولَّد وحدها (عدة محاولات تُختار أفضلها نطقًا)، ثم تُوصل بوقفات مصمَّمة: ⏸ = 0.32 ث "
@@ -197,7 +216,9 @@ def main(film):
     for ln, sg in zip(S["lines"], tl["vo"]["segments"]):
         lines.append(f"| {ln['id']} | {ln['text']} | {ln.get('tone', '')} | {ln.get('speed', '')} | {ln.get('gap', '')} ث | "
                      f"{fmt_t(sg['at'])} | {sg['speechEnd'] - sg['at']:.2f} ث |")
-    if kind == "audar":
+    if hum:
+        lines += ["", "الصوت: صوت المتدرب (تسجيل بشري)" + (f" · تسريع {eng['tempo']}" if eng.get("tempo", 1) > 1 else "")]
+    elif kind == "audar":
         lines += ["", f"المحرك: {eng['engine']} · النموذج `{eng.get('model')}` · الصوت `{eng.get('voice')}` "
                   f"({eng.get('style', '')})" + (f" · تسريع {eng['tempo']}" if eng.get("tempo", 1) > 1 else "")]
     elif gem:
@@ -224,7 +245,7 @@ def main(film):
               "- شعار المؤسسة العامة للتدريب التقني والمهني: النسخة الرسمية دون تعديل (ملونة/بيضاء حسب الخلفية)، "
               "مصدرها الموقع الرسمي tvtc.gov.sa. يُستخدم علامة مائية وفي الخاتمة فقط.",
               "", "## التعليق الصوتي", ""]
-    lines += voice_gemini(eng) if gem else voice_audar(eng) if kind == "audar" else [
+    lines += voice_human(eng) if hum else voice_gemini(eng) if gem else voice_audar(eng) if kind == "audar" else [
               "- محرك Piper (piper-tts، برمجيات GPL-3.0) يعمل محليًا ومجانًا، دون حساب ولا رصيد.",
               "- الصوت الجاهز `ar_JO-kareem-medium` من مستودع rhasspy/piper-voices (ترخيص المستودع MIT). "
               "رابط ترخيص بيانات التدريب في بطاقة النموذج لم يعد يعمل: **يحتاج تأكيدًا بشريًا قبل الاعتماد النهائي**.",
@@ -246,7 +267,8 @@ def main(film):
                   "- لا صور ولا مقاطع فيديو مولدة بالذكاء الاصطناعي، ولا لقطات حقيقية، ولا موسيقى."]
     lines += ["- المؤثرات الصوتية مولّدة برمجيًا (`tools/sfx.py`، numpy/scipy) دون ملفات خارجية.",
               "- المكتبات: numpy (BSD)، scipy (BSD)، Pillow مع raqm/HarfBuzz (HPND/MIT)، OpenCV (Apache-2.0)، "
-              "FFmpeg (LGPL/GPL) للترميز والمكساج، faster-whisper (MIT) لفحص النطق فقط.",
+              "FFmpeg (LGPL/GPL) للترميز والمكساج، faster-whisper (MIT) لفحص النطق" + (" ومحاذاة التسجيل" if hum else "")
+              + " فقط.",
               "", "## الإفصاح (كما يظهر في الفيلم)", "", DISCLOSURE.replace("\n", " ")]
     (D / "المصادر والتراخيص.md").write_text("\n".join(lines) + "\n")
 
@@ -294,17 +316,27 @@ def main(film):
               "| السطر | التطابق | ما سمعه Whisper |", "|---|---|---|"] + asr_rows
     large_p = ROOT / "timelines" / f"{film}.asr-large.json"     # optional second judge (Whisper large-v3)
     if large_p.exists():
-        lg = json.loads(large_p.read_text())["lines"]
+        lgd = json.loads(large_p.read_text())
+        lg, og = lgd["lines"], lgd.get("original_recording", {})
         shutil.copy2(large_p, proj / large_p.name)
         lines += ["", "## فحص نطق ثانٍ (Whisper large-v3)", "",
-                  "النموذج الأكبر على كل سطر نهائي وعلى كل مقطع مقصوص منه. هو فحص آلي أيضًا، لا يغني عن الاستماع.", "",
-                  "| السطر | السطر كاملًا | أضعف مقطع | ما سمعه |", "|---|---|---|---|"]
-        lines += [f"| {k} | {v['match']:.2f} | {min(x['match'] for x in v['phrases']):.2f} | {v['hyp']} |"
-                  for k, v in lg.items()]
+                  "النموذج الأكبر على كل سطر نهائي وعلى كل مقطع مقصوص منه. هو فحص آلي أيضًا، لا يغني عن الاستماع."
+                  + (" وعمود «التسجيل الأصلي» هو السطر نفسه من ملف المتدرب قبل القص والتنقية: إن تساوى مع السطر النهائي "
+                     "فالفرق عن النص من القراءة نفسها أو من أخطاء Whisper، لا من المعالجة." if og else ""), ""]
+        if og:
+            lines += ["| السطر | التسجيل الأصلي | السطر النهائي | أضعف مقطع | ما سمعه في النهائي |", "|---|---|---|---|---|"]
+            lines += [f"| {k} | {og.get(k, {}).get('match', 0):.2f} | {v['match']:.2f} | "
+                      f"{min(x['match'] for x in v['phrases']):.2f} | {v['hyp']} |" for k, v in lg.items()]
+        else:
+            lines += ["| السطر | السطر كاملًا | أضعف مقطع | ما سمعه |", "|---|---|---|---|"]
+            lines += [f"| {k} | {v['match']:.2f} | {min(x['match'] for x in v['phrases']):.2f} | {v['hyp']} |"
+                      for k, v in lg.items()]
     lines += ["", "## ما يحتاج مراجعة بشرية", "",
               "1. استماع كامل للتعليق (النطق، والوقف، وسلامة الكلمات المشدّدة)، خاصة الأسطر الأضعف أعلاه.",
               "2. مشاهدة كاملة على شاشة كبيرة وهاتف (قراءة الترجمة والمصادر).",
-              ("3. إعادة التحقق من شروط Gemini API قبل التسليم (`مقارنة مواقع الأصوات وتراخيصها.md`)." if gem else
+              ("3. الاستماع إلى التعليق بعد التنقية ومقارنته بالتسجيل الأصلي، وتعديل قوة المعادلة إن لزم "
+               "(`HUMAN_EQ` في `tools/vo_human.py`)." if hum else
+               "3. إعادة التحقق من شروط Gemini API قبل التسليم (`مقارنة مواقع الأصوات وتراخيصها.md`)." if gem else
                "3. الاستماع إلى `اختبار الأصوات/مقارنة الأصوات.mp3` لتأكيد صوت كل فيلم، وإعادة التحقق من رخصة النموذج قبل التسليم."
                if kind == "audar" else
                "3. تأكيد ترخيص بيانات تدريب صوت `ar_JO-kareem-medium`."),

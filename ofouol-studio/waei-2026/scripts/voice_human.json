@@ -1,0 +1,11 @@
+{
+ "_doc": "The trainee's own narration: one phone recording per film, sent on 2026-12-09 and kept in reference/voice/original/ (git-ignored: a person's voice, public repo). Matched to the films by transcribing each file. Built by tools/vo_human.py.",
+ "films": {
+  "film-1": {"file": "62482_17.m4a"},
+  "film-2": {"file": "62482_22.m4a"},
+  "film-3": {"file": "62482_18.m4a"},
+  "film-4": {"file": "62482_19.m4a"},
+  "film-5": {"file": "62482_20.m4a"},
+  "film-6": {"file": "62482_21.m4a"}
+ }
+}
