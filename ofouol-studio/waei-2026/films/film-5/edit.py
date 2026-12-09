@@ -505,7 +505,7 @@ f.scene(L["l10"].speechEnd + 1.0, "الحلقة السليمة", "حلقة ذه�
 f.amb(0.0, 1.3, "fridge_hum", db=-24, fade=(0.3, 0.2))
 f.sfx(1.0, "fridge_die", db=-15)
 f.amb(1.8, T_SNAP, "room_tone", db=-40, fade=(1.5, 0.3))
-f.sfx(ph("l1", 1).at + 1.4, "low_hit", db=-24)
+f.sfx(ph("l1", 1).at + 1.4, "low_hit", db=-28)      # under «ما مرّ به»: kept low (2026-12-09)
 f.sfx(T_B + 0.4, "whoosh", db=-30)
 f.sfx(ph("l2", 1).at, "scan_tick", db=-18)
 f.sfx(ph("l2", 2).at, "scan_tick:2", db=-18)
@@ -513,7 +513,7 @@ f.sfx(ph("l2", 3).at + 0.05, "buzzer", db=-28)
 f.sfx(ph("l2", 3).at, "low_hit:3", db=-22)
 for i in range(6):
     f.sfx(ph("l3", 0).at + 0.3 * i, f"scan_tick:{10 + i}", db=-30)
-f.sfx(ph("l3", 1).at + 0.1, "paper_slide", db=-20)
+f.sfx(ph("l3", 1).at + 0.1, "paper_slide", db=-26)      # under «ووضع السّجلّ…»: kept low (2026-12-09)
 f.sfx(ph("l3", 2).at, "paper_slide:3", db=-22)
 for i in range(3):
     f.sfx(ph("l3", 2).at + 0.25 + 0.28 * i, f"pen_tick:{i}", db=-18)
