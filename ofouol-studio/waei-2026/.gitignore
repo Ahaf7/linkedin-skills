@@ -5,3 +5,5 @@ public/vo/
 .cache/
 __pycache__/
 deliverables/**/*.mp3
+# The earlier vertical film 4 and its original recording (a person's voice): kept here, never pushed (public repo).
+reference/
