@@ -11,34 +11,10 @@
    "kind": "human",
    "source": "reference/voice/original/62482_20.m4a",
    "sha1_16": "14fbea08b4ae23d1",
-   "chain": "highpass=f=72,highpass=f=72,deesser=i=0.4:m=0.5:f=0.5,acompressor=threshold=-24dB:ratio=2.6:attack=6:release=130:makeup=2.5:knee=4",
-   "eq_strength": 0.7,
-   "eq_db": {
-    "63": -9.3,
-    "79": -9.4,
-    "99": -9.6,
-    "125": -8.5,
-    "157": -5.6,
-    "198": -3.2,
-    "250": -1.4,
-    "315": -0.8,
-    "397": 0.7,
-    "500": 1.7,
-    "630": 3.5,
-    "794": 7.3,
-    "1000": 11.8,
-    "1260": 15.6,
-    "1587": 17.0,
-    "2000": 15.1,
-    "2520": 10.9,
-    "3175": 6.4,
-    "4000": 3.3,
-    "5040": 1.5,
-    "6350": -0.7,
-    "8000": -2.7,
-    "10079": -6.2,
-    "12699": -8.7
-   },
+   "chain": "highpass=f=72,highpass=f=72",
+   "eq_strength": 0.0,
+   "eq_db": {},
+   "cut_eq_strength": 0.7,
    "pause_caps": {
     "p1": 0.75,
     "p2": 1.15,
@@ -57,16 +33,16 @@
     "8000": -1.2
    },
    "octave_bands_after": {
-    "63": 2.0,
-    "125": 5.9,
-    "250": 3.9,
+    "63": 13.8,
+    "125": 15.7,
+    "250": 8.9,
     "500": 0.0,
-    "1000": -12.1,
-    "2000": -9.0,
-    "4000": -9.2,
-    "8000": -10.4
+    "1000": -24.2,
+    "2000": -13.8,
+    "4000": -8.2,
+    "8000": -1.3
    },
-   "version": "h5"
+   "version": "h6"
   },
   "segments": [
    {
@@ -78,7 +54,7 @@
     "end": 7.95,
     "speechEnd": 7.7,
     "big": false,
-    "cache": "b430f3813e5a",
+    "cache": "b7c136313574",
     "phrases": [
      {
       "text": "علبة دواء تبدو سليمة…",
@@ -101,7 +77,7 @@
     "end": 18.58,
     "speechEnd": 18.33,
     "big": false,
-    "cache": "3e1b1e1f71bc",
+    "cache": "d0486b999e0e",
     "phrases": [
      {
       "text": "لنرجع في السّلسلة خطوةً خطوة:",
@@ -134,7 +110,7 @@
     "end": 27.35,
     "speechEnd": 27.1,
     "big": false,
-    "cache": "8f276b1d6044",
+    "cache": "65624a51fa2f",
     "phrases": [
      {
       "text": "سجّل الجهاز كلّ شيء،",
@@ -167,7 +143,7 @@
     "end": 29.93,
     "speechEnd": 29.68,
     "big": false,
-    "cache": "073f60722f82",
+    "cache": "f5bccdee1e6c",
     "phrases": [
      {
       "text": "مقابل «هديّة بسيطة».",
@@ -185,7 +161,7 @@
     "end": 34.66,
     "speechEnd": 34.41,
     "big": true,
-    "cache": "c543366c5e17",
+    "cache": "15fb3a82d9d3",
     "phrases": [
      {
       "text": "لم يسرق ريالًا واحدًا…",
@@ -208,7 +184,7 @@
     "end": 40.55,
     "speechEnd": 40.3,
     "big": false,
-    "cache": "2833710544e2",
+    "cache": "234e763de0a4",
     "phrases": [
      {
       "text": "وحين يباع التّوقيع…",
@@ -231,7 +207,7 @@
     "end": 48.01,
     "speechEnd": 47.76,
     "big": false,
-    "cache": "37981c86fb76",
+    "cache": "2999c1f3b13c",
     "phrases": [
      {
       "text": "وفي علم الإمداد قاعدة لا تخطئ:",
@@ -259,7 +235,7 @@
     "end": 57.98,
     "speechEnd": 57.73,
     "big": false,
-    "cache": "6f367e9a07a9",
+    "cache": "deacd8dc32d8",
     "phrases": [
      {
       "text": "وغدًا ستكون أنت حلقة؛",
@@ -292,7 +268,7 @@
     "end": 70.38,
     "speechEnd": 70.13,
     "big": false,
-    "cache": "36dc7e25c5ee",
+    "cache": "09d062fb7798",
     "phrases": [
      {
       "text": "كن شفّافًا:",
@@ -335,7 +311,7 @@
     "end": 74.28,
     "speechEnd": 74.03,
     "big": true,
-    "cache": "27e90361e7b1",
+    "cache": "9f1350b04d69",
     "phrases": [
      {
       "text": "النّزاهة ألّا تنكسر.",
@@ -358,7 +334,9 @@
   "drop": 47.94,
   "sourcesCard": 75.33,
   "endCard": 79.53,
-  "voOverBedDb": 28.7
+  "bedGainDb": 9.3,
+  "bedRule": "compressor 3:1 above voice median -18.0 dB; gain so the bed's loud moments sit -6.0 dB from the voice median (0..20.0 dB); limiter at voice median +0.0 dB; under speech at least 12.0 dB below the voice; low thumps get upper harmonics",
+  "voOverBedDb": 25.8
  },
  "endCard": {
   "at": 79.53,
@@ -398,7 +376,7 @@
    "t": 6.87,
    "stem": "sfx",
    "sound": "low_hit",
-   "db": -24
+   "db": -28
   },
   {
    "t": 8.56,
@@ -470,7 +448,7 @@
    "t": 21.68,
    "stem": "sfx",
    "sound": "paper_slide",
-   "db": -20
+   "db": -26
   },
   {
    "t": 24.8,
@@ -636,6 +614,144 @@
    "stem": "amb",
    "sound": "room_tone",
    "db": -44
+  },
+  {
+   "t": 5.32,
+   "stem": "sfx",
+   "sound": "hit:70",
+   "db": -17
+  },
+  {
+   "t": 8.16,
+   "stem": "sfx",
+   "sound": "swoosh:81",
+   "db": -20
+  },
+  {
+   "t": 11.9,
+   "stem": "sfx",
+   "sound": "pop:88",
+   "db": -21
+  },
+  {
+   "t": 13.51,
+   "stem": "sfx",
+   "sound": "pop:89",
+   "db": -21
+  },
+  {
+   "t": 14.87,
+   "stem": "sfx",
+   "sound": "hit:71",
+   "db": -16
+  },
+  {
+   "t": 18.59,
+   "stem": "sfx",
+   "sound": "swoosh:82",
+   "db": -21
+  },
+  {
+   "t": 24.65,
+   "stem": "sfx",
+   "sound": "hit:72",
+   "db": -17
+  },
+  {
+   "t": 26.26,
+   "stem": "sfx",
+   "sound": "hit:73",
+   "db": -14
+  },
+  {
+   "t": 27.81,
+   "stem": "sfx",
+   "sound": "pop:83",
+   "db": -19
+  },
+  {
+   "t": 30.41,
+   "stem": "sfx",
+   "sound": "swipe:84",
+   "db": -21
+  },
+  {
+   "t": 32.59,
+   "stem": "sfx",
+   "sound": "hit:74",
+   "db": -14
+  },
+  {
+   "t": 35.07,
+   "stem": "sfx",
+   "sound": "swoosh:85",
+   "db": -22
+  },
+  {
+   "t": 46.54,
+   "stem": "sfx",
+   "sound": "rise:86",
+   "db": -27
+  },
+  {
+   "t": 47.94,
+   "stem": "sfx",
+   "sound": "boom:75",
+   "db": -10
+  },
+  {
+   "t": 49.45,
+   "stem": "sfx",
+   "sound": "hit:76",
+   "db": -16
+  },
+  {
+   "t": 54.8,
+   "stem": "sfx",
+   "sound": "pop:87",
+   "db": -20
+  },
+  {
+   "t": 56.08,
+   "stem": "sfx",
+   "sound": "hit:77",
+   "db": -15
+  },
+  {
+   "t": 59.84,
+   "stem": "sfx",
+   "sound": "pop:90",
+   "db": -20
+  },
+  {
+   "t": 62.67,
+   "stem": "sfx",
+   "sound": "pop:91",
+   "db": -20
+  },
+  {
+   "t": 65.91,
+   "stem": "sfx",
+   "sound": "pop:92",
+   "db": -20
+  },
+  {
+   "t": 67.83,
+   "stem": "sfx",
+   "sound": "pop:93",
+   "db": -20
+  },
+  {
+   "t": 69.41,
+   "stem": "sfx",
+   "sound": "rise:94",
+   "db": -27
+  },
+  {
+   "t": 70.96,
+   "stem": "sfx",
+   "sound": "boom:95",
+   "db": -13
   }
  ],
  "board": [
