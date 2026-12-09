@@ -127,6 +127,22 @@
     "l10": "the closing line, low and steady"
    },
    "audar_voice": "narrator_m2"
+  },
+  "film-6": {
+   "voice": null,
+   "mood": "a calm storyteller who runs an experiment on the viewer, then a firm warning, then warm release",
+   "lines": {
+    "l1": "حكاية هادئة بفضول",
+    "l2": "كشف هادئ بعد التجربة الصامتة",
+    "l3": "المفارقة المركزية بطيئة",
+    "l4": "تحذير يتصاعد",
+    "l5": "توتر ثم انكسار",
+    "l6": "حازم قصير",
+    "l7": "عملي واضح",
+    "l8": "دفء وانفراج",
+    "l9": "الختام بطيء"
+   },
+   "audar_voice": "narrator_m2"
   }
  }
 }

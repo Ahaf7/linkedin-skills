@@ -522,6 +522,7 @@ class Film(Comp):
         muted = muted or self.pal.get("card_muted", "#9a9ca3")
         accent = accent or self.pal.get("accent", "#d9b36c")
         srcs = self.script.get("sources", [])
+        note = self.script.get("card_note", "القصة والرسوم توعوية تمثيلية · لا أشخاص حقيقيون في الفيلم")
 
         src_lines = []
         for s_ in srcs:
@@ -546,8 +547,7 @@ class Film(Comp):
             yy += 40 + (n_d - 1) * lh / 2 + 26
             text(c, disc, 960, yy, 31, "plex", fg, ramp(t, t0 + 0.5, t0 + 1.2), line_gap=1.62)
             yy += (n_d - 1) * lh / 2 + 80
-            text(c, "القصة والرسوم توعوية تمثيلية · لا أشخاص حقيقيون في الفيلم", 960, yy, 30, "plex", muted,
-                 ramp(t, t0 + 0.7, t0 + 1.4))
+            text(c, note, 960, yy, 30, "plex", muted, ramp(t, t0 + 0.7, t0 + 1.4))
 
         def fade(t):
             return min(1.0, (t - t0) / 0.6) if t < t1 - 0.01 else 1.0

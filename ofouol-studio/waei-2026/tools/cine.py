@@ -161,6 +161,9 @@ class VideoLayer:
             vf.append(f"pad={rw}:{rh}:(ow-iw)/2:(oh-ih)/2:black")
         if self.flip:
             vf.append("hflip")
+        if rw % 2 or rh % 2:
+            # eq/hue convert to 4:2:0 and drop an odd column or row (405 -> 404), which shears the raw frames
+            vf.append("format=yuv444p")
         vf.append(self.grade)
         if self.extra_vf:
             vf.append(self.extra_vf)
