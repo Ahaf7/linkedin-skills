@@ -712,7 +712,7 @@ class Film(Comp):
     BED_MAX_GAIN_DB = 20.0
     BED_COMP_THR_DB = -18.0       # bed compressor threshold, relative to the voice's median 50 ms level
     BED_PEAK_DB = 0.0             # the strongest effect (between lines) may reach the voice median + this
-    BED_MARGIN_DB = 12.0          # while the voice speaks, the bed stays at least this far under it (voice_ceiling)
+    BED_MARGIN_DB = 16.0          # while the voice speaks, the bed stays at least this far under it (PROMPT 6.4: 15-18)
 
     def bed_level(self, vo, bed, duck):
         """The effects bed made clearly audible, in three steps; the scene's own balance between sounds is kept:
