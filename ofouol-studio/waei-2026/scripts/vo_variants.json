@@ -1,0 +1,89 @@
+{
+ "_doc": "Narration variants (tools/vo_audar.py build film-N --variant=NAME; render with WAEI_VARIANT=NAME python3 films/film-N/edit.py). A variant keeps the words and pause marks of scripts/vo_v3.json and changes only the engine text: Audar inline expression tags ([whispers] [sighs] [exhales] [curious] [sarcastic] [mischievously]; model card), extra **stress** marks (lifted by stress_db before the voice chain), the voice and the sampling temperature. Captions and the timeline use the main text. pick = {line: [seed or null per phrase]}.",
+ "films": {
+  "film-1": {
+   "tones": {
+    "voice": "narrator_m1",
+    "temp": 0.85,
+    "stress_db": 4.0,
+    "note": "a second male Audar voice, expression tags where the meaning turns, stressed key words",
+    "lines": {
+     "l1": "لا يَبْدَأُ الظَّلامُ بِلَيْلٍ كامِل… ⏸ [whispers] بَلْ **بِقَطْرَة**.",
+     "l2": "تَأْتي القَطْرَةُ الأُولى في هَيْئَةِ تَعاطُف: ⏸ «[whispers] أَنْتَ **مَظْلوم**… ⏸ [whispers] وَهُمُ السَّبَب».",
+     "l3": "ثُمَّ تَأْتي الثّانِيَةُ في هَيْئَةِ نَصيحَة: ⏸ «[whispers] **لا تَسْأَلْ**… ⏸ [whispers] وَلا تَسْمَعْ لِغَيْرِنا».",
+     "l4": "[sighs] هَكَذا لا يُؤْخَذُ العَقْلُ بِالقُوَّة… ⏸ بَلْ **يُعْزَلُ** عَنْ كُلِّ صَوْتٍ حَوْلَه، ⏸ حَتّى لا يَبْقى فيهِ إِلّا صَوْتٌ **واحِد**.",
+     "l5": "[exhales] لَكِنَّ في كُلِّ عَقْلٍ مِصْفاةً لا يَعْبُرُها الحِبْر… ⏸⏸ اسْمُها: ⏸ **السُّؤال**.",
+     "l6": "[curious] مَنْ قال؟ ⏸⏸ [curious] وَلِماذا الآن؟ ⏸⏸ [curious] وَأَيْنَ الدَّليل؟ ⏸⏸ [curious] وَمَنِ المُسْتَفيد؟"
+    }
+   }
+  },
+  "film-2": {
+   "tones": {
+    "voice": "narrator_m3",
+    "temp": 0.85,
+    "stress_db": 4.0,
+    "note": "a second male Audar voice, expression tags where the meaning turns, stressed key words",
+    "lines": {
+     "l1": "قالوا لَكَ: ⏸ [sarcastic] الأُولى… ⏸ [sarcastic] **عَلَيْنا**.",
+     "l4e": "[sighs] وَحُلْمٌ يُؤَجَّلُ حَتّى **يُنْسى**.",
+     "l5": "وَفي آخِرِ الفاتورَةِ سَطْرٌ واحِد: ⏸⏸ [whispers] المَدْفوعُ… ⏸ [whispers] **أَنْت**."
+    }
+   }
+  },
+  "film-3": {
+   "tones": {
+    "voice": "narrator_m3",
+    "temp": 0.85,
+    "stress_db": 4.0,
+    "note": "a second male Audar voice, expression tags where the meaning turns, stressed key words",
+    "lines": {
+     "l1": "[whispers] لَمْ يَكْتُبْها أَحَدٌ مِنّا… ⏸ [sighs] لَكِنَّنا **جَميعًا** أَرْسَلْناها.",
+     "l5": "[exhales] لَكِنَّ كُلَّ سِلْسِلَةٍ تَنْتَهي… ⏸ عِنْدَ واحِدٍ قَرَّرَ أَنْ **يَتَوَقَّف**.",
+     "l8": "وَإِنْ رَأَيْتَ ما يُريبُ فَبَلِّغِ الجِهاتِ المُخْتَصَّة… ⏸ [mischievously] لا مَجْموعاتِ المُحادَثَة."
+    }
+   }
+  },
+  "film-4": {
+   "tones": {
+    "voice": "narrator_m1",
+    "temp": 0.85,
+    "stress_db": 4.0,
+    "note": "a second male Audar voice, expression tags where the meaning turns, stressed key words",
+    "lines": {
+     "l1": "كُلَّ يَوْمٍ تَحْمِلُ في جَيْبِكَ **بابًا** لا تَراه، ⏸ وَفي لَحْظَةٍ عادِيَّةٍ… ⏸ [whispers] قَدْ يَطْرُقُهُ شَخْصٌ لا تَعْرِفُه.",
+     "l6": "[exhales] تَمَهَّل. ⏸⏸ هَذِهِ اللَّحْظَةُ… ⏸ هِيَ خَطُّ دِفاعِكَ **الأَوَّل**."
+    }
+   }
+  },
+  "film-5": {
+   "tones": {
+    "voice": "narrator_m3",
+    "temp": 0.85,
+    "stress_db": 4.0,
+    "note": "a second male Audar voice, expression tags where the meaning turns, stressed key words",
+    "lines": {
+     "l4": "[sarcastic] مُقابِلَ «**هَدِيَّةٍ بَسيطَة**».",
+     "l5": "لَمْ يَسْرِقْ رِيالًا واحِدًا… ⏸ [sighs] لَكِنَّهُ **باعَ** تَوْقيعَه.",
+     "l8": "وَغَدًا سَتَكونُ **أَنْتَ** حَلْقَة؛ ⏸⏸ فَلا تَسْأَلْ: هَلْ يَراني أَحَد؟ ⏸ بَلِ اسْأَلْ: ⏸ [curious] ماذا سَيَحْدُثُ **بَعْدي**؟"
+    }
+   }
+  },
+  "film-6": {
+   "tones": {
+    "voice": "narrator_m1",
+    "temp": 0.85,
+    "stress_db": 4.0,
+    "note": "a second male Audar voice, expression tags where the meaning turns, stressed key words",
+    "lines": {
+     "l1": "كُلُّ واحِدٍ مِنّا **نَسيج**… ⏸ خُيوطُهُ أَهْلُه، وَوَطَنُه، وَدينُه، وَأَصْحابُه.",
+     "l2": "وَدُعاةُ التَّطَرُّفِ لا يَسْحَبونَكَ كُلَّك… ⏸ [whispers] يَكْفيهِمْ خَيْطٌ واحِد… ⏸ [whispers] يُسْحَبُ **بِلُطْف**.",
+     "l3": "[sighs] وَكُلُّ خَيْطٍ يُسْحَبُ مِنْك… ⏸ يَجْعَلُكَ **أَخَفَّ**… ⏸ في أَيْديهِم.",
+     "l4": "حَتّى لا يَبْقى مِنْكَ… ⏸⏸ [whispers] إِلّا خَيْطٌ واحِد… ⏸ [whispers] في يَدِ **غَيْرِك**.",
+     "l5": "[exhales] لكِنَّ الخَيْطَ الَّذي يُسْحَبُ… ⏸⏸ يُمْكِنُ أَنْ **يُمْسَك**.",
+     "l7": "فَالنَّسيجُ لا يَقْوى بِلَوْنٍ واحِد… ⏸ بَلْ بِخُيوطٍ **مُخْتَلِفَة**… ⏸ يُمْسِكُ كُلٌّ مِنْها الآخَر. ⏸⏸ وَهكَذا الوَطَن.",
+     "l8": "لا تَكُنِ الخَيْطَ الَّذي يُسْحَب… ⏸⏸ كُنِ النَّسيجَ الَّذي **يَحْمي**."
+    }
+   }
+  }
+ }
+}

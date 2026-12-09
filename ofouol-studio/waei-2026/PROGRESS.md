@@ -134,3 +134,27 @@ The venv: `python3 -m venv <dir> && <dir>/bin/pip install -r tools/requirements-
   (git-ignored); rebuild from commit eaeef06. Its deviation from PROMPT rule 2 no longer applies to film 6.
 - The `tools/cine.py` odd-size fix (yuv444p before `eq`/`hue`) made for that version stays: it is correct for any video layer.
 - Nobody has watched or listened yet.
+
+## Human narration: recording sheet (2026-12-09)
+- Request: «عطيني النصوص بسجلها بصوتي» (the user will record the narration in their own voice). It came in while the
+  "tones" experiment was building; that build was stopped.
+- Sheet: `deliverables/نصوص التسجيل بالصوت البشري.html` (self-contained, subset Amiri embedded; generated from
+  `scripts/vo_v3.json`, `scripts/voice_direction.json` and the current timelines). Per film: vowelled lines with
+  `/` short and `//` long pauses, stressed words in bold, the tone of each line in Arabic, its current length, and the
+  most the whole reading can take (gaps down to 0.35 s and tempo 1.06, the limits of `vo_gemini.fit`).
+- Asked of the recording: one file per film, 2 s of silence between lines, a mistake = 2 s of silence then the whole line
+  again (the last clean reading of each line is used), any phone format.
+- Waiting for the recordings. Next: keep them git-ignored like `reference/film-4/` (a person's voice, public repo);
+  cut lines and phrases with Whisper alignment, clean without pitch change, rebuild `timelines/film-N.json`, re-render,
+  and change the AI disclosure (narration no longer generated).
+
+## "tones" narration variant (paused, nothing built)
+- Request (2026-12-09): «جربي الفيديوهات الستة بأصوات ثانية وبنبرة مناسبة حسب كل كلمة». Superseded by the human
+  recording above before any film was built.
+- Ready in code, main films unchanged: `scripts/vo_variants.json` (per film a second male Audar voice, temp 0.85,
+  inline expression tags such as [whispers] [sighs] [curious], extra **stress** words), `tools/vo_audar.py build film-N
+  --variant=tones` (words and pauses must equal the main script; stressed words lifted 4 dB from Whisper word times;
+  outputs `timelines/film-N.tones.json`, `public/vo/*/film-N.tones.wav`), and `WAEI_VARIANT=tones` for `tools/mg.py`
+  (renders into `films/film-N/out/tones/`).
+- A quick test: the model does not speak the tags and they change length and pitch, but a [whispers] take stayed voiced,
+  so whether it sounds like a whisper is unknown until someone listens.

@@ -3,7 +3,7 @@
     $PY tools/vo_audar.py setup               # model + voice references (once)
     $PY tools/vo_audar.py say "نص" [--voice=narrator_m2]   # one test sentence -> scratch wav
     $PY tools/vo_audar.py audition            # male voices x sample lines, scored -> deliverables/اختبار الأصوات/
-    $PY tools/vo_audar.py build film-3 [--check]
+    $PY tools/vo_audar.py build film-3 [--check] [--variant=tones]   # variant: scripts/vo_variants.json
 
 $PY is a Python with tools/requirements-audar.txt installed (a venv made with --system-site-packages,
 so numpy, scipy and faster-whisper come from the system and the system Python is left untouched).
@@ -109,8 +109,19 @@ def waqf(phrase: str) -> str:
                     for i, t in enumerate(toks))
 
 
+# The model's inline expression tags (model card, "Expression tags"). They reach the engine only:
+# captions, Whisper checks and the timeline use the text without them.
+TAGS = ("laughs", "curious", "excited", "sighs", "exhales", "mischievously", "whispers", "sarcastic")
+TAG_RE = re.compile(r"\[(?:" + "|".join(TAGS) + r")\]\s*")
+
+
+def untag(s: str) -> str:
+    return TAG_RE.sub("", s)
+
+
 def phrases(text: str, form: str = "vowelled"):
-    """[{'eng', 'plain', 'display', 'pause'}] split at the pause marks, as tools/vo.py does."""
+    """[{'eng', 'plain', 'display', 'pause', 'stress'}] split at the pause marks, as tools/vo.py does.
+    stress: the **stressed** words of the phrase (normalised word lists), for emphasis()."""
     parts = re.split(r"(⏸⏸|⏸)", text)
     out = []
     for i in range(0, len(parts), 2):
@@ -119,10 +130,36 @@ def phrases(text: str, form: str = "vowelled"):
             continue
         pause = PAUSE.get(parts[i + 1], 0.0) if i + 1 < len(parts) else 0.0
         bare = re.sub(r"\s+", " ", ph.replace("**", "").replace("«", "").replace("»", "")).strip()
-        plain = display_text(bare)
+        plain = display_text(untag(bare))
+        stress = [G.norm_words(display_text(w)) for w in re.findall(r"\*\*(.+?)\*\*", untag(ph))]
         out.append({"eng": waqf(bare) if form == "vowelled" else plain, "plain": plain,
-                    "display": display_text(ph), "pause": pause})
+                    "display": display_text(untag(ph)), "pause": pause, "stress": [w for w in stress if w]})
     return out
+
+
+def emphasis(x, sr, stress, db):
+    """Lift the stressed words of one take by db (Whisper word times, 40 ms raised-cosine edges).
+    Returns (audio, [found word lists]). Words Whisper cannot place are left as they are."""
+    if not stress or db <= 0:
+        return x, []
+    _, ws = G.transcribe(x, sr, words=True)
+    hyp = [(G.norm_words(w) or [""])[0] for w, _, _ in ws]
+    g = np.zeros(len(x), np.float32)
+    found = []
+    for target in stress:
+        n = len(target)
+        for i in range(len(hyp) - n + 1):
+            if hyp[i:i + n] == target:
+                a, b = int(ws[i][1] * sr), int(ws[i + n - 1][2] * sr)
+                r = int(0.04 * sr)
+                env = np.ones(b - a + 2 * r, np.float32)
+                ramp_ = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, r))
+                env[:r], env[-r:] = ramp_, ramp_[::-1]
+                lo, hi = max(0, a - r), min(len(x), b + r)
+                g[lo:hi] = np.maximum(g[lo:hi], env[lo - (a - r): len(env) - ((b + r) - hi)])
+                found.append(target)
+                break
+    return x * (10 ** (db * g / 20)), found
 
 
 # ---------------------------------------------------------------- model
@@ -339,11 +376,13 @@ def cmd_setup():
     VOICES.write_text(json.dumps(V, ensure_ascii=False, indent=1))
 
 
-def line_audio(film, ln, vid, takes=TAKES):
-    """One line in voice vid: best take per phrase, designed pauses. Returns raw48, meta, cache key."""
+def line_audio(film, ln, vid, takes=TAKES, emph_db=0.0):
+    """One line in voice vid: best take per phrase, designed pauses. Returns raw48, meta, cache key.
+    emph_db > 0 lifts the line's **stressed** words (see emphasis())."""
     V = voices()[vid]
     key = json.dumps([GGUF, vid, hashlib.sha1(str(V["ref_codes"]).encode()).hexdigest(), ln["text"], takes,
-                      SAMPLING] + ([ln["pick"]] if ln.get("pick") else []), ensure_ascii=False)
+                      SAMPLING] + ([ln["pick"]] if ln.get("pick") else []) + ([emph_db] if emph_db else []),
+                     ensure_ascii=False)
     h = hashlib.sha1(key.encode()).hexdigest()[:12]
     raw_p, meta_p = LINES / f"{h}_raw.wav", LINES / f"{h}.json"
     if raw_p.exists() and meta_p.exists():
@@ -354,6 +393,8 @@ def line_audio(film, ln, vid, takes=TAKES):
     for i, ph in enumerate(phrases(ln["text"])):
         a, info = best_take(ph["eng"], ph["plain"], vid, takes, V, pick[i] if i < len(pick) else None)
         x = resample(a, OUT_SR)
+        if emph_db:
+            x, info["stressed"] = emphasis(x, SR, ph["stress"], emph_db)
         rms = float(np.sqrt(np.mean(x ** 2)) + 1e-9)
         level = level or rms
         x = x * min(2.0, max(0.5, level / rms))           # phrases of one line at one level
@@ -372,20 +413,52 @@ def line_audio(film, ln, vid, takes=TAKES):
     return raw, meta, h
 
 
-def build(film, check=False, voice=None):
-    D = G.direction()
+VARIANTS = ROOT / "scripts" / "vo_variants.json"
+
+
+def variant_lines(film, variant):
+    """A variant of a film's narration (scripts/vo_variants.json): its own voice, sampling temperature,
+    stress lift and engine text per line (expression tags, punctuation, **stress**). The words must stay
+    those of the main script, so captions and timing logic do not change."""
     F = G.script()["films"][film]
+    Vr = json.loads(VARIANTS.read_text())["films"][film][variant]
+    out = []
+    for ln in F["lines"]:
+        txt = Vr.get("lines", {}).get(ln["id"], ln["text"])
+        a, b = G.norm_words(display_text(untag(txt))), G.norm_words(display_text(ln["text"]))
+        if a != b:
+            raise SystemExit(f"{film} {variant} {ln['id']}: the words differ from the main script\n  {a}\n  {b}")
+        if len(phrases(txt)) != len(phrases(ln["text"])):
+            raise SystemExit(f"{film} {variant} {ln['id']}: the pause marks differ from the main script")
+        out.append({k: v for k, v in ln.items() if k not in ("pick", "pick_note")} |
+                   {"text": txt, "display": ln["text"], "pick": Vr.get("pick", {}).get(ln["id"])})
+    return Vr, out
+
+
+def build(film, check=False, voice=None, variant=None):
+    D = G.direction()
+    F = dict(G.script()["films"][film])
+    sfx = f".{variant}" if variant else ""
+    emph = 0.0
+    if variant:
+        Vr, F["lines"] = variant_lines(film, variant)
+        voice = voice or Vr["voice"]
+        emph = float(Vr.get("stress_db", 0.0))
+        if Vr.get("temp"):
+            SAMPLING["temp"] = float(Vr["temp"])
     vid = voice or D["films"][film].get("audar_voice")
     if not vid:
         raise SystemExit(f"{film}: no audar_voice in scripts/voice_direction.json")
-    tl_p = ROOT / "timelines" / f"{film}.json"
+    tl_p = ROOT / "timelines" / f"{film}{sfx}.json"
     old = json.loads(tl_p.read_text()) if tl_p.exists() else {}
+    if variant and not old.get("durationSec"):       # first build of a variant: the main film's closing length
+        old = json.loads((ROOT / "timelines" / f"{film}.json").read_text())
     overhead = (old.get("durationSec") or 0) - (old.get("voEnd") or 0) if old.get("durationSec") else 11.0
     start = F.get("start", 2.0)
     budget = G.MAX_TOTAL - overhead - start
     Vv = voices()[vid]
     pregen([(ph["eng"], ph["plain"], Vv) for ln in F["lines"] for ph in phrases(ln["text"])])
-    lines = [(ln, *line_audio(film, ln, vid)) for ln in F["lines"]]
+    lines = [(ln, *line_audio(film, ln, vid, TAKES, emph)) for ln in F["lines"]]
     gaps = [0.0] + [ln.get("gap", 1.0) for ln, *_ in lines[1:]]
     lens = [m["phrases"][-1]["end"] if i == len(lines) - 1 else m["dur"] for i, (_, _, m, _) in enumerate(lines)]
     gaps, tempo = G.fit(lens, gaps, budget)
@@ -406,7 +479,8 @@ def build(film, check=False, voice=None):
         dur = len(x) / SR
         ph = [{"text": p["text"], "at": round(t_film + p["start"] * k, 3), "end": round(t_film + p["end"] * k, 3)}
               for p in meta["phrases"]]
-        segs.append({"line": ln["id"], "text": display_text(ln["text"]), "srcStart": round(src, 3),
+        segs.append({"line": ln["id"], "text": display_text(untag(ln.get("display", ln["text"]))),
+                     "srcStart": round(src, 3),
                      "srcEnd": round(src + dur, 3), "at": round(t_film, 3), "end": round(t_film + dur, 3),
                      "speechEnd": ph[-1]["end"], "big": bool(ln.get("big")), "cache": ch, "phrases": ph})
         raws.append(x)
@@ -415,18 +489,20 @@ def build(film, check=False, voice=None):
         t_film += dur
     (ROOT / "public" / "vo" / "raw").mkdir(parents=True, exist_ok=True)
     (ROOT / "public" / "vo" / "clean").mkdir(parents=True, exist_ok=True)
-    write_mono(ROOT / "public" / "vo" / "raw" / f"{film}.wav", np.concatenate(raws))
-    write_mono(ROOT / "public" / "vo" / "clean" / f"{film}.wav", np.concatenate(cleans))
+    write_mono(ROOT / "public" / "vo" / "raw" / f"{film}{sfx}.wav", np.concatenate(raws))
+    write_mono(ROOT / "public" / "vo" / "clean" / f"{film}{sfx}.wav", np.concatenate(cleans))
     V = voices()[vid]
     engine = {"engine": "Audar-TTS-V1-Flash (AudarAI, open weights, run locally)", "model": GGUF,
               "licence": LICENCE, "voice": vid, "profile": V["profile"], "style": V["style"],
               "takes_per_phrase": TAKES, "sampling": SAMPLING, "tempo": round(tempo, 3)}
+    if variant:
+        engine.update(variant=variant, stress_db=emph, expression_tags=True)
     tl = {"film": film, "slug": F["slug"], "track": F["track"], "fps": FPS,
           "durationSec": old.get("durationSec"),
-          "vo": {"src": f"public/vo/clean/{film}.wav", "engine": engine, "segments": segs},
+          "vo": {"src": f"public/vo/clean/{film}{sfx}.wav", "engine": engine, "segments": segs},
           "voEnd": segs[-1]["speechEnd"], "cues": old.get("cues", {}), "endCard": old.get("endCard", {})}
     tl_p.write_text(json.dumps(tl, ensure_ascii=False, indent=1))
-    print(f"{film}: voice {vid}, {len(segs)} lines, speech {segs[0]['at']:.1f}s -> {segs[-1]['speechEnd']:.1f}s"
+    print(f"{film}{sfx}: voice {vid}, {len(segs)} lines, speech {segs[0]['at']:.1f}s -> {segs[-1]['speechEnd']:.1f}s"
           f" (projected film {segs[-1]['speechEnd'] + overhead:.1f}s, tempo {tempo:.3f})")
     if check:
         rep = []
@@ -434,7 +510,7 @@ def build(film, check=False, voice=None):
             hyp, _ = G.transcribe(x, SR)
             rep.append({"line": s["line"], "ref": s["text"], "asr": hyp, "word_match": G.word_match(s["text"], hyp)})
             print(f"  ASR {s['line']:4s} {rep[-1]['word_match']:5.2f}  {hyp}")
-        (ROOT / "timelines" / f"{film}.asr.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))
+        (ROOT / "timelines" / f"{film}{sfx}.asr.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))
     return tl
 
 
@@ -523,6 +599,6 @@ if __name__ == "__main__":
     elif cmd == "say":
         cmd_say(args[1], opts.get("voice", "narrator_m2"))
     elif cmd == "build":
-        build(args[1], check=bool(opts.get("check")), voice=opts.get("voice"))
+        build(args[1], check=bool(opts.get("check")), voice=opts.get("voice"), variant=opts.get("variant"))
     else:
         print(__doc__)

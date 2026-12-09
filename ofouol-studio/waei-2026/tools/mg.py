@@ -442,7 +442,11 @@ class Film(Comp):
 
     def __init__(self, film, palette=None, watermark="white", post=None, hold=None, report_dur=0.0):
         self.film = film
-        self.tl_path = ROOT / "timelines" / f"{film}.json"
+        # WAEI_VARIANT=tones renders a narration variant (tools/vo_audar.py --variant): its own timeline and
+        # out/<variant>/ folder; the main film's files are not touched.
+        self.variant = os.environ.get("WAEI_VARIANT", "")
+        sfx = f".{self.variant}" if self.variant else ""
+        self.tl_path = ROOT / "timelines" / f"{film}{sfx}.json"
         self.tl = json.loads(self.tl_path.read_text())
         self.script = json.loads((ROOT / "scripts" / "vo_v3.json").read_text())["films"][film]
         self.segs = [Seg(s) for s in self.tl["vo"]["segments"]]
@@ -455,7 +459,7 @@ class Film(Comp):
         self.end_at = round(self.sources_at + self.SOURCES_DUR, 2)
         dur = round(self.end_at + self.END_DUR, 2)
         super().__init__(film, dur, bg=rgb(self.pal["bg"]), post=post or Post(grain=0.022, vignette=0.26))
-        self.out = ROOT / "films" / film / "out"
+        self.out = ROOT / "films" / film / "out" / self.variant if self.variant else ROOT / "films" / film / "out"
         self.out.mkdir(parents=True, exist_ok=True)
         self.silences = []
         self.cues = {}
