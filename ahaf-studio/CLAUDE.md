@@ -37,8 +37,14 @@ $PY tools/ahaf.py cover <slug>
 ## Style: High-Fidelity Stylized 2D (`docs/brand.md`)
 - People use `Figure` (real proportions, clothing, 3/4 face); never stick figures or generic symbols.
 - A real person, building, product or vehicle: find a visual reference first, extract its traits, redraw them
-  in the channel style (no tracing, no logos, no copying). Record reference, license and what was taken in
+  in the channel style (no tracing, no copying of protected artwork). Real brand names and marks only where the
+  story needs them, never implying sponsorship (founder policy). Record reference, license and what was taken in
   `docs/visual-references.md`; if no reference was reachable, say so there and do not claim a likeness.
+- Target fidelity is the founder's reference board (`docs/brand.md` §المستوى البصري المستهدف): detailed
+  ink-and-watercolor stores and people, shaded product vectors, painted real-person portraits, detailed isometric
+  cities. Flat simple vectors (EP.001 v1) are below it: use illustrated scene plates animated by the engine, with
+  NFQ vector overlays (numbers, maps, cards). Plates need an image model: local open model or paid service, each
+  only with the founder's approval.
 - Before any full render, review the model sheet (Still `Sheet`) and one tiled sheet of key frames.
 
 ## Founder rules (2026-12-15)
