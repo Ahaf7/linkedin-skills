@@ -13,7 +13,7 @@
 | 9 | النسخة النهائية | `ahaf.py all` (1080p، CRF 17) | `out/<slug>.mp4` |
 | 10 | الصوتيات | `mix`: السرد + مؤثرات مولَّدة + خلفية بحر، ثم loudnorm مرتين | `out/mix.wav` |
 | 11 | الفحص | `qc` + ورقة الإطارات + `docs/checklist.md` | `out/qc.json` |
-| 12 | النشر | `publish/package.md` + الغلاف + SRT، ثم اعتمادك | — |
+| 12 | النشر | `ahaf.py caption` (يعمل تلقائيًا ضمن `all`) + حزمة النشر، ثم اعتمادك | `publish/caption.md` (الكابشن بالمصادر) + `publish/package.md` + الغلاف + SRT |
 
 **الأدوات:** Claude Code؛ Remotion 4 (React + TypeScript + SVG)؛ FFmpeg؛ Audar-TTS Flash (صوت محلي)؛ faster-whisper (فحص النطق)؛ d3-geo مع Natural Earth (خرائط)؛ مؤثرات صوتية مولّدة بـ numpy. كلها مجانية.
 

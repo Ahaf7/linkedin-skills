@@ -17,6 +17,7 @@ $PY tools/ahaf.py all <slug> --preview                   # 540p: prep, render, m
 # look at out/contact_preview.jpg (ONE image), batch all fixes, then:
 $PY tools/ahaf.py all <slug>                             # 1080p; only changed scenes re-render
 $PY tools/ahaf.py cover <slug>
+# all also writes publish/caption.md (caption with sources); deliver it with every video
 ```
 
 ## Rules that save tokens and money
@@ -48,6 +49,10 @@ $PY tools/ahaf.py cover <slug>
 - Before any full render, review the model sheet (Still `Sheet`) and one tiled sheet of key frames.
 
 ## Founder rules (2026-12-15)
+- After every video, a post caption with its sources (founder, 2026-12-15): fill the `caption` block in
+  `project.json` (body, question, sources `[{id, name, url}]`, note, hashtags). `ahaf.py all` (or `caption`) writes
+  `publish/caption.md`: YouTube with links (≤ 5000 chars) and TikTok/Reels/Instagram without links (≤ 2200). It
+  refuses a scene source left uncited or a source missing from `research/sources.md`. Send it with the video.
 - Every word on screen must be easy to read: no text over other text, no text over busy drawing (give it a plate
   or clear space), never under the captions band (y ≥ 1265) or outside the safe area. Check on the stills sheet.
 - Narration: calm, confident, mature documentary Fusha (rebrand, 2026-12-15; it replaced the earlier dialect

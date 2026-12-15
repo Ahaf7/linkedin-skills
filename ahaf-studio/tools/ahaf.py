@@ -12,7 +12,8 @@
   python tools/ahaf.py stills   <slug> [s04:125 sheet ...]
                                                     review frames (default: every scene at 70%) -> out/stills/sheet.jpg
   python tools/ahaf.py docs     <slug>              script.md + storyboard.md from project.json and real timings
-  python tools/ahaf.py all      <slug> [--preview]  prep, render, mix, assemble, srt, qc
+  python tools/ahaf.py caption  <slug>              publish/caption.md: post caption with sources (YouTube + social)
+  python tools/ahaf.py all      <slug> [--preview]  prep, render, mix, assemble, srt, qc, caption
 
 The narration (tools/voice.py build) must exist first. Outputs stay in projects/<slug>/out (git-ignored)."""
 from __future__ import annotations
@@ -394,6 +395,58 @@ def docs(slug):
     print(f"docs: {pdir / 'script.md'}, {pdir / 'storyboard.md'}")
 
 
+# ------------------------------------------------------------------ caption
+CAPTION_LIMITS = {"youtube": 5000, "social": 2200}  # YouTube description; Instagram's cap (TikTok allows more)
+
+
+def caption(slug):
+    """Founder rule: every video ships with a caption that cites its sources. Only sources listed in
+    research/sources.md (read and used) may be cited, and every source a scene relies on must be cited."""
+    pdir, P = proj(slug)
+    C = P.get("caption")
+    if not C:
+        print('caption: no "caption" block in project.json, skipped (see CLAUDE.md, after every video)')
+        return
+    srcmd = pdir / "research" / "sources.md"
+    listed = set(re.findall(r"^\|\s*(S\d+)\s*\|", srcmd.read_text(encoding="utf-8"), re.M)) if srcmd.exists() else set()
+    cited = [s["id"] for s in C["sources"]]
+    used = {c for s in P["scenes"] for c in s.get("sources", [])}
+    errs = [f"{c} is used by a scene but not cited" for c in sorted(used - set(cited))]
+    errs += [f"{c} is not in research/sources.md" for c in cited if c not in listed]
+    if errs:
+        sys.exit("caption: " + "; ".join(errs))
+    brand = (ENGINE / "src" / "brand.ts").read_text(encoding="utf-8")
+    sign = [re.search(rf"{k}: '([^']+)'", brand).group(1) for k in ("tagline", "slogan")]
+    sign[0] = "نَفَقْ | NFQ: " + sign[0]
+
+    def build(links, tags):
+        out = list(C["body"]) + ([" ", C["question"]] if C.get("question") else []) + [" ", "المصادر:"]
+        for s in C["sources"]:
+            out.append(f"• {s['name']}")
+            if links:
+                urls = s.get("url") or []
+                out += [f"  {u}" for u in ([urls] if isinstance(urls, str) else urls)]
+        if C.get("note"):
+            out += [" ", C["note"]]
+        out += [" ", *sign, " ", " ".join(tags)]
+        return "\n".join(o.strip() for o in out)
+
+    tags = C["hashtags"]
+    texts = {"youtube": build(True, tags + (["#Shorts"] if P.get("kind") == "short" and "#Shorts" not in tags else [])),
+             "social": build(False, [t for t in tags if t != "#Shorts"])}
+    names = {"youtube": "YouTube (الوصف، مع الروابط)", "social": "TikTok وReels وInstagram (بلا روابط)"}
+    md = [f"# الكابشن: {P['title']}", "",
+          f"> يُولَّد بالأمر `ahaf.py caption {slug}` من كتلة `caption` في `project.json` ومن `research/sources.md`. "
+          "لا يُنشر إلا باعتماد المؤسس.", ""]
+    for k, t in texts.items():
+        n, lim = len(t), CAPTION_LIMITS[k]
+        md += [f"## {names[k]} · {n} حرفًا من {lim}", "", "```text", t, "```", ""]
+        print(f"caption: {k} {n}/{lim} chars" + ("  OVER LIMIT" if n > lim else ""))
+    (pdir / "publish").mkdir(exist_ok=True)
+    (pdir / "publish" / "caption.md").write_text("\n".join(md), encoding="utf-8")
+    print(f"caption: {len(cited)} sources -> {pdir / 'publish' / 'caption.md'}")
+
+
 def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
@@ -413,6 +466,8 @@ def main():
         srt(slug)
     if cmd in ("qc", "all"):
         qc(slug, preview)
+    if cmd in ("caption", "all"):
+        caption(slug)
     if cmd == "cover":
         cover(slug)
     if cmd == "docs":
