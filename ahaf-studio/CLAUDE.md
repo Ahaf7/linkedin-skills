@@ -37,6 +37,14 @@ $PY tools/ahaf.py cover <slug>
   `docs/visual-references.md`; if no reference was reachable, say so there and do not claim a likeness.
 - Before any full render, review the model sheet (Still `Sheet`) and one tiled sheet of key frames.
 
+## Founder rules (2026-12-15)
+- Every word on screen must be easy to read: no text over other text, no text over busy drawing (give it a plate
+  or clear space), never under the captions band (y ≥ 1265) or outside the safe area. Check on the stills sheet.
+- Narration may use white Saudi dialect (understood everywhere); the official slogan stays in Fusha, unchanged.
+- Non-Arabic names of people and places are said in English: write them in Latin letters in the narration
+  (Audar code-switches) and they show in Latin in the subtitles. Add them to the lexicon with an `asr_alias`.
+- Shorts may run 30–90 s. Outro: logo, official slogan, the line «بطريقة AHAF», sonic logo `ahaf_signature`.
+
 ## Checks before delivery
-`ahaf.py qc` must PASS (1080x1920, 30 fps, H.264/AAC, 45–75 s, −14 LUFS, TP ≤ −1 dBTP, no black gaps or
+`ahaf.py qc` must PASS (1080x1920, 30 fps, H.264/AAC, 30–90 s, −14 LUFS, TP ≤ −1 dBTP, no black gaps or
 long silences). Every number on screen must be in the project's claim–evidence matrix.

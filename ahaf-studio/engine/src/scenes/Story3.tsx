@@ -176,6 +176,13 @@ export const Outro: React.FC<SceneProps> = (p) => {
             opacity: fadeIn(f, at(p, i) - 2, 8), translate: `0 ${tw(f, [at(p, i) - 2, at(p, i) + 8], [16, 0])}px`}}>{t}</div>
         ))}
       </div>
+      {/* channel signature, after the slogan (founder rule: «بطريقة AHAF» shown on screen) */}
+      <div style={{position: 'absolute', top: logo ? 1290 : 1180, width: '100%', textAlign: 'center', direction: 'rtl',
+        opacity: fadeIn(f, at(p, 2) + 16, 10), translate: `0 ${tw(f, [at(p, 2) + 16, at(p, 2) + 28], [12, 0])}px`}}>
+        <span style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 46, color: '#E9E7E2'}}>بطريقة </span>
+        <span style={{fontFamily: FONT.logo, fontWeight: 800, fontSize: 44, letterSpacing: 8, color: C.silver, paddingRight: 8}}>AHAF</span>
+        <div style={{height: 3, width: 300, margin: '8px auto 0', background: `linear-gradient(90deg, rgba(232,201,138,0), ${C.glow} 50%, rgba(232,201,138,0))`}} />
+      </div>
     </AbsoluteFill>
   );
 };

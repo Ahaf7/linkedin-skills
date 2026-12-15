@@ -66,14 +66,19 @@ def norm_words(s: str):
 
 
 def asr_alias(hyp: str) -> str:
-    """Whisper spellings of correctly spoken names (lexicon 'asr_alias'), mapped to the script's spelling."""
+    """Whisper spellings of correctly spoken names (lexicon 'asr_alias'), mapped to the script's spelling.
+    A key that starts with 're:' is a regular expression (Whisper writes English names in Arabic letters in many
+    ways); the script keeps such names in Latin letters, which norm_words drops on both sides."""
     for heard, written in lexicon().get("asr_alias", {}).items():
-        hyp = hyp.replace(heard, written)
+        hyp = re.sub(heard[3:], written, hyp) if heard.startswith("re:") else hyp.replace(heard, written)
     return hyp
 
 
 def word_match(ref: str, hyp: str) -> float:
-    return round(difflib.SequenceMatcher(None, norm_words(ref), norm_words(asr_alias(hyp))).ratio(), 3)
+    """Letter-level match with spaces removed: Whisper often splits or joins dialect words ("كل ما" / "كلما")
+    and writes a final ت as ة; those are spelling, not pronunciation, differences."""
+    a, b = "".join(norm_words(ref)), "".join(norm_words(asr_alias(hyp)))
+    return round(difflib.SequenceMatcher(None, a, b, autojunk=False).ratio(), 3)
 
 
 def atempo(x, tempo):
@@ -267,8 +272,9 @@ def checked(text, plain, V, seed):
     if "asr" not in rec:
         a = take_audio(rec)
         hyp = transcribe(a, OUT_SR)
-        rec.update(asr=hyp, match=word_match(plain, hyp), dur=round(len(a) / OUT_SR, 2))
+        rec.update(asr=hyp, dur=round(len(a) / OUT_SR, 2))
         p.write_text(json.dumps(rec, ensure_ascii=False))
+    rec["match"] = word_match(plain, rec["asr"])      # re-scored every time: a new asr_alias needs no new ASR pass
     return rec
 
 

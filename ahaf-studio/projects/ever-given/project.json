@@ -1,0 +1,494 @@
+{
+ "slug": "ever-given",
+ "kind": "short",
+ "episode": "EP.001",
+ "format": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30
+ },
+ "title": "السفينة التي عطّلت تجارةً بقيمة 400 مليون دولار كل ساعة!",
+ "dialect": "white Saudi (narration); official slogan in Fusha; non-Arabic names in English (Latin letters)",
+ "voice": {
+  "engine": "audar-flash",
+  "voice": "narrator_m1",
+  "takes": 3,
+  "pause": {
+   "⏸": 0.2,
+   "⏸⏸": 0.45
+  },
+  "tempo": 1.1,
+  "tail": 0.18
+ },
+ "audio": {
+  "lufs": -14,
+  "tp": -1.5,
+  "bed": "sea_far",
+  "bed_db": -32,
+  "sfx_db": -20
+ },
+ "cover": {
+  "visual": "ever-given"
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "role": "hook",
+   "narration": "أَرْبَعْمِيَّة مِلْيون دولار… ⏸ كُلّ ساعَة. ⏸⏸ هَذي القيمَة التَّقْديرِيَّة لِلتِّجارَة اللي تَعَطَّل مُرورها. ⏸⏸ بَسّ… ⏸ كيف صار اقْتِصاد العالَم هَشّ لَهالدَّرَجَة؟",
+   "visual": "canal-hook",
+   "characters": [],
+   "background": "suez-aerial",
+   "animation": "aerial top view of the Suez Canal: the green-hulled giant wedged diagonally bank to bank; camera starts tight on the stacked boxes and pulls out to reveal the scale; a large estimate counter (400M$ per hour) types in; tiny excavator at the bow",
+   "camera": "pull-out",
+   "onscreen": [
+    {
+     "text": "≈ 400,000,000$ / ساعة",
+     "cue": 0
+    },
+    {
+     "text": "قيمة تقديرية للتجارة المتعطّلة",
+     "cue": 2
+    },
+    {
+     "text": "رسم توضيحي",
+     "cue": 0
+    }
+   ],
+   "sfx": [
+    {
+     "name": "wind",
+     "cue": 0,
+     "off": 0,
+     "len": "scene"
+    },
+    {
+     "name": "impact_soft",
+     "cue": 0,
+     "off": 0.1
+    },
+    {
+     "name": "horn",
+     "cue": 1,
+     "off": 0.2
+    },
+    {
+     "name": "riser",
+     "cue": 3,
+     "off": -0.8
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S1",
+    "S2"
+   ],
+   "assets": [
+    "ever-given-top",
+    "canal-km151",
+    "excavator",
+    "tug"
+   ]
+  },
+  {
+   "id": "s02",
+   "role": "origins",
+   "narration": "القِصَّة بَدَت بِمُعادَلَة بَسيطَة: ⏸ كُلّ ما كِبْرَت السَّفينَة… ⏸ رِخْصَت كُلْفَة الحاوِيَة. ⏸⏸ لين جات Ever Given: ⏸ أَرْبَعْمِيَّة مِتِر، ⏸ وعِشْرين أَلْف حاوِيَة.",
+   "visual": "ship-growth",
+   "characters": [],
+   "background": "blueprint-noir",
+   "animation": "side-view hulls grow on a dark ruler: a 1956 converted tanker, a 2000s box ship, then Ever Given at 400 m; a cost-per-box line falls as size rises; scale bar and TEU label",
+   "camera": "pan-right",
+   "onscreen": [
+    {
+     "text": "حجم أكبر ← كلفة أقل للحاوية",
+     "cue": 0
+    },
+    {
+     "text": "400 m",
+     "cue": 3
+    },
+    {
+     "text": "≈ 20,000 TEU",
+     "cue": 4
+    }
+   ],
+   "sfx": [
+    {
+     "name": "sea_far",
+     "cue": 0,
+     "off": 0,
+     "len": "scene"
+    },
+    {
+     "name": "slide",
+     "cue": 1,
+     "off": 0
+    },
+    {
+     "name": "whoosh",
+     "cue": 2,
+     "off": -0.3
+    },
+    {
+     "name": "clank",
+     "cue": 4,
+     "off": 0
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S6",
+    "S4"
+   ],
+   "assets": [
+    "ship-ideal-x",
+    "ship-modern",
+    "ever-given-side"
+   ]
+  },
+  {
+   "id": "s03",
+   "role": "chokepoint",
+   "narration": "بَسّ هالعَمالِقَة تِمُرّ مِن مَمَرّات ضَيِّقَة، ⏸ أَهَمّها قَناة السُّوَيْس… ⏸ يِمُرّ مِنْها قُرابَة اثْنَعْش بالمِيَّة مِن تِجارَة العالَم. ⏸⏸ والبَديل؟ ⏸ لَفَّة حَوْل أَفْريقيا… ⏸ تِزيد الرِّحْلَة قُرابَة أُسْبوع.",
+   "visual": "chokepoint-map",
+   "characters": [],
+   "background": "map",
+   "animation": "map from East Asia to Northern Europe; the Asia-Europe lane draws through the Red Sea and Suez; zoom into the canal with a 'Maritime Chokepoint' tag and 12%; then the Cape of Good Hope detour draws around Africa with +~1 week",
+   "camera": "zoom-in-out",
+   "onscreen": [
+    {
+     "text": "Maritime Chokepoint · مضيق اختناق بحري",
+     "cue": 1
+    },
+    {
+     "text": "≈ 12% من تجارة العالم",
+     "cue": 2
+    },
+    {
+     "text": "+ قرابة أسبوع",
+     "cue": 5
+    },
+    {
+     "text": "مسارات تقريبية",
+     "cue": 0
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "cue": 0,
+     "off": 0
+    },
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 0.1
+    },
+    {
+     "name": "tick",
+     "cue": 2,
+     "off": 0.2
+    },
+    {
+     "name": "whoosh",
+     "cue": 4,
+     "off": 0
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S2",
+    "S1",
+    "S3"
+   ],
+   "assets": [
+    "map-world",
+    "route-suez",
+    "route-cape"
+   ]
+  },
+  {
+   "id": "s04",
+   "role": "turning-point",
+   "narration": "ثَلاثَة وعِشْرين مارِس، أَلْفين وواحِد وعِشْرين… ⏸ وَسْط رِياح قَوِيَّة وعاصْفَة تُرابِيَّة، ⏸ عِلْقَت Ever Given بالعَرْض. ⏸⏸ سِتَّة أَيّام مِن الحَفْر والسَّحْب… ⏸ وطابور السُّفُن تَجاوَز ثَلاثْمِيَّة سَفينَة.",
+   "visual": "canal-grounding",
+   "characters": [],
+   "background": "suez-aerial",
+   "animation": "date stamp 23 March 2021; dust blows across the canal and the ship swings across; tugs and a dredger work, an excavator digs at the bow (close-up for scale); waiting ships stack up at both ends with a counter to 300+; stamp 29 March 2021 as the ship straightens",
+   "camera": "push-in-bow-then-wide",
+   "onscreen": [
+    {
+     "text": "23 مارس 2021",
+     "cue": 0
+    },
+    {
+     "text": "حسب هيئة قناة السويس: رياح قوية وعاصفة ترابية · وتناولت التحليلات عوامل أخرى",
+     "cue": 1
+    },
+    {
+     "text": "+300 سفينة تنتظر",
+     "cue": 4
+    },
+    {
+     "text": "29 مارس 2021",
+     "cue": 4
+    },
+    {
+     "text": "إعادة بناء توضيحية",
+     "cue": 0
+    }
+   ],
+   "sfx": [
+    {
+     "name": "wind",
+     "cue": 0,
+     "off": 0,
+     "len": "scene"
+    },
+    {
+     "name": "wind_gust",
+     "cue": 1,
+     "off": 0
+    },
+    {
+     "name": "horn",
+     "cue": 2,
+     "off": 0.3
+    },
+    {
+     "name": "clank",
+     "cue": 3,
+     "off": 0.2
+    },
+    {
+     "name": "tick",
+     "cue": 4,
+     "off": 0.1
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S7",
+    "S1",
+    "S5"
+   ],
+   "assets": [
+    "ever-given-top",
+    "canal-km151",
+    "tug",
+    "dredger",
+    "excavator",
+    "ship-top"
+   ],
+   "hold": 0.8
+  },
+  {
+   "id": "s05",
+   "role": "consequences",
+   "narration": "والأَثَر ما وِقَف هِنا: ⏸ مَوانِئ تِزْدِحِم، ⏸ ومَصانِع ورُفوف تِنْتِظِر. ⏸⏸ تِسْعَة فاصْلَة سِتَّة مِلْيار دولار بالْيوم… ⏸ قيمَة بَضايِع تَعَطَّل مُرورها، ⏸ مو خَسارَة فِعْلِيَّة.",
+   "visual": "supply-domino",
+   "characters": [],
+   "background": "noir",
+   "animation": "a domino chain of illustrated links: ship, port cranes, warehouse, factory, truck, store shelf; each tips the next with a delay clock; then the 9.6 billion per day estimate with the note 'value of goods held up, not losses'",
+   "camera": "track-down",
+   "onscreen": [
+    {
+     "text": "سفينة ← ميناء ← مستودع ← مصنع ← شاحنة ← متجر",
+     "cue": 0
+    },
+    {
+     "text": "≈ 9.6 مليار $ / يوم",
+     "cue": 3
+    },
+    {
+     "text": "قيمة بضائع تعطّل مرورها · ليست خسائر",
+     "cue": 4
+    },
+    {
+     "text": "تقدير Lloyd's List",
+     "cue": 3
+    },
+    {
+     "text": "تسلسل توضيحي",
+     "cue": 0
+    }
+   ],
+   "sfx": [
+    {
+     "name": "tick",
+     "cue": 0,
+     "off": 0.2
+    },
+    {
+     "name": "drop",
+     "cue": 1,
+     "off": 0.1
+    },
+    {
+     "name": "drop",
+     "cue": 2,
+     "off": 0.1
+    },
+    {
+     "name": "stamp",
+     "cue": 3,
+     "off": 0.2
+    },
+    {
+     "name": "pop",
+     "cue": 5,
+     "off": 0
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S1",
+    "S3",
+    "S2"
+   ],
+   "assets": [
+    "port-cranes",
+    "warehouse",
+    "factory",
+    "truck-modern",
+    "store-shelf"
+   ]
+  },
+  {
+   "id": "s06",
+   "role": "paradox",
+   "narration": "وهِنا القِصَّة اللي وَرا القِصَّة: ⏸ كُلّ ما زادَت كَفاءَتْنا، ⏸ وتْرَكَّزَت تِجارَتْنا في مَمَرّات قَليلَة… ⏸ مُمْكِن نْصير أَكْثَر عُرْضَة لِلاضْطِراب.",
+   "visual": "paradox-funnel",
+   "characters": [],
+   "background": "noir",
+   "animation": "many lanes of small ships converge into one narrow neck like an hourglass; chips: bigger ships, shorter routes, lower cost; at the last phrase one ship blocks the neck and the flow piles up; a balance tips from efficiency toward fragility",
+   "camera": "static",
+   "onscreen": [
+    {
+     "text": "سفن أكبر · طرق أقصر · كلفة أقل",
+     "cue": 1
+    },
+    {
+     "text": "كفاءة ⟷ هشاشة",
+     "cue": 3
+    }
+   ],
+   "sfx": [
+    {
+     "name": "sea_far",
+     "cue": 0,
+     "off": 0,
+     "len": "scene"
+    },
+    {
+     "name": "riser",
+     "cue": 2,
+     "off": -0.4
+    },
+    {
+     "name": "impact_soft",
+     "cue": 3,
+     "off": 0
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S6",
+    "S5"
+   ],
+   "assets": [
+    "lanes-funnel",
+    "balance"
+   ]
+  },
+  {
+   "id": "s07",
+   "role": "cta",
+   "narration": "بِرَأْيِكُم… ⏸ هَل صار الاقْتِصاد العالَمي أَكْثَر كَفاءَة… ⏸ وَلّا أَكْثَر هَشاشَة؟ ⏸⏸ اكْتِبوا رَأْيِكُم، ⏸ ولَو تَبون وَثائِقي مُطَوَّل… ⏸ عَلِّمونا.",
+   "visual": "cta-question",
+   "characters": [],
+   "background": "noir",
+   "animation": "question card with two answer options; comment bubble; a long-documentary request chip; like, subscribe and bell icons pop in (visual only)",
+   "camera": "static",
+   "onscreen": [
+    {
+     "text": "برأيكم؟",
+     "cue": 0
+    },
+    {
+     "text": "أكثر كفاءة",
+     "cue": 1
+    },
+    {
+     "text": "أكثر هشاشة",
+     "cue": 2
+    },
+    {
+     "text": "تبون وثائقي مطوّل؟ علّمونا",
+     "cue": 4
+    },
+    {
+     "text": "لايك · اشتراك",
+     "cue": 5
+    }
+   ],
+   "sfx": [
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 0
+    },
+    {
+     "name": "pop",
+     "cue": 2,
+     "off": 0
+    },
+    {
+     "name": "pop",
+     "cue": 5,
+     "off": 0
+    }
+   ],
+   "transition": "cut",
+   "sources": [],
+   "assets": [
+    "icons-engagement"
+   ]
+  },
+  {
+   "id": "s08",
+   "role": "outro",
+   "narration": "لِكُلِّ قِصَّةٍ رِوايَة، ⏸ وَهُنا سَتَجِدُ رِواياتٍ ⏸ شَكَّلَتْ عالَمَنا الحالِيّ.",
+   "visual": "outro",
+   "characters": [],
+   "background": "brand",
+   "animation": "AHAF Documentary logo with a light sweep; official slogan line by line; the signature line «بطريقة AHAF»; AHAF sonic logo",
+   "camera": "static",
+   "onscreen": [
+    {
+     "text": "AHAF DOCUMENTARY + الشعار الرسمي",
+     "cue": 0
+    },
+    {
+     "text": "بطريقة AHAF",
+     "cue": 2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "ahaf_signature",
+     "cue": 0,
+     "off": -0.3,
+     "db": -9
+    }
+   ],
+   "transition": "none",
+   "sources": [],
+   "assets": [
+    "logo-ahaf",
+    "ahaf-signature"
+   ],
+   "hold": 1.2
+  }
+ ]
+}

@@ -7,8 +7,39 @@ import {Pier} from './library/Harbor';
 import {Container} from './library/Objects';
 import {ShipModern} from './library/Vehicles';
 import {CAST, Figure, POSES} from './library/Figure';
+import {CanalTop, EverGivenTop, ExcavatorTop} from './library/Canal';
 
-export const Cover: React.FC<{slug: string; logo?: string}> = ({logo}) => (
+const Badge: React.FC<{logo?: string}> = ({logo}) => (logo ? (
+  <Img src={staticFile(logo)} style={{position: 'absolute', left: 70, top: 80, width: 150, height: 150, borderRadius: '50%',
+    boxShadow: '0 0 30px rgba(0,0,0,0.6)', border: '4px solid rgba(207,205,199,0.75)'}} />
+) : (
+  <div style={{position: 'absolute', left: 70, top: 96, fontFamily: FONT.logo, fontWeight: 800, fontSize: 40, letterSpacing: 10,
+    color: 'rgba(214,212,206,0.9)'}}>AHAF</div>
+));
+
+/** EP.001 cover: the wedged giant from above, the hourly estimate as the headline. */
+const EverGivenCover: React.FC<{logo?: string}> = ({logo}) => (
+  <AbsoluteFill style={{background: '#D9BE8C'}}>
+    <Svg>
+      <g transform="translate(540,1080) scale(1.25) translate(-540,-820)">
+        <CanalTop w={520} f={0} id="cv" />
+        <g transform="translate(850,517)"><ExcavatorTop L={22} swing={190} /></g>
+        <g transform="translate(540,820) rotate(-50)"><EverGivenTop L={860} /></g>
+      </g>
+    </Svg>
+    <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,6,8,0.88) 0%, rgba(5,6,8,0.62) 30%, rgba(5,6,8,0) 52%)'}} />
+    <div style={{position: 'absolute', top: 280, left: 70, right: 150, textAlign: 'center', direction: 'rtl'}}>
+      <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 60, color: '#ECEAE5'}}>سفينة واحدة عطّلت</div>
+      <div style={{fontFamily: FONT.latin, fontWeight: 900, fontSize: 150, lineHeight: 1.05, color: C.glow, direction: 'ltr',
+        textShadow: '0 6px 24px rgba(0,0,0,0.55)'}}>400M $</div>
+      <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 76, color: '#ECEAE5'}}>كل ساعة!</div>
+    </div>
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 64% at 50% 46%, rgba(0,0,0,0) 56%, rgba(3,4,6,0.5) 100%)'}} />
+    <Badge logo={logo} />
+  </AbsoluteFill>
+);
+
+export const Cover: React.FC<{slug: string; logo?: string; variant?: string}> = ({logo, variant}) => variant === 'ever-given' ? <EverGivenCover logo={logo} /> : (
   <AbsoluteFill>
     <DuskSky horizon={1330} />
     <Svg>

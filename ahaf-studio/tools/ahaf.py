@@ -149,12 +149,14 @@ def render(slug, preview=False, only=None, force=False):
 
 
 def cover(slug):
-    pdir, _ = proj(slug)
+    pdir, P = proj(slug)
     out = pdir / "out"
     out.mkdir(exist_ok=True)
     job = pdir / ".build" / "cover.json"
     job.parent.mkdir(exist_ok=True)
     props = {"logo": "brand/" + LOGO.name} if LOGO.exists() else {}
+    if P.get("cover", {}).get("visual"):
+        props["variant"] = P["cover"]["visual"]
     job.write_text(json.dumps({"slug": slug, "scale": 1, "items": [{"kind": "cover", "out": str(out / "cover.png"), "props": props}]}))
     sh(["node", "render.mjs", str(job)], cwd=ENGINE)
     sh(["ffmpeg", "-v", "error", "-y", "-i", str(out / "cover.png"), "-q:v", "2", str(out / "cover.jpg")])
@@ -243,7 +245,7 @@ def mix(slug):
                 place(fx, a, t0 + at - meta.get("peak", 0), db)
     bed_db = acfg.get("bed_db", -32)
     if acfg.get("bed"):
-        a, _ = sfx.make("sea_far")
+        a, _ = sfx.make(acfg["bed"] if acfg["bed"] in sfx.SOUNDS else "sea_far")
         place(fx, fit(a, n, 1.5), 0, bed_db)
     env = np.abs(voice).max(1)                       # duck SFX/bed 4 dB under the voice (smoothed)
     k = int(0.25 * SR)
@@ -333,7 +335,7 @@ def qc(slug, preview=False):
         "fps": v["r_frame_rate"] == f"{FPS}/1",
         "video codec h264": v["codec_name"] == "h264", "pixel format yuv420p": v.get("pix_fmt") == "yuv420p",
         "audio codec aac": a["codec_name"] == "aac", "audio 48 kHz": a["sample_rate"] == "48000",
-        "duration 45-75 s": 45 <= dur <= 75,
+        "duration 30-90 s": 30 <= dur <= 90,
         "loudness -14 +-1 LUFS": abs(I - P["audio"]["lufs"]) <= 1.0, "true peak <= -1.0 dBTP": TP <= -1.0,
         "no black gaps": not blacks, "no silences > 1.2 s": not silences,
     }

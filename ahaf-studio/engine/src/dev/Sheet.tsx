@@ -3,7 +3,9 @@ import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {Svg} from '../library/Stage';
 import {CAST, Expr, Figure, POSES, Pose} from '../library/Figure';
-import {ShipIdealX} from '../library/Vehicles';
+import {EverGivenSide, ShipIdealX, ShipModern} from '../library/Vehicles';
+import {DredgerTop, EverGivenTop, ExcavatorTop, TugTop} from '../library/Canal';
+import {Factory, QuayCrane, StoreShelf, TruckModern, Warehouse} from '../library/Supply';
 
 export const Sheet: React.FC<{page?: number}> = ({page = 0}) => {
   const cast = Object.keys(CAST);
@@ -31,6 +33,21 @@ export const Sheet: React.FC<{page?: number}> = ({page = 0}) => {
           </g>
         ))}
         {page === 1 && <g transform="translate(60,1700)"><ShipIdealX L={960} /></g>}
+        {page === 2 && (
+          <g>
+            <g transform="translate(540,300) rotate(-20)"><EverGivenTop L={960} /></g>
+            <g transform="translate(60,800)"><EverGivenSide L={960} /></g>
+            <g transform="translate(60,1050)"><ShipModern L={690} tiers={6} seed="gen2" /></g>
+            <g transform="translate(150,1250)"><TugTop L={140} /></g>
+            <g transform="translate(450,1250)"><DredgerTop L={260} /></g>
+            <g transform="translate(860,1250)"><ExcavatorTop L={120} swing={150} /></g>
+            <g transform="translate(160,1550)"><QuayCrane /></g>
+            <g transform="translate(400,1550)"><Warehouse /></g>
+            <g transform="translate(640,1550)"><Factory smoke={0.5} /></g>
+            <g transform="translate(880,1550)"><StoreShelf empty={0.4} /></g>
+            <g transform="translate(420,1820)"><TruckModern /></g>
+          </g>
+        )}
       </Svg>
     </AbsoluteFill>
   );

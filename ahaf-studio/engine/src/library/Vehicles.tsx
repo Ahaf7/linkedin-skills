@@ -2,6 +2,7 @@
 import React from 'react';
 import {C} from '../theme';
 import {Container, CottonBale, boxColor} from './Objects';
+import {EG_GREEN as EG} from './Canal';
 
 const ink = C.ink;
 
@@ -165,6 +166,47 @@ export const ShipModern: React.FC<{L?: number; tiers?: number; seed?: string; re
             </g>
           );
         }))}
+    </g>
+  );
+};
+
+/** The Ever Given redrawn, side view (bow right). Origin = stern waterline. Documented traits only: ~400 m long,
+ *  deep green hull, mixed containers up to ~9 tiers, twin-island layout. Name in AHAF lettering; no company mark. */
+export const EverGivenSide: React.FC<{L?: number; seed?: string; reveal?: number; name?: boolean}> = ({L = 1000, seed = 'egs', reveal = 1, name = true}) => {
+  const u = L / 100;
+  const deck = (x: number) => -5.3 * u - (x / (100 * u)) * 1.2 * u;
+  const bays: {x: number; n: number}[] = [];
+  for (let x = 6 * u; x < 91 * u; x += 3.1 * u) {
+    if (Math.abs(x + 1.5 * u - 66 * u) < 3.2 * u || Math.abs(x + 1.5 * u - 20 * u) < 2.6 * u) continue;
+    const n = x > 84 * u ? 6 : x < 9 * u ? 7 : 9;
+    bays.push({x, n});
+  }
+  const tierH = 0.65 * u;
+  return (
+    <g>
+      <path d={`M ${0.6 * u} 0 L 0 ${-5.3 * u} L ${99 * u} ${-6.6 * u} L ${100.4 * u} ${-6.7 * u} Q ${99 * u} ${-2.5 * u} ${96.6 * u} 0 Z`}
+        fill={EG} stroke={ink} strokeWidth={Math.max(2, u * 0.35)} strokeLinejoin="round" />
+      <path d={`M ${0.6 * u} ${-0.45 * u} L ${97 * u} ${-0.45 * u}`} stroke="#8C2A22" strokeWidth={u * 0.9} />
+      <path d={`M ${0.3 * u} ${-4.6 * u} L ${99.5 * u} ${-5.9 * u}`} stroke="rgba(255,255,255,0.14)" strokeWidth={u * 0.3} />
+      {name && <text x={89 * u} y={-3 * u} fill="#F2EEE4" fontFamily="AHAF Inter" fontWeight={800} fontSize={1.35 * u} letterSpacing={u * 0.12}
+        textAnchor="middle">EVER GIVEN</text>}
+      {bays.map((b, i) => Array.from({length: b.n}).map((_, t) => {
+        const vis = (i * 9 + t) / (bays.length * 9) < reveal;
+        return vis ? (
+          <rect key={`${i}-${t}`} x={b.x} y={deck(b.x) - (t + 1) * tierH} width={3 * u} height={tierH}
+            fill={t % 3 === 0 || (i + t) % 4 === 0 ? '#2F7A55' : boxColor(`${seed}${i}-${t}`)} stroke={ink} strokeWidth={Math.max(0.6, u * 0.08)} />
+        ) : null;
+      }))}
+      {/* aft island: engine casing and funnel */}
+      <rect x={18.6 * u} y={deck(20 * u) - 8.4 * u} width={2.8 * u} height={8.4 * u} fill="#2C5B44" stroke={ink} strokeWidth={Math.max(1, u * 0.2)} />
+      <rect x={18.9 * u} y={deck(20 * u) - 9.2 * u} width={2.2 * u} height={0.9 * u} fill="#141414" />
+      {/* forward island: deckhouse with the bridge on top */}
+      <rect x={64.6 * u} y={deck(66 * u) - 10.5 * u} width={2.8 * u} height={10.5 * u} fill="#F2EEE4" stroke={ink} strokeWidth={Math.max(1, u * 0.2)} />
+      <rect x={63.6 * u} y={deck(66 * u) - 11.6 * u} width={4.8 * u} height={1.3 * u} fill="#F7F4EC" stroke={ink} strokeWidth={Math.max(1, u * 0.2)} />
+      <rect x={63.9 * u} y={deck(66 * u) - 11.2 * u} width={4.2 * u} height={0.45 * u} fill="#24323C" />
+      {[0, 1, 2, 3, 4, 5].map((k) => <line key={k} x1={65 * u} x2={67 * u} y1={deck(66 * u) - (2 + k * 1.4) * u} y2={deck(66 * u) - (2 + k * 1.4) * u}
+        stroke="#7E8A90" strokeWidth={Math.max(0.8, u * 0.15)} />)}
+      <line x1={66 * u} x2={66 * u} y1={deck(66 * u) - 11.6 * u} y2={deck(66 * u) - 14 * u} stroke={ink} strokeWidth={Math.max(1, u * 0.18)} />
     </g>
   );
 };

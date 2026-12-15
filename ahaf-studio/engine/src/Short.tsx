@@ -6,6 +6,7 @@ import {Captions, Cue, Grade, Watermark} from './library/Stage';
 import {ObjectReveal, CrowdLabor, CharacterMemory, LiftIdea} from './scenes/Story1';
 import {Blueprint, MapRoute, BarCompare, DocumentGlobal} from './scenes/Story2';
 import {SizeCompare, GlobeNetwork, Cta, Outro} from './scenes/Story3';
+import {CanalHook, ShipGrowth, ChokepointMap, CanalGrounding, SupplyDomino, ParadoxFunnel, CtaQuestion} from './scenes/Ep001';
 import type {SceneProps} from './scenes/types';
 
 /** visual type (project.json) -> scene component. New visual types are added here once and reused. */
@@ -21,6 +22,13 @@ export const REGISTRY: Record<string, React.FC<SceneProps>> = {
   'size-compare': SizeCompare,
   'globe-network': GlobeNetwork,
   cta: Cta,
+  'canal-hook': CanalHook,
+  'ship-growth': ShipGrowth,
+  'chokepoint-map': ChokepointMap,
+  'canal-grounding': CanalGrounding,
+  'supply-domino': SupplyDomino,
+  'paradox-funnel': ParadoxFunnel,
+  'cta-question': CtaQuestion,
   outro: Outro,
 };
 

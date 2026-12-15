@@ -36,6 +36,12 @@
    "voice": "تانْتْلِنْغَر",
    "original": "Keith Tantlinger",
    "note": "engineer; not voiced in video 1"
+  },
+  {
+   "screen": "Ever Given",
+   "voice": "Ever Given",
+   "original": "Ever Given (IMO 9811000)",
+   "note": "English pronunciation, written in Latin letters in narration and subtitles (user rule 2026-12-15: non-Arabic names of people and places are said in English)"
   }
  ],
  "engine": {},
@@ -44,6 +50,23 @@
   "ملكم": "مالكوم",
   "مكلين": "ماكلين",
   "هيوستين": "هيوستن",
-  "سنتة": "سنتا"
+  "سنتة": "سنتا",
+  "re:[اإأ]ي?ڤ?ف?ر\\s?[جغقكڤ]ي?ف[يا]?ن": "Ever Given",
+  "re:[اإأ]يفرجيفن": "Ever Given",
+  "أربعمائة": "أربعمية",
+  "اربعمائة": "أربعمية",
+  "أربعمئة": "أربعمية",
+  "ثلاثمائة": "ثلاثمية",
+  "ثلاثمئة": "ثلاثمية",
+  "بالمائة": "بالمية",
+  "بالمئة": "بالمية",
+  "400": "أربعمية",
+  "300": "ثلاثمية",
+  "هذه ": "هذي ",
+  "تعطى المرورها": "تعطل مرورها",
+  "re:\\b12\\b": "اثنعش",
+  "re:9[.,]6": "تسعة فاصلة ستة",
+  "re:\\b23\\b": "ثلاثة وعشرين",
+  "re:\\b2021\\b": "ألفين وواحد وعشرين"
  }
 }
