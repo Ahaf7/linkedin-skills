@@ -1,0 +1,40 @@
+import React from 'react';
+import {CalculateMetadataFunction, Composition, Still, staticFile} from 'remotion';
+import {loadFonts} from './theme';
+import {OneScene, RenderData, Short} from './Short';
+import {Cover} from './Cover';
+import {Sheet} from './dev/Sheet';
+
+loadFonts();
+
+const fetchData = async (slug: string): Promise<RenderData> => {
+  const res = await fetch(staticFile(`projects/${slug}/render.json`));
+  if (!res.ok) throw new Error(`render.json missing for "${slug}": run tools/ahaf.py prep ${slug}`);
+  return res.json();
+};
+
+type ShortProps = {slug: string; data?: RenderData};
+type SceneProps = {slug: string; sceneId: string; data?: RenderData};
+
+const shortMeta: CalculateMetadataFunction<ShortProps> = async ({props}) => {
+  const data = await fetchData(props.slug);
+  return {durationInFrames: data.total, fps: data.fps, width: data.width, height: data.height, props: {...props, data}};
+};
+
+const sceneMeta: CalculateMetadataFunction<SceneProps> = async ({props}) => {
+  const data = await fetchData(props.slug);
+  const s = data.scenes.find((x) => x.id === props.sceneId);
+  if (!s) throw new Error(`Scene ${props.sceneId} not in ${props.slug}`);
+  return {durationInFrames: s.dur, fps: data.fps, width: data.width, height: data.height, props: {...props, data}};
+};
+
+export const RemotionRoot: React.FC = () => (
+  <>
+    <Composition id="Short" component={Short} durationInFrames={300} fps={30} width={1080} height={1920}
+      defaultProps={{slug: 'container-box'} as ShortProps} calculateMetadata={shortMeta} />
+    <Composition id="Scene" component={OneScene} durationInFrames={150} fps={30} width={1080} height={1920}
+      defaultProps={{slug: 'container-box', sceneId: 's01'} as SceneProps} calculateMetadata={sceneMeta} />
+    <Still id="Cover" component={Cover} width={1080} height={1920} defaultProps={{slug: 'container-box'}} />
+    <Still id="Sheet" component={Sheet} width={1080} height={1920} defaultProps={{page: 0}} />
+  </>
+);

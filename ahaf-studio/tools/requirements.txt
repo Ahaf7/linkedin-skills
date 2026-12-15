@@ -1,0 +1,10 @@
+# AHAF voice + audio tools (CPU). Pinned to the versions tested for video 1.
+numpy
+llama-cpp-python==0.3.38
+torch==2.15.0
+torchaudio==2.11.1
+torchao==0.18.0
+neucodec==0.0.6
+librosa==1.0.1
+faster-whisper==1.2.1
+huggingface_hub

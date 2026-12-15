@@ -1,0 +1,8 @@
+.cache/
+**/.build/
+**/out/
+**/audio/
+engine/node_modules/
+engine/public/projects/
+__pycache__/
+engine/public/brand/

@@ -1,0 +1,49 @@
+{
+ "_doc": "Permanent pronunciation lexicon. 'terms': how each name is written on screen, vowelled for the voice, and the original. 'engine': text replaced in the voice input only (screen keeps the written form). Add a term once, reuse in every video. 'asr_alias': how Whisper spells a correctly spoken name, mapped back for the take check (add only spellings heard on good takes).",
+ "terms": [
+  {
+   "screen": "مالكوم ماكلين",
+   "voice": "مالْكوم ماكْلين",
+   "original": "Malcom McLean",
+   "note": "He spelled it Malcom (one l); born Malcolm Purcell McLean"
+  },
+  {
+   "screen": "نيوآرك",
+   "voice": "نيوآرْك",
+   "original": "Newark, New Jersey",
+   "note": "NOO-ərk, two syllables"
+  },
+  {
+   "screen": "هيوستن",
+   "voice": "هيوسْتِن",
+   "original": "Houston, Texas",
+   "note": ""
+  },
+  {
+   "screen": "آيديال إكس",
+   "voice": "آيْديال إِكْس",
+   "original": "Ideal-X",
+   "note": "ship name, on screen in Latin letters"
+  },
+  {
+   "screen": "كارولاينا الشمالية",
+   "voice": "كارولاينا الشَّمالِيَّة",
+   "original": "North Carolina",
+   "note": ""
+  },
+  {
+   "screen": "تانتلينغر",
+   "voice": "تانْتْلِنْغَر",
+   "original": "Keith Tantlinger",
+   "note": "engineer; not voiced in video 1"
+  }
+ ],
+ "engine": {},
+ "asr_alias": {
+  "ملكوم": "مالكوم",
+  "ملكم": "مالكوم",
+  "مكلين": "ماكلين",
+  "هيوستين": "هيوستن",
+  "سنتة": "سنتا"
+ }
+}

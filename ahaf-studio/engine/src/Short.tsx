@@ -1,0 +1,65 @@
+// The whole Short (for Studio preview) and a single scene (for per-scene rendering).
+import React from 'react';
+import {AbsoluteFill, Sequence, staticFile} from 'remotion';
+import {Audio} from '@remotion/media';
+import {Captions, Cue, Grade, Watermark} from './library/Stage';
+import {ObjectReveal, CrowdLabor, CharacterMemory, LiftIdea} from './scenes/Story1';
+import {Blueprint, MapRoute, BarCompare, DocumentGlobal} from './scenes/Story2';
+import {SizeCompare, GlobeNetwork, Cta, Outro} from './scenes/Story3';
+import type {SceneProps} from './scenes/types';
+
+/** visual type (project.json) -> scene component. New visual types are added here once and reused. */
+export const REGISTRY: Record<string, React.FC<SceneProps>> = {
+  'object-reveal': ObjectReveal,
+  'crowd-labor': CrowdLabor,
+  'character-memory': CharacterMemory,
+  'lift-idea': LiftIdea,
+  blueprint: Blueprint,
+  'map-route': MapRoute,
+  'bar-compare': BarCompare,
+  'document-global': DocumentGlobal,
+  'size-compare': SizeCompare,
+  'globe-network': GlobeNetwork,
+  cta: Cta,
+  outro: Outro,
+};
+
+export type RenderScene = {
+  id: string; visual: string; from: number; dur: number; cues: Cue[];
+  onscreen?: {text: string; cue?: number}[]; captions: boolean; watermark: boolean; darkMark?: boolean;
+};
+export type Brand = {logo?: string}; // logo path in public/ (git-ignored brand files; absent on a fresh clone)
+export type RenderData = {slug: string; fps: number; width: number; height: number; total: number; audio?: string; brand?: Brand; scenes: RenderScene[]};
+
+export const SceneView: React.FC<{s: RenderScene; brand?: Brand}> = ({s, brand}) => {
+  const Comp = REGISTRY[s.visual];
+  if (!Comp) throw new Error(`Unknown visual type "${s.visual}" in scene ${s.id}`);
+  return (
+    <AbsoluteFill style={{background: '#000'}}>
+      <Grade dur={s.dur} drift={s.visual !== 'outro'}>
+        <Comp cues={s.cues} dur={s.dur} onscreen={s.onscreen} brand={brand} />
+      </Grade>
+      {s.watermark && <Watermark dark={s.darkMark} />}
+      {s.captions && <Captions cues={s.cues} />}
+    </AbsoluteFill>
+  );
+};
+
+export const Short: React.FC<{slug: string; data?: RenderData}> = ({data}) => {
+  if (!data) return null;
+  return (
+    <AbsoluteFill style={{background: '#000'}}>
+      {data.scenes.map((s) => (
+        <Sequence key={s.id} from={s.from} durationInFrames={s.dur} name={s.id}>
+          <SceneView s={s} brand={data.brand} />
+        </Sequence>
+      ))}
+      {data.audio && <Audio src={staticFile(data.audio)} />}
+    </AbsoluteFill>
+  );
+};
+
+export const OneScene: React.FC<{slug: string; sceneId: string; data?: RenderData}> = ({sceneId, data}) => {
+  const s = data?.scenes.find((x) => x.id === sceneId);
+  return s ? <SceneView s={s} brand={data?.brand} /> : null;
+};

@@ -1,0 +1,580 @@
+{
+ "slug": "container-box",
+ "kind": "short",
+ "format": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30
+ },
+ "title": "الصندوق الذي غيّر التجارة",
+ "voice": {
+  "engine": "audar-flash",
+  "voice": "narrator_m1",
+  "takes": 3,
+  "pause": {
+   "⏸": 0.2,
+   "⏸⏸": 0.5
+  },
+  "tempo": 1.1,
+  "tail": 0.18
+ },
+ "audio": {
+  "lufs": -14,
+  "tp": -1.5,
+  "bed": "harbor_bed",
+  "bed_db": -30,
+  "sfx_db": -20
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "role": "hook",
+   "narration": "صُنْدوقٌ مَعْدِنِيٌّ بَسيط… ⏸ غَيَّرَ تِجارَةَ العالَم. ⏸⏸ لَكِنَّ سِرَّهُ الحَقيقِيّ… ⏸ لَمْ يَكُنْ في الصُّنْدوق.",
+   "visual": "object-reveal",
+   "characters": [],
+   "background": "sea-dusk",
+   "animation": "a steel container drops onto a laden container ship at dusk; camera pulls out; the scene dims and the box becomes a dashed outline",
+   "camera": "pull-out",
+   "onscreen": [],
+   "sfx": [
+    {
+     "name": "sea",
+     "cue": 0,
+     "off": 0,
+     "len": "scene"
+    },
+    {
+     "name": "impact_soft",
+     "cue": 0,
+     "off": 0.22
+    },
+    {
+     "name": "riser",
+     "cue": 2,
+     "off": -0.6
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S1"
+   ],
+   "assets": [
+    "container-modern",
+    "ship-modern"
+   ]
+  },
+  {
+   "id": "s02",
+   "role": "known-story",
+   "narration": "قَبْلَ سَبْعينَ عامًا، ⏸ كانَتِ البَضائِعُ تُحَمَّلُ عَلى السُّفُنِ قِطْعَةً قِطْعَة،",
+   "visual": "crowd-labor",
+   "characters": [
+    "dockworker x4"
+   ],
+   "background": "pier-1950s",
+   "animation": "dockworkers carry sacks, barrels and crates up a gangway; a cargo net swings on a derrick",
+   "camera": "slow-pan-right",
+   "onscreen": [
+    {
+     "text": "خمسينيات القرن العشرين",
+     "cue": 0
+    }
+   ],
+   "sfx": [
+    {
+     "name": "crowd",
+     "cue": 0,
+     "off": 0,
+     "len": "scene"
+    },
+    {
+     "name": "footsteps",
+     "cue": 0,
+     "off": 0.5
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S1",
+    "S2"
+   ],
+   "assets": [
+    "figure",
+    "sack",
+    "barrel",
+    "crate",
+    "gangway",
+    "derrick"
+   ]
+  },
+  {
+   "id": "s03",
+   "role": "origins",
+   "narration": "مالْكوم ماكْلين، سائِقُ شاحِنَة، ⏸ يَرْوي أَنَّهُ انْتَظَرَ ساعات… ⏸ حَتّى تُنْقَلَ حُمولَتُهُ إِلى السَّفينَة.",
+   "visual": "character-memory",
+   "characters": [
+    "mclean-1937"
+   ],
+   "background": "pier-1937",
+   "animation": "McLean (1937) by his truck loaded with cotton bales, checks the time and sighs; a clock appears; a hook lifts one bale at a time",
+   "camera": "push-in",
+   "onscreen": [
+    {
+     "text": "1937 — كما كان يروي",
+     "cue": 0
+    },
+    {
+     "text": "مالكوم ماكلين",
+     "cue": 0
+    }
+   ],
+   "sfx": [
+    {
+     "name": "clock",
+     "cue": 1,
+     "off": 0
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S2",
+    "S3"
+   ],
+   "assets": [
+    "figure",
+    "truck-1930s",
+    "cotton-bale",
+    "clock"
+   ]
+  },
+  {
+   "id": "s04",
+   "role": "question",
+   "narration": "فَتَساءَل: ⏸ لِماذا نُفَرِّغُ الشّاحِنَة… ⏸ وَلا نَرْفَعُها كُلَّها؟",
+   "visual": "lift-idea",
+   "characters": [
+    "mclean-1937"
+   ],
+   "background": "paper-diagram",
+   "animation": "diagram: the bales are crossed out, then the whole trailer body lifts off its chassis on a dashed arc to the ship",
+   "camera": "static",
+   "onscreen": [
+    {
+     "text": "السفينة",
+     "cue": 0
+    }
+   ],
+   "sfx": [
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 0.2
+    },
+    {
+     "name": "whoosh",
+     "cue": 2,
+     "off": 0.1
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S2"
+   ],
+   "assets": [
+    "figure",
+    "trailer",
+    "chassis",
+    "ship-outline"
+   ]
+  },
+  {
+   "id": "s05",
+   "role": "decisions",
+   "narration": "اشْتَرى شَرِكَةَ شَحْن، ⏸ وَكَلَّفَ مُهَنْدِسًا بِتَصْميمِ صُنْدوقٍ ⏸ يَنْفَصِلُ عَنْ عَجَلاتِه… ⏸ وَيُرَصُّ فَوْقَ غَيْرِه.",
+   "visual": "blueprint",
+   "characters": [
+    "mclean-1955",
+    "engineer"
+   ],
+   "background": "blueprint",
+   "animation": "1955: McLean signs a PAN-ATLANTIC deed; on a blueprint the engineer draws a 35 ft box with corner castings; it lifts off its wheels; two boxes stack on it",
+   "camera": "pan-down",
+   "onscreen": [
+    {
+     "text": "1955",
+     "cue": 0
+    },
+    {
+     "text": "شراء شركة شحن بحري",
+     "cue": 0
+    },
+    {
+     "text": "المهندس كيث تانتلينغر",
+     "cue": 1
+    },
+    {
+     "text": "35 ft",
+     "cue": 1
+    }
+   ],
+   "sfx": [
+    {
+     "name": "page_turn",
+     "cue": 0,
+     "off": 0.1
+    },
+    {
+     "name": "pen",
+     "cue": 1,
+     "off": 0.2
+    },
+    {
+     "name": "clank",
+     "cue": 3,
+     "off": 0.25
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S2",
+    "S4"
+   ],
+   "assets": [
+    "figure",
+    "deed",
+    "blueprint-box",
+    "corner-casting"
+   ]
+  },
+  {
+   "id": "s06",
+   "role": "turning-point",
+   "narration": "أَبْحَرَتْ ناقِلَةُ نَفْطٍ قَديمَة ⏸ مِنْ نيوآرْك إِلى هيوسْتِن، ⏸ تَحْمِلُ ثَمانِيَةً وَخَمْسينَ صُنْدوقًا.",
+   "visual": "map-route",
+   "characters": [],
+   "background": "map-us-east",
+   "animation": "Ideal-X sails under a 26 April 1956 date stamp; then a map: the route draws from Newark round Florida to Houston; a counter fills 58 boxes",
+   "camera": "follow-route",
+   "onscreen": [
+    {
+     "text": "26 أبريل 1956",
+     "cue": 0
+    },
+    {
+     "text": "Ideal-X",
+     "cue": 0
+    },
+    {
+     "text": "ناقلة نفط محوّلة",
+     "cue": 0
+    },
+    {
+     "text": "مسار تقريبي للرحلة",
+     "cue": 1
+    },
+    {
+     "text": "58",
+     "cue": 2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "sea",
+     "cue": 0,
+     "off": 0,
+     "len": "scene"
+    },
+    {
+     "name": "horn",
+     "cue": 0,
+     "off": 0.3
+    },
+    {
+     "name": "whoosh",
+     "cue": 1,
+     "off": -0.1
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S1",
+    "S2"
+   ],
+   "assets": [
+    "ship-ideal-x",
+    "container-1956",
+    "map-us"
+   ]
+  },
+  {
+   "id": "s07",
+   "role": "consequence",
+   "narration": "كانَ تَحْميلُ الطَّنِّ يُكَلِّفُ نَحْوَ سِتَّةِ دولارات. ⏸⏸ في تِلْكَ الرِّحْلَة… ⏸ أَقَلَّ مِنْ سِتَّةَ عَشَرَ سِنْتًا.",
+   "visual": "bar-compare",
+   "characters": [],
+   "background": "noir-chart",
+   "animation": "two bars: $5.83 per ton (loose cargo) vs $0.158 (Ideal-X), the second bar is a sliver",
+   "camera": "static",
+   "onscreen": [
+    {
+     "text": "كلفة تحميل الطن الواحد — 1956",
+     "cue": 0
+    },
+    {
+     "text": "$5.83",
+     "cue": 0
+    },
+    {
+     "text": "$0.158",
+     "cue": 2
+    },
+    {
+     "text": "أرخص بنحو 37 مرة",
+     "cue": 2
+    },
+    {
+     "text": "Source: M. Levinson, The Box (2006)",
+     "cue": 0
+    }
+   ],
+   "sfx": [
+    {
+     "name": "tick",
+     "cue": 0,
+     "off": 0.3
+    },
+    {
+     "name": "drop",
+     "cue": 2,
+     "off": 0
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S6"
+   ],
+   "assets": [
+    "bar-chart"
+   ]
+  },
+  {
+   "id": "s08",
+   "role": "hidden-decision",
+   "narration": "ثُمَّ فَعَلَ ما لا يَعْرِفُهُ كَثيرون: ⏸ أَتاحَ بَراءاتِ شَرِكَتِهِ مَجّانًا ⏸ لِلمُنَظَّمَةِ الدَّوْلِيَّةِ لِلمَعايير.",
+   "visual": "document-global",
+   "characters": [
+    "mclean-1960s"
+   ],
+   "background": "noir",
+   "animation": "patent papers stamped ROYALTY-FREE shrink and turn into a seal marked ISO, labelled with the organisation's name",
+   "camera": "push-in",
+   "onscreen": [
+    {
+     "text": "ما لا يعرفه كثيرون",
+     "cue": 0
+    },
+    {
+     "text": "ROYALTY-FREE / بلا رسوم",
+     "cue": 1
+    },
+    {
+     "text": "ISO — المنظمة الدولية للمعايير",
+     "cue": 2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "page_turn",
+     "cue": 1,
+     "off": 0
+    },
+    {
+     "name": "stamp",
+     "cue": 1,
+     "off": "end-0.45"
+    },
+    {
+     "name": "whoosh",
+     "cue": 2,
+     "off": -0.15
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S4"
+   ],
+   "assets": [
+    "figure",
+    "patent-doc",
+    "stamp",
+    "globe"
+   ]
+  },
+  {
+   "id": "s09",
+   "role": "twist",
+   "narration": "وَالمُفارَقَة؟ ⏸ أَنَّ المَقاييسَ الَّتي اعْتُمِدَتْ… ⏸ لَمْ تَشْمَلْ صُنْدوقَهُ هُوَ.",
+   "visual": "size-compare",
+   "characters": [
+    "mclean-1960s"
+   ],
+   "background": "paper-diagram",
+   "animation": "a question mark, then ISO 20 ft and 40 ft boxes slide in with check marks; McLean's 35 ft aluminium box is crossed out; McLean shrugs",
+   "camera": "static",
+   "onscreen": [
+    {
+     "text": "مقاييس ISO",
+     "cue": 1
+    },
+    {
+     "text": "20 FT / 40 FT",
+     "cue": 1
+    },
+    {
+     "text": "35 FT ✗ صندوق ماكلين",
+     "cue": 2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "slide",
+     "cue": 1,
+     "off": 0
+    },
+    {
+     "name": "buzz",
+     "cue": 2,
+     "off": 0.4
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S4"
+   ],
+   "assets": [
+    "figure",
+    "container-iso",
+    "container-1956"
+   ]
+  },
+  {
+   "id": "s10",
+   "role": "legacy",
+   "narration": "وَاليَوْم، ⏸ تَعْبُرُ البَحْرَ أَكْثَرُ مِنْ ثَمانينَ في المِئَةِ ⏸ مِنْ بَضائِعِ التِّجارَةِ العالَمِيَّة.",
+   "visual": "globe-network",
+   "characters": [],
+   "background": "noir-globe",
+   "animation": "a globe turns; shipping lanes draw in; port dots appear; counter to 80% with the UNCTAD source line",
+   "camera": "slow-push",
+   "onscreen": [
+    {
+     "text": "أكثر من 80%",
+     "cue": 1
+    },
+    {
+     "text": "من بضائع التجارة العالمية تُنقل بحرًا",
+     "cue": 2
+    },
+    {
+     "text": "Source: UNCTAD, Review of Maritime Transport 2026",
+     "cue": 1
+    }
+   ],
+   "sfx": [
+    {
+     "name": "wind",
+     "cue": 0,
+     "off": 0,
+     "len": "scene"
+    },
+    {
+     "name": "riser",
+     "cue": 1,
+     "off": 0
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S8"
+   ],
+   "assets": [
+    "world-map",
+    "ship-modern",
+    "container-modern"
+   ]
+  },
+  {
+   "id": "s11",
+   "role": "cta",
+   "narration": "لَوْ كُنْتَ مَكانَه… ⏸ هَلْ كُنْتَ سَتُتيحُ اخْتِراعَكَ مَجّانًا؟ ⏸ أَخْبِرْنا في التَّعْليقات.",
+   "visual": "cta",
+   "characters": [
+    "mclean-1960s"
+   ],
+   "background": "paper",
+   "animation": "McLean with a royalty-free patent; two answer cards (give it free / sell it); like, comment and bell icons pop in",
+   "camera": "static",
+   "onscreen": [
+    {
+     "text": "لو كنت مكانه…",
+     "cue": 0
+    },
+    {
+     "text": "أتيحها للعالم مجانًا / أبيعها وأربح منها",
+     "cue": 1
+    },
+    {
+     "text": "أعجبك؟ اشترك وعلّق",
+     "cue": 2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 0
+    },
+    {
+     "name": "pop",
+     "cue": 2,
+     "off": 0
+    }
+   ],
+   "transition": "cut",
+   "sources": [],
+   "assets": [
+    "figure",
+    "icons-engagement"
+   ]
+  },
+  {
+   "id": "s12",
+   "role": "outro",
+   "narration": "لِكُلِّ قِصَّةٍ رِوايَة، ⏸ وَهُنا سَتَجِدُ رِواياتٍ ⏸ شَكَّلَتْ عالَمَنا الحالِيّ.",
+   "visual": "outro",
+   "characters": [],
+   "background": "brand",
+   "animation": "AHAF wordmark with an amber line; the official slogan appears line by line; captions off; 0.8 s hold",
+   "camera": "static",
+   "onscreen": [
+    {
+     "text": "AHAF DOCUMENTARY + الشعار",
+     "cue": 0
+    }
+   ],
+   "sfx": [
+    {
+     "name": "sting",
+     "cue": 0,
+     "off": -0.2
+    }
+   ],
+   "transition": "none",
+   "sources": [],
+   "assets": [
+    "logo-ahaf"
+   ],
+   "hold": 0.8
+  }
+ ]
+}

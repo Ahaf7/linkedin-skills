@@ -1,0 +1,411 @@
+#!/usr/bin/env python3
+"""AHAF production tool. Run with the studio venv (see setup.sh).
+
+  python tools/ahaf.py prep     <slug>              scene timing from the narration -> render.json
+  python tools/ahaf.py render   <slug> [--preview] [--scene s03,s04] [--force]
+                                                    render only scenes whose data or engine code changed
+  python tools/ahaf.py mix      <slug>              narration + SFX + bed, loudness -14 LUFS / -1.5 dBTP
+  python tools/ahaf.py assemble <slug> [--preview]  concat scene clips + mux audio -> out/<slug>.mp4
+  python tools/ahaf.py srt      <slug>              subtitles from the phrase timings
+  python tools/ahaf.py qc       <slug> [--preview]  ffprobe, loudness, black/silence checks, contact sheet
+  python tools/ahaf.py cover    <slug>              cover still -> out/cover.png
+  python tools/ahaf.py stills   <slug> [s04:125 sheet ...]
+                                                    review frames (default: every scene at 70%) -> out/stills/sheet.jpg
+  python tools/ahaf.py docs     <slug>              script.md + storyboard.md from project.json and real timings
+  python tools/ahaf.py all      <slug> [--preview]  prep, render, mix, assemble, srt, qc
+
+The narration (tools/voice.py build) must exist first. Outputs stay in projects/<slug>/out (git-ignored)."""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import wave
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).parent))
+import sfx  # noqa: E402
+
+STUDIO = Path(__file__).resolve().parent.parent
+ENGINE = STUDIO / "engine"
+SR = 48000
+DARK_MARK: set = set()  # visual types with light backgrounds (dark watermark); none since the v1 restyle
+LOGO = ENGINE / "public" / "brand" / "ahaf-logo.png"  # git-ignored: the repo is public
+SFX_DB = {"sea": -27, "wind": -30, "crowd": -27, "clock": -24, "footsteps": -26, "horn": -20, "impact_soft": -12,
+          "riser": -22, "whoosh": -20, "pop": -20, "page_turn": -20, "pen": -24, "clank": -18, "tick": -20,
+          "drop": -16, "stamp": -14, "slide": -20, "buzz": -24, "sting": -12}
+
+
+def sh(cmd, **kw):
+    return subprocess.run(cmd, check=True, text=True, **kw)
+
+
+def proj(slug):
+    pdir = STUDIO / "projects" / slug
+    return pdir, json.loads((pdir / "project.json").read_text())
+
+
+def read_wav(p):
+    with wave.open(str(p)) as w:
+        x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+        x = x.reshape(-1, w.getnchannels())
+        return (np.repeat(x, 2, 1) if x.shape[1] == 1 else x), w.getframerate()
+
+
+def write_wav(p, x):
+    with wave.open(str(p), "wb") as w:
+        w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
+
+
+# ------------------------------------------------------------------ prep
+def prep(slug):
+    pdir, P = proj(slug)
+    fps = P["format"]["fps"]
+    vo = {}
+    for s in P["scenes"]:
+        f = pdir / "audio" / "vo" / f"{s['id']}.json"
+        if f.exists():
+            vo[s["id"]] = json.loads(f.read_text())
+        else:                                        # layout work before the voice exists: 5 s, even cue spread
+            print(f"prep: no narration for {s['id']} yet, using a 5 s placeholder")
+            vo[s["id"]] = {"dur": 5.0, "cues": []}
+    t, scenes = 0.0, []
+    for i, s in enumerate(P["scenes"]):
+        m = vo[s["id"]]
+        start, end = t, t + m["dur"] + float(s.get("hold", 0))
+        a, b = round(start * fps), round(end * fps)
+        scenes.append({
+            "id": s["id"], "visual": s["visual"], "from": a, "dur": b - a, "start_s": round(a / fps, 3),
+            "cues": [{"text": c["text"], "start": round(c["start"] * fps), "end": round(c["end"] * fps)} for c in m["cues"]],
+            "onscreen": s.get("onscreen", []), "captions": s.get("captions", s["visual"] != "outro"),
+            "watermark": i > 0 and s["visual"] != "outro", "darkMark": s["visual"] in DARK_MARK,
+        })
+        t = end
+    total = round(t * fps)
+    data = {"slug": slug, "fps": fps, "width": P["format"]["width"], "height": P["format"]["height"], "total": total,
+            "scenes": scenes}
+    pub = ENGINE / "public" / "projects" / slug
+    pub.mkdir(parents=True, exist_ok=True)
+    if LOGO.exists():
+        data["brand"] = {"logo": "brand/" + LOGO.name}
+    else:
+        print("prep: brand logo not found (engine/public/brand/ahaf-logo.png): outro falls back to the wordmark")
+    if (pdir / "out" / "mix.wav").exists():
+        shutil.copy(pdir / "out" / "mix.wav", pub / "mix.wav")
+        data["audio"] = f"projects/{slug}/mix.wav"
+    (pub / "render.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
+    print(f"prep: {len(scenes)} scenes, {total} frames = {total / fps:.2f}s")
+    return data
+
+
+# ------------------------------------------------------------------ render
+def engine_hash():
+    h = hashlib.sha1()
+    files = sorted((ENGINE / "src").rglob("*")) + sorted((ENGINE / "public" / "textures").glob("*")) + \
+        sorted((ENGINE / "public" / "fonts").glob("*")) + sorted((ENGINE / "public" / "brand").glob("*")) + \
+        [ENGINE / "package.json", ENGINE / "render.mjs"]
+    for f in files:
+        if f.is_file():
+            h.update(str(f.relative_to(ENGINE)).encode())
+            h.update(f.read_bytes())
+    return h.hexdigest()
+
+
+def quality(preview):
+    # scene clips are intermediates (re-encoded once in assemble), so they are rendered fast and near-lossless
+    return {"scale": 0.5, "crf": 22, "preset": "veryfast", "tag": "preview", "out_crf": 26} if preview else \
+        {"scale": 1, "crf": 12, "preset": "veryfast", "tag": "final", "out_crf": 18}
+
+
+def render(slug, preview=False, only=None, force=False):
+    pdir, _ = proj(slug)
+    data = json.loads((ENGINE / "public" / "projects" / slug / "render.json").read_text())
+    q = quality(preview)
+    bdir = pdir / ".build" / q["tag"]
+    bdir.mkdir(parents=True, exist_ok=True)
+    eh = engine_hash()
+    items = []
+    for s in data["scenes"]:
+        if only and s["id"] not in only:
+            continue
+        key = hashlib.sha1(json.dumps([eh, s, q], ensure_ascii=False).encode()).hexdigest()
+        out, kf = bdir / f"{s['id']}.mp4", bdir / f"{s['id']}.key"
+        if not force and out.exists() and kf.exists() and kf.read_text() == key:
+            continue
+        items.append({"kind": "scene", "id": s["id"], "out": str(out), "key": key, "keyFile": str(kf)})
+    if not items:
+        print("render: nothing changed")
+        return
+    print(f"render ({q['tag']}): {', '.join(i['id'] for i in items)}")
+    job = bdir / "job.json"
+    job.write_text(json.dumps({"slug": slug, **q, "items": items}))
+    sh(["node", "render.mjs", str(job)], cwd=ENGINE)
+
+
+def cover(slug):
+    pdir, _ = proj(slug)
+    out = pdir / "out"
+    out.mkdir(exist_ok=True)
+    job = pdir / ".build" / "cover.json"
+    job.parent.mkdir(exist_ok=True)
+    props = {"logo": "brand/" + LOGO.name} if LOGO.exists() else {}
+    job.write_text(json.dumps({"slug": slug, "scale": 1, "items": [{"kind": "cover", "out": str(out / "cover.png"), "props": props}]}))
+    sh(["node", "render.mjs", str(job)], cwd=ENGINE)
+    sh(["ffmpeg", "-v", "error", "-y", "-i", str(out / "cover.png"), "-q:v", "2", str(out / "cover.jpg")])
+    print(f"cover: {out / 'cover.png'}")
+
+
+def stills(slug, specs):
+    """Review frames without a full render: scene:frame specs (or 'sheet' for the cast/vehicle model sheet),
+    rendered at half size and tiled into ONE image to look at."""
+    pdir, _ = proj(slug)
+    data = json.loads((ENGINE / "public" / "projects" / slug / "render.json").read_text())
+    sdir = pdir / "out" / "stills"
+    if sdir.exists():
+        shutil.rmtree(sdir)
+    sdir.mkdir(parents=True)
+    if not specs:
+        specs = [f"{s['id']}:{int(s['dur'] * 0.7)}" for s in data["scenes"]]
+    items = []
+    for i, spec in enumerate(specs):
+        out = str(sdir / f"{i:03d}.png")
+        if spec.startswith("sheet"):
+            page = int(spec.split(":")[1]) if ":" in spec else 0
+            items.append({"kind": "still", "comp": "Sheet", "props": {"page": page}, "frame": 0, "out": out})
+        else:
+            sid, fr = (spec.split(":") + ["0"])[:2]
+            items.append({"kind": "still", "comp": "Scene", "props": {"slug": slug, "sceneId": sid}, "frame": int(fr), "out": out})
+    job = pdir / ".build" / "stills.json"
+    job.parent.mkdir(exist_ok=True)
+    job.write_text(json.dumps({"slug": slug, "items": items}))
+    sh(["node", "render.mjs", str(job)], cwd=ENGINE)
+    cols = min(6, len(items))
+    rows = (len(items) + cols - 1) // cols
+    sh(["ffmpeg", "-v", "error", "-y", "-i", str(sdir / "%03d.png"), "-vf", f"scale=360:640,tile={cols}x{rows}",
+        "-frames:v", "1", "-q:v", "3", str(sdir / "sheet.jpg")])
+    print(f"stills: {len(items)} frames -> {sdir / 'sheet.jpg'}")
+
+
+# ------------------------------------------------------------------ audio
+def place(buf, x, t, gain_db=0.0):
+    i = int(round(t * SR))
+    if i < 0:
+        x, i = x[-i:], 0
+    j = min(len(buf), i + len(x))
+    if j > i:
+        buf[i:j] += x[: j - i] * (10 ** (gain_db / 20))
+
+
+def fit(x, n, fade=0.4):
+    """Loop or trim a clip to n samples with short fades."""
+    if len(x) < n:
+        x = np.tile(x, (n // len(x) + 1, 1))
+    x = x[:n].copy()
+    k = min(int(fade * SR), n // 3)
+    if k > 1:
+        w = np.linspace(0, 1, k)[:, None]
+        x[:k] *= w
+        x[-k:] *= w[::-1]
+    return x
+
+
+def mix(slug):
+    pdir, P = proj(slug)
+    data = json.loads((ENGINE / "public" / "projects" / slug / "render.json").read_text())
+    fps = data["fps"]
+    n = int(round(data["total"] / fps * SR))
+    voice, fx = np.zeros((n, 2), np.float32), np.zeros((n, 2), np.float32)
+    acfg = P.get("audio", {})
+    for s, ps in zip(data["scenes"], P["scenes"]):
+        t0, sdur = s["from"] / fps, s["dur"] / fps
+        v, sr = read_wav(pdir / "audio" / "vo" / f"{s['id']}.wav")
+        assert sr == SR, sr
+        place(voice, v, t0)
+        for e in ps.get("sfx", []):
+            cue = s["cues"][min(e.get("cue", 0), len(s["cues"]) - 1)]
+            off = e.get("off", 0)
+            if isinstance(off, str) and off.startswith("end"):
+                at = cue["end"] / fps + float(off[3:] or 0)
+            else:
+                at = cue["start"] / fps + float(off)
+            db = e.get("db", SFX_DB.get(e["name"], -20))
+            if e.get("len") == "scene":
+                a, _ = sfx.make(e["name"])
+                place(fx, fit(a, int(sdur * SR)), t0, db)
+            else:
+                a, meta = sfx.make(e["name"])
+                place(fx, a, t0 + at - meta.get("peak", 0), db)
+    bed_db = acfg.get("bed_db", -32)
+    if acfg.get("bed"):
+        a, _ = sfx.make("sea_far")
+        place(fx, fit(a, n, 1.5), 0, bed_db)
+    env = np.abs(voice).max(1)                       # duck SFX/bed 4 dB under the voice (smoothed)
+    k = int(0.25 * SR)
+    env = np.convolve((env > 0.02).astype(np.float32), np.ones(k) / k, "same")
+    out = voice + fx * (1 - 0.37 * np.clip(env, 0, 1))[:, None]
+    odir = pdir / "out"
+    odir.mkdir(exist_ok=True)
+    raw = odir / "mix_raw.wav"
+    write_wav(raw, out)
+    write_wav(odir / "voice.wav", voice)            # narration-only stem on the video timeline (for re-edits)
+    lufs, tp = acfg.get("lufs", -14), acfg.get("tp", -1.5)
+    tp -= 0.5  # margin: AAC encoding adds about +0.5 dB of true peak
+    first = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(raw), "-af", f"loudnorm=I={lufs}:TP={tp}:LRA=11:print_format=json",
+                            "-f", "null", "-"], capture_output=True, text=True).stderr
+    m = json.loads(re.findall(r"\{[^{}]+\}", first)[-1])
+    af = (f"loudnorm=I={lufs}:TP={tp}:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+          f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    sh(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", af, "-ar", str(SR), "-ac", "2", str(odir / "mix.wav")])
+    raw.unlink()
+    shutil.copy(odir / "mix.wav", ENGINE / "public" / "projects" / slug / "mix.wav")
+    print(f"mix: {n / SR:.2f}s -> {odir / 'mix.wav'}")
+
+
+# ------------------------------------------------------------------ assemble, srt, qc
+def assemble(slug, preview=False):
+    pdir, _ = proj(slug)
+    data = json.loads((ENGINE / "public" / "projects" / slug / "render.json").read_text())
+    q = quality(preview)
+    bdir, odir = pdir / ".build" / q["tag"], pdir / "out"
+    lst = bdir / "concat.txt"
+    lst.write_text("".join(f"file '{bdir / (s['id'] + '.mp4')}'\n" for s in data["scenes"]))
+    video = bdir / "video.mp4"
+    sh(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(video)])
+    name = f"{slug}{'_preview' if preview else ''}.mp4"
+    # one final encode: full-range JPEG-sourced frames -> broadcast BT.709 limited range, yuv420p (platform-safe)
+    sh(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-i", str(odir / "mix.wav"), "-map", "0:v", "-map", "1:a",
+        "-vf", "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709:flags=lanczos,format=yuv420p",
+        "-c:v", "libx264", "-preset", "medium", "-crf", str(q["out_crf"]), "-profile:v", "high", "-r", str(data["fps"]),
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", str(odir / name)])
+    print(f"assemble: {odir / name}")
+    return odir / name
+
+
+def ts(t):
+    ms = int(round(t * 1000))
+    return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+
+
+def srt(slug):
+    pdir, _ = proj(slug)
+    data = json.loads((ENGINE / "public" / "projects" / slug / "render.json").read_text())
+    fps, lines, k = data["fps"], [], 1
+    for s in data["scenes"]:
+        for c in s["cues"]:
+            a, b = (s["from"] + c["start"]) / fps, (s["from"] + c["end"]) / fps + 0.15
+            lines.append(f"{k}\n{ts(a)} --> {ts(b)}\n{c['text']}\n")
+            k += 1
+    out = pdir / "out" / f"{slug}.ar.srt"
+    out.write_text("\n".join(lines), encoding="utf-8")
+    print(f"srt: {k - 1} cues -> {out}")
+
+
+def qc(slug, preview=False):
+    pdir, P = proj(slug)
+    odir = pdir / "out"
+    mp4 = odir / f"{slug}{'_preview' if preview else ''}.mp4"
+    probe = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(mp4)],
+                                      capture_output=True, text=True, check=True).stdout)
+    v = next(s for s in probe["streams"] if s["codec_type"] == "video")
+    a = next(s for s in probe["streams"] if s["codec_type"] == "audio")
+    dur = float(probe["format"]["duration"])
+    eb = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(mp4), "-af", "ebur128=peak=true", "-f", "null", "-"],
+                        capture_output=True, text=True).stderr
+    I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", eb)[-1])
+    TP = float(re.findall(r"Peak:\s+(-?[\d.]+) dBFS", eb)[-1])
+    bd = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mp4), "-vf", "blackdetect=d=0.4:pix_th=0.06", "-an", "-f", "null", "-"],
+                        capture_output=True, text=True).stderr
+    blacks = re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", bd)
+    sd = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mp4), "-af", "silencedetect=n=-45dB:d=1.2", "-vn", "-f", "null", "-"],
+                        capture_output=True, text=True).stderr
+    silences = re.findall(r"silence_start: ([\d.]+)", sd)
+    W, H, FPS = P["format"]["width"], P["format"]["height"], P["format"]["fps"]
+    exp_w, exp_h = (W // 2, H // 2) if preview else (W, H)
+    checks = {
+        "size": (int(v["width"]), int(v["height"])) == (exp_w, exp_h),
+        "fps": v["r_frame_rate"] == f"{FPS}/1",
+        "video codec h264": v["codec_name"] == "h264", "pixel format yuv420p": v.get("pix_fmt") == "yuv420p",
+        "audio codec aac": a["codec_name"] == "aac", "audio 48 kHz": a["sample_rate"] == "48000",
+        "duration 45-75 s": 45 <= dur <= 75,
+        "loudness -14 +-1 LUFS": abs(I - P["audio"]["lufs"]) <= 1.0, "true peak <= -1.0 dBTP": TP <= -1.0,
+        "no black gaps": not blacks, "no silences > 1.2 s": not silences,
+    }
+    sheet = odir / f"contact{'_preview' if preview else ''}.jpg"
+    sh(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-vf", "fps=1/2.5,scale=216:-1,tile=8x4:padding=6:color=white",
+        "-frames:v", "1", "-q:v", "3", str(sheet)])
+    rep = {"file": mp4.name, "width": v["width"], "height": v["height"], "fps": v["r_frame_rate"], "duration_s": round(dur, 2),
+           "video": v["codec_name"], "audio": a["codec_name"], "loudness_lufs": I, "true_peak_dbtp": TP,
+           "black_segments": blacks, "silence_starts": silences, "checks": checks, "passed": all(checks.values()),
+           "contact_sheet": sheet.name}
+    (odir / f"qc{'_preview' if preview else ''}.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))
+    for k, ok in checks.items():
+        print(f"  {'PASS' if ok else 'FAIL'}  {k}")
+    print(f"qc: {dur:.2f}s  {I} LUFS  {TP} dBTP  -> {'PASSED' if rep['passed'] else 'FAILED'}")
+    return rep
+
+
+# ------------------------------------------------------------------ docs
+def docs(slug):
+    pdir, P = proj(slug)
+    data = json.loads((ENGINE / "public" / "projects" / slug / "render.json").read_text())
+    fps = data["fps"]
+    sc = {s["id"]: s for s in data["scenes"]}
+    def tm(fr):
+        return f"{fr / fps:05.2f}"
+    words = sum(len(s["narration"].replace("⏸", " ").split()) for s in P["scenes"])
+    out = [f"# النص النهائي — {P['title']}", "",
+           f"المدة {data['total'] / fps:.1f} ث · {words} كلمة · الصوت {P['voice']['voice']} ({P['voice']['engine']}, tempo {P['voice'].get('tempo', 1)})",
+           "", "علامات الوقفة: ⏸ قصيرة، ⏸⏸ طويلة. النص المشكول هو ما يُرسل للصوت؛ الترجمة بلا تشكيل.", ""]
+    for s in P["scenes"]:
+        r = sc[s["id"]]
+        out += [f"## {s['id']} · {tm(r['from'])}–{tm(r['from'] + r['dur'])} · {s['role']}", "", s["narration"], "",
+                "المصادر: " + (", ".join(s.get("sources", [])) or "—"), ""]
+    (pdir / "script.md").write_text("\n".join(out), encoding="utf-8")
+    sb = [f"# لوحة القصة — {P['title']}", "",
+          "| المشهد | الزمن | النوع البصري | ما يظهر | النص على الشاشة | الصوت | المصادر |", "|---|---|---|---|---|---|---|"]
+    for s in P["scenes"]:
+        r = sc[s["id"]]
+        txt = " / ".join(o["text"] for o in s.get("onscreen", [])) or "—"
+        fx = ", ".join(e["name"] for e in s.get("sfx", [])) or "—"
+        sb.append(f"| {s['id']} | {tm(r['from'])}–{tm(r['from'] + r['dur'])} | `{s['visual']}` | {s.get('animation', '')} "
+                  f"| {txt} | {fx} | {', '.join(s.get('sources', [])) or '—'} |")
+    (pdir / "storyboard.md").write_text("\n".join(sb) + "\n", encoding="utf-8")
+    print(f"docs: {pdir / 'script.md'}, {pdir / 'storyboard.md'}")
+
+
+def main():
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    cmd, slug, args = sys.argv[1], sys.argv[2], sys.argv[3:]
+    preview, force = "--preview" in args, "--force" in args
+    only = args[args.index("--scene") + 1].split(",") if "--scene" in args else None
+    if cmd in ("prep", "all"):
+        prep(slug)
+    if cmd in ("render", "all"):
+        render(slug, preview, only, force)
+    if cmd in ("mix", "all"):
+        mix(slug)
+        prep(slug)                                   # refresh render.json with the audio path (Studio preview)
+    if cmd in ("assemble", "all"):
+        assemble(slug, preview)
+    if cmd in ("srt", "all"):
+        srt(slug)
+    if cmd in ("qc", "all"):
+        qc(slug, preview)
+    if cmd == "cover":
+        cover(slug)
+    if cmd == "docs":
+        docs(slug)
+    if cmd == "stills":
+        stills(slug, [a for a in args if not a.startswith("--")])
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,400 @@
+"""AHAF narration: Arabic voice-over per scene with Audar-TTS-V1-Flash (open weights, CPU, no account, no cost).
+
+    $PY tools/voice.py setup                         # model + codec into .cache (once per container)
+    $PY tools/voice.py audition <slug>               # first two scenes in every narrator voice -> out/audition/
+    $PY tools/voice.py build <slug> [--scene s03]    # narration per scene -> projects/<slug>/audio/vo/*.wav + timeline.json
+
+$PY is the venv made by setup.sh (torch, llama-cpp-python, neucodec, faster-whisper).
+
+Licence: Audar-TTS-V1-Flash weights are under the AudarAI Open License v1.0 (commercial use of outputs allowed,
+no attribution required); NeuCodec is Apache-2.0. Voices are the publisher's synthetic narrator profiles (no real
+person is cloned); library/voices/audar.json holds the narrator references made in the WAEI project (2026-12-09).
+
+How it keeps cost low: every take is cached by its exact inputs, every scene by its text + voice, so editing one
+scene regenerates only that scene. Each phrase (split at the pause marks) gets N takes; Whisper reads every take
+back and the best word match wins. Pronunciation fixes live in lexicon/pronunciation.json (engine spelling only).
+"""
+from __future__ import annotations
+
+import difflib
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import wave
+from pathlib import Path
+
+import numpy as np
+
+STUDIO = Path(__file__).resolve().parents[1]
+CACHE = STUDIO / ".cache"
+os.environ.setdefault("HF_HOME", str(CACHE / "hf"))
+os.environ["HF_HUB_DISABLE_XET"] = "1"
+
+REPO, GGUF = "audarai/Audar-TTS-V1-Flash", "Audar-TTS-V1-Flash-Q8_0.gguf"
+MODEL_DIR = CACHE / "tts" / "audar"
+TAKES_DIR = MODEL_DIR / "takes"
+CODEC_FILE = MODEL_DIR / "neucodec" / "pytorch_model.bin"
+CODEC_SHA256 = "30c3ea13ceeb2de693c56e5e33a1b7e00d44c95dcdd08a4ed0d552d0bf59ebdf"
+CODEC_MIRROR = "eugenehp/neucodec"           # public copy, accepted only if byte-identical to the official file
+VOICES = STUDIO / "library" / "voices" / "audar.json"
+LEXICON = STUDIO / "lexicon" / "pronunciation.json"
+OUT_SR, SR, TOK_PER_S = 24000, 48000, 50
+SAMPLING = {"temp": 0.75, "top_k": 40, "top_p": 0.9, "repeat_penalty": 1.1}
+GOOD = float(os.environ.get("AHAF_GOOD", "0.9"))
+MAX_TAKES = int(os.environ.get("AHAF_MAX_TAKES", "6"))
+
+_HARAKAT = re.compile("[ؐ-ًؚ-ِْ-ٰٟۖ-ۭ]")
+
+
+# ------------------------------------------------------------------ text
+def display(s: str) -> str:
+    """Subtitle form: no harakat except shadda; pause marks removed."""
+    s = s.replace("⏸⏸", " ").replace("⏸", " ")
+    return re.sub(r"\s+", " ", _HARAKAT.sub("", s)).strip()
+
+
+def norm_words(s: str):
+    s = _HARAKAT.sub("", s).replace("ّ", "")
+    s = re.sub("[^ء-ي ]", " ", s)
+    s = re.sub("[أإآ]", "ا", s).replace("ة", "ه").replace("ى", "ي")
+    return s.split()
+
+
+def asr_alias(hyp: str) -> str:
+    """Whisper spellings of correctly spoken names (lexicon 'asr_alias'), mapped to the script's spelling."""
+    for heard, written in lexicon().get("asr_alias", {}).items():
+        hyp = hyp.replace(heard, written)
+    return hyp
+
+
+def word_match(ref: str, hyp: str) -> float:
+    return round(difflib.SequenceMatcher(None, norm_words(ref), norm_words(asr_alias(hyp))).ratio(), 3)
+
+
+def atempo(x, tempo):
+    with tempfile.TemporaryDirectory() as d:
+        a, b = Path(d) / "a.wav", Path(d) / "b.wav"
+        write_mono(a, x)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(a), "-af", f"atempo={tempo}", "-ar", str(SR), str(b)],
+                       check=True)
+        return read_mono(b)[0]
+
+
+def _waqf_word(w: str) -> str:
+    tail = ""
+    while w and w[-1] in ".،؛:؟!»«\"'… ":
+        tail, w = w[-1] + tail, w[:-1]
+    w = re.sub("([ً-ِْ])ّ", "ّ\\1", w)
+    w = w.replace("ًا", "ا").replace("اً", "ا")
+    while w and w[-1] in "ًٌٍَُِْ":
+        w = w[:-1]
+    return w + tail
+
+
+def waqf(phrase: str) -> str:
+    """Pausal form at the end of the phrase and before punctuation (as read in Arabic narration)."""
+    toks = phrase.split(" ")
+    return " ".join(_waqf_word(t) if i == len(toks) - 1 or (t and t[-1] in "،؛:.؟!…") else t
+                    for i, t in enumerate(toks))
+
+
+def lexicon():
+    return json.loads(LEXICON.read_text()) if LEXICON.exists() else {}
+
+
+def engine_text(phrase: str) -> str:
+    out = phrase
+    for written, spoken in lexicon().get("engine", {}).items():
+        out = out.replace(written, spoken)
+    return waqf(out)
+
+
+def phrases(text: str, pause: dict):
+    parts = re.split(r"(⏸⏸|⏸)", text)
+    out = []
+    for i in range(0, len(parts), 2):
+        ph = parts[i].strip()
+        if ph:
+            gap = pause.get(parts[i + 1], 0.0) if i + 1 < len(parts) else 0.0
+            out.append({"eng": engine_text(ph), "plain": display(ph), "pause": gap})
+    return out
+
+
+# ------------------------------------------------------------------ audio io
+def read_mono(p):
+    with wave.open(str(p)) as w:
+        x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+        return (x.reshape(-1, w.getnchannels()).mean(1) if w.getnchannels() > 1 else x), w.getframerate()
+
+
+def write_mono(p, x, sr=SR):
+    Path(p).parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(p), "wb") as w:
+        w.setnchannels(1), w.setsampwidth(2), w.setframerate(sr)
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
+
+
+def resample(x, a, b=SR):
+    if a == b:
+        return x.astype(np.float32)
+    from scipy.signal import resample_poly
+    g = np.gcd(a, b)
+    return resample_poly(x, b // g, a // g).astype(np.float32)
+
+
+def frame_db(x, sr, win=0.02, hop=0.01):
+    n, hp = int(win * sr), int(hop * sr)
+    if len(x) < n:
+        return np.array([-120.0]), hp
+    fr = np.lib.stride_tricks.sliding_window_view(x, n)[::hp]
+    return 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9), hp
+
+
+def trim(x, sr, pre=0.03, post=0.10):
+    db, hp = frame_db(x, sr)
+    v = np.where(db >= max(-50.0, db.max() - 40.0))[0]
+    if not len(v):
+        return x
+    return x[max(0, int(v[0] * hp - pre * sr)): min(len(x), int((v[-1] + 2) * hp + post * sr))]
+
+
+# ------------------------------------------------------------------ models
+_LLM = _CODEC = _ASR = None
+
+
+def llm():
+    global _LLM
+    if _LLM is None:
+        from llama_cpp import Llama
+        _LLM = Llama(model_path=str(MODEL_DIR / GGUF), n_ctx=4096, n_threads=os.cpu_count() or 4,
+                     n_batch=512, verbose=False)
+    return _LLM
+
+
+def codec():
+    global _CODEC
+    if _CODEC is None:
+        import importlib
+        import torch
+        torch.set_num_threads(os.cpu_count() or 4)
+        try:
+            importlib.import_module("torchao.dtypes.nf4tensor")
+        except ImportError:
+            sys.modules["torchao.dtypes.nf4tensor"] = importlib.import_module(
+                "torchao.quantization.quantize_.workflows.nf4.nf4_tensor")
+        from neucodec import NeuCodec
+        m = NeuCodec(24_000, 480)
+        st = torch.load(CODEC_FILE, map_location="cpu", weights_only=True)
+        m.load_state_dict({k: v for k, v in st.items() if "fc_post_s" not in k and "SemanticDecoder" not in k},
+                          strict=False)
+        _CODEC = m.eval()
+    return _CODEC
+
+
+def asr_model():
+    global _ASR
+    if _ASR is None:
+        from faster_whisper import WhisperModel
+        _ASR = WhisperModel(os.environ.get("ASR_MODEL", "medium"), device="cpu", compute_type="int8")
+    return _ASR
+
+
+def transcribe(x, sr):
+    segs, _ = asr_model().transcribe(resample(x, sr, 16000), language="ar", beam_size=5, vad_filter=False)
+    return " ".join(s.text.strip() for s in segs)
+
+
+def decode(codes):
+    import torch
+    with torch.no_grad():
+        return codec().decode_code(torch.tensor(codes)[None, None, :]).cpu().numpy()[0, 0, :].astype(np.float32)
+
+
+def _sha256(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 22), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+# ------------------------------------------------------------------ takes
+def _take_path(text, V, seed):
+    key = json.dumps([GGUF, text, V["ref_text"], hashlib.sha1(str(V["ref_codes"]).encode()).hexdigest(), seed,
+                      SAMPLING], ensure_ascii=False)
+    return TAKES_DIR / f"{hashlib.sha1(key.encode()).hexdigest()[:16]}.json"
+
+
+def generate(text, V, seed, n_chars):
+    p = _take_path(text, V, seed)
+    if p.exists():
+        return json.loads(p.read_text())
+    L = llm()
+    L.set_seed(seed)
+    ref = "".join(f"<|speech_{c}|>" for c in V["ref_codes"])
+    prompt = ("user: Convert the text to speech:"
+              f"<|REF_TEXT_START|>{V['ref_text']}<|REF_TEXT_END|>"
+              f"<|REF_SPEECH_START|>{ref}<|REF_SPEECH_END|>"
+              f"<|TARGET_TEXT_START|>{text}<|TARGET_TEXT_END|>\nassistant:<|TARGET_CODES_START|>")
+    toks = L.tokenize(prompt.encode("utf-8"), add_bos=False, special=True)
+    end = L.tokenize(b"<|TARGET_CODES_END|>", add_bos=False, special=True)[0]
+    max_new = int(TOK_PER_S * (n_chars * 0.16 + 2.5))
+    ids, t0 = [], time.time()
+    for tid in L.generate(toks, reset=True, **SAMPLING):
+        if tid == end or len(ids) >= max_new:
+            break
+        ids.append(tid)
+    out = L.detokenize(ids, special=True).decode("utf-8", "ignore")
+    rec = {"codes": [int(c) for c in re.findall(r"<\|speech_(\d+)\|>", out)],
+           "truncated": len(ids) >= max_new, "secs": round(time.time() - t0, 2)}
+    TAKES_DIR.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(rec))
+    return rec
+
+
+def take_audio(rec):
+    return trim(decode(rec["codes"]), OUT_SR) if len(rec["codes"]) >= 10 else np.zeros(2400, np.float32)
+
+
+def checked(text, plain, V, seed):
+    p = _take_path(text, V, seed)
+    rec = json.loads(p.read_text())
+    if "asr" not in rec:
+        a = take_audio(rec)
+        hyp = transcribe(a, OUT_SR)
+        rec.update(asr=hyp, match=word_match(plain, hyp), dur=round(len(a) / OUT_SR, 2))
+        p.write_text(json.dumps(rec, ensure_ascii=False))
+    return rec
+
+
+def best_take(ph, V, takes, pin=None):
+    if pin:
+        generate(ph["eng"], V, pin, len(ph["plain"]))
+        r = checked(ph["eng"], ph["plain"], V, pin)
+        return take_audio(r), {"seed": pin, "match": r["match"], "asr": r["asr"], "pinned": True}
+    n = takes
+    while True:
+        for s in range(1, n + 1):                      # all takes first: llama.cpp slows down after Whisper ran
+            generate(ph["eng"], V, s, len(ph["plain"]))
+        recs = [checked(ph["eng"], ph["plain"], V, s) for s in range(1, n + 1)]
+        med = float(np.median([r["dur"] for r in recs]))
+        score = [r["match"] - max(0.0, abs(np.log(max(r["dur"], .1) / med)) - .2) - (.5 if r["truncated"] else 0)
+                 for r in recs]
+        i = int(np.argmax(score))
+        if recs[i]["match"] >= GOOD or n >= MAX_TAKES:
+            return take_audio(recs[i]), {"seed": i + 1, "match": recs[i]["match"], "asr": recs[i]["asr"],
+                                         "takes": n}
+        n += 1
+
+
+# ------------------------------------------------------------------ scenes
+def scene_audio(sc, cfg, out_dir):
+    V = json.loads(VOICES.read_text())[sc.get("voice", cfg["voice"])]
+    pause = cfg.get("pause", {"⏸": 0.26, "⏸⏸": 0.7})
+    pins = sc.get("pick") or []
+    tempo, tail = float(cfg.get("tempo", 1.0)), float(cfg.get("tail", 0.3))
+    key = json.dumps([GGUF, sc.get("voice", cfg["voice"]), sc["narration"], cfg.get("takes", 3), pause, pins,
+                      lexicon(), SAMPLING, GOOD, tempo, tail], ensure_ascii=False)
+    h = hashlib.sha1(key.encode()).hexdigest()[:12]
+    wav, meta_p = out_dir / f"{sc['id']}.wav", out_dir / f"{sc['id']}.json"
+    if wav.exists() and meta_p.exists() and json.loads(meta_p.read_text()).get("hash") == h:
+        return json.loads(meta_p.read_text())
+    pieces, cues, picks, t, level = [np.zeros(int(.08 * SR), np.float32)], [], [], .08, None
+    for i, ph in enumerate(phrases(sc["narration"], pause)):
+        a, info = best_take(ph, V, cfg.get("takes", 3), pins[i] if i < len(pins) else None)
+        x = resample(a, OUT_SR)
+        rms = float(np.sqrt(np.mean(x ** 2)) + 1e-9)
+        level = level or rms
+        x = x * min(2.0, max(.5, level / rms))
+        cues.append({"text": ph["plain"], "start": round(t, 3), "end": round(t + len(x) / SR, 3)})
+        picks.append(info)
+        pieces.append(x)
+        t += len(x) / SR
+        if ph["pause"]:
+            pieces.append(np.zeros(int(ph["pause"] * SR), np.float32))
+            t += ph["pause"]
+    pieces.append(np.zeros(int(tail * tempo * SR), np.float32))
+    raw = np.concatenate(pieces)
+    if abs(tempo - 1.0) > 1e-3:                         # pitch-preserving speed-up; cue times scale with it
+        raw = atempo(raw, tempo)
+        cues = [{**c, "start": round(c["start"] / tempo, 3), "end": round(c["end"] / tempo, 3)} for c in cues]
+    write_mono(wav, raw)
+    meta = {"id": sc["id"], "hash": h, "dur": round(len(raw) / SR, 3), "cues": cues, "picks": picks}
+    meta_p.write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+    return meta
+
+
+def build(slug, only=None):
+    pdir = STUDIO / "projects" / slug
+    P = json.loads((pdir / "project.json").read_text())
+    out_dir = pdir / "audio" / "vo"
+    metas = []
+    for sc in P["scenes"]:
+        if only and sc["id"] not in only:
+            p = out_dir / f"{sc['id']}.json"
+            if p.exists():
+                metas.append(json.loads(p.read_text()))
+            continue
+        m = scene_audio(sc, P["voice"], out_dir)
+        low = [c for c, k in zip(m["cues"], m["picks"]) if k["match"] < GOOD]
+        print(f"{sc['id']}: {m['dur']:.2f}s  min match {min(k['match'] for k in m['picks']):.2f}"
+              + (f"  CHECK: {[c['text'] for c in low]}" if low else ""))
+        metas.append(m)
+    total = sum(m["dur"] for m in metas)
+    (pdir / "audio" / "timeline.json").write_text(json.dumps(
+        {"voice": P["voice"], "engine": f"{REPO} ({GGUF})", "scenes": metas, "total": round(total, 2)},
+        ensure_ascii=False, indent=1))
+    print(f"total narration {total:.1f}s")
+
+
+def audition(slug):
+    P = json.loads((STUDIO / "projects" / slug / "project.json").read_text())
+    out = STUDIO / "projects" / slug / "out" / "audition"
+    rows = []
+    for vid in json.loads(VOICES.read_text()):
+        cfg = dict(P["voice"], voice=vid, takes=2)
+        parts = []
+        scores = []
+        for sc in P["scenes"][:2]:
+            m = scene_audio(dict(sc, voice=vid), cfg, out / vid)
+            parts.append(read_mono(out / vid / f"{sc['id']}.wav")[0])
+            scores += [k["match"] for k in m["picks"]]
+        write_mono(out / f"{vid}.wav", np.concatenate(parts))
+        rows.append((vid, round(float(np.mean(scores)), 3)))
+        print(vid, rows[-1][1])
+    (out / "audition.json").write_text(json.dumps(rows))
+
+
+def setup():
+    from huggingface_hub import hf_hub_download
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    for f in (GGUF, "LICENSE"):
+        if not (MODEL_DIR / f).exists():
+            hf_hub_download(REPO, f, local_dir=str(MODEL_DIR))
+    if not (CODEC_FILE.exists() and _sha256(CODEC_FILE) == CODEC_SHA256):
+        CODEC_FILE.parent.mkdir(parents=True, exist_ok=True)
+        p = hf_hub_download(CODEC_MIRROR, "pytorch_model.bin", local_dir=str(CODEC_FILE.parent))
+        if _sha256(p) != CODEC_SHA256:
+            Path(p).unlink()
+            raise SystemExit("NeuCodec weights do not match the official SHA-256; refused")
+    print("audar ready:", MODEL_DIR)
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if not a:
+        raise SystemExit(__doc__)
+    if a[0] == "setup":
+        setup()
+    elif a[0] == "audition":
+        audition(a[1])
+    elif a[0] == "build":
+        only = [a[i + 1] for i, x in enumerate(a) if x == "--scene"]
+        build(a[1], only or None)
+    else:
+        raise SystemExit(__doc__)
