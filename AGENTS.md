@@ -142,7 +142,8 @@ If any of these fail, do not push.
 ## ahaf-studio/ (separate project)
 
 - `ahaf-studio/` is the production system for the Arabic documentary channel
-  «AHAF Documentary» (Remotion engine, local Arabic TTS, procedural SFX). It
+  «نَفَقْ | NFQ», formerly «AHAF Documentary» (Remotion engine, local Arabic
+  TTS, procedural SFX; the folder keeps its old name on purpose). It
   only shares this repository: it is not in any plugin manifest,
   `scripts/sync_codex_marketplace.py` does not copy it, and it does not count
   toward the 10 skills.
@@ -150,5 +151,6 @@ If any of these fail, do not push.
   Its rules, workflow and checks live in `ahaf-studio/CLAUDE.md` (agent
   playbook), `ahaf-studio/docs/brand.md` and `ahaf-studio/README.md`; set up
   with `bash ahaf-studio/setup.sh`, verify a video with `tools/ahaf.py qc <slug>`.
-- The repository is public: rendered media, voice files and the channel logo
-  (`ahaf-studio/engine/public/brand/`) stay git-ignored.
+- The repository is public: rendered media, voice files and the official
+  brand files (`ahaf-studio/engine/public/brand/`: identity image, outro,
+  sound) stay git-ignored; `tools/brandkit.py` rebuilds the derived ones.

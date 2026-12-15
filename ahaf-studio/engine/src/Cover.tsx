@@ -11,10 +11,10 @@ import {CanalTop, EverGivenTop, ExcavatorTop} from './library/Canal';
 
 const Badge: React.FC<{logo?: string}> = ({logo}) => (logo ? (
   <Img src={staticFile(logo)} style={{position: 'absolute', left: 70, top: 80, width: 150, height: 150, borderRadius: '50%',
-    boxShadow: '0 0 30px rgba(0,0,0,0.6)', border: '4px solid rgba(207,205,199,0.75)'}} />
+    boxShadow: '0 0 30px rgba(0,0,0,0.6)', border: '4px solid rgba(197,137,83,0.85)'}} />
 ) : (
   <div style={{position: 'absolute', left: 70, top: 96, fontFamily: FONT.logo, fontWeight: 800, fontSize: 40, letterSpacing: 10,
-    color: 'rgba(214,212,206,0.9)'}}>AHAF</div>
+    color: C.gold}}>NFQ</div>
 ));
 
 /** EP.001 cover: the wedged giant from above, the hourly estimate as the headline. */
@@ -59,12 +59,6 @@ export const Cover: React.FC<{slug: string; logo?: string; variant?: string}> = 
         textShadow: '0 6px 24px rgba(0,0,0,0.55)', marginTop: 10}}>لكنّ سرّه<br />ليس فيه</div>
     </div>
     <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 64% at 50% 46%, rgba(0,0,0,0) 56%, rgba(3,4,6,0.5) 100%)'}} />
-    {logo ? (
-      <Img src={staticFile(logo)} style={{position: 'absolute', left: 70, top: 80, width: 150, height: 150, borderRadius: '50%',
-        boxShadow: '0 0 30px rgba(0,0,0,0.6)', border: '4px solid rgba(207,205,199,0.75)'}} />
-    ) : (
-      <div style={{position: 'absolute', left: 70, top: 96, fontFamily: FONT.logo, fontWeight: 800, fontSize: 40, letterSpacing: 10,
-        color: 'rgba(214,212,206,0.9)'}}>AHAF</div>
-    )}
+    <Badge logo={logo} />
   </AbsoluteFill>
 );

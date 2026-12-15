@@ -333,5 +333,8 @@ export const CAST: Record<string, Outfit> = {
   mclean1955: {body: '#2F3A48', pants: '#2B3440', jacket: true, tie: '#8E2F24', hat: 'fedora', hatColor: '#5A5248', hair: 'slick', face: 'round', ears: 'big', build: 1.06},
   mclean1960s: {body: '#353D48', pants: '#2C333C', jacket: true, tie: '#B27A2A', hat: 'fedora', hatColor: '#4E4840', hair: 'slick', face: 'round', ears: 'big', build: 1.1},
   // Keith Tantlinger: no verified likeness reference was reachable; drawn as a period engineer, named by the label.
+  // generic present-day roles (no real person): EP.001
+  executive: {body: '#55687C', pants: '#2F3742', jacket: true, tie: '#A1734B', hair: 'short', hairColor: '#2B2420', face: 'oval', skin: '#C99A78'},
+  shopper: {body: '#7C5A44', pants: '#39404A', hair: 'short', hairColor: '#3A2B22', face: 'round', skin: '#DDB08A'},
   engineer: {body: '#ECE6D8', pants: '#3E4652', tie: '#2C5D6E', hair: 'short', glasses: true, face: 'oval', skin: '#EBC7A3'},
 };

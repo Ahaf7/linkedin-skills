@@ -1,7 +1,10 @@
-// AHAF visual identity v1 (draft, awaiting the founder's approval): palette taken from the channel logo
-// (black field, silver rim and wordmark, ice-blue glow, warm amber light). One place for colours and fonts.
+// Colours and fonts for every scene. Brand accents come from brand.ts (نَفَقْ | NFQ, official identity 2026-12-15);
+// the documentary colours (sea, sky, steel, paper...) stay natural: the identity never turns every scene gold.
 import {loadFont} from '@remotion/fonts';
 import {staticFile} from 'remotion';
+import {BRAND} from './brand';
+
+const B = BRAND.color;
 
 export const C = {
   ink: '#1B1A17',
@@ -9,13 +12,17 @@ export const C = {
   paperShade: '#E2D5BA',
   noir: '#0A0E13',
   noir2: '#18222C',
-  black: '#050608', // logo field
-  silver: '#CFCDC7', // logo rim and wordmark
-  silverDim: '#8D8B86',
-  ice: '#A2B8C4', // logo glow (question mark, network)
-  glow: '#E8C98A', // warm light under the wordmark
-  amber: '#E0A43A', // brand accent
-  amberSoft: '#F3D49A',
+  black: '#050608',
+  silver: '#E8DDCB', // light warm neutral for labels (parchment, dimmed)
+  silverDim: '#A89C8B', // secondary labels, sources
+  ice: '#A2B8C4', // cool data colour: second series, alternatives (contrast with the bronze-gold lead)
+  glow: B.lamp, // headline numbers, titles
+  amber: B.bronzeLit, // brand accent: underlines, routes, highlights
+  amberSoft: B.amber,
+  bronze: B.bronze,
+  gold: B.gold,
+  parchment: B.parchment,
+  charcoal: B.charcoal,
   rust: '#B4472D',
   rustDark: '#7E2E1D',
   steel: '#5F7A88',

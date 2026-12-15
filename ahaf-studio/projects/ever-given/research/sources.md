@@ -25,3 +25,30 @@
   - كل مشاهد الحادثة إعادة بناء توضيحية مرسومة، لا تسجيل حقيقي، وموسومة بذلك.
   - تفاصيل السفينة في الرسم مأخوذة من الأوصاف الموثّقة (انظر `docs/visual-references.md`).
 - **مصادر لم ندرجها:** موسوعات ظهرت في نتائج البحث (Wikipedia وغيرها). لم نعتمد عليها مصدرًا، واكتفينا بالمصادر الأولية والمتخصصة أعلاه.
+
+## الروابط (كما ظهرت في نتائج البحث التي اعتمدنا عليها؛ للوثائقي المطوّل)
+- **S1** gCaptain / Lloyd's List:
+  - https://gcaptain.com/the-9-6-billion-a-day-price-of-a-suez-stuck-ship/
+  - https://gcaptain.com/grounded-mega-ship-blocking-suez-canal-in-both-directions/
+  - https://gcaptain.com/blocked-suez-forces-ships-to-look-at-long-trip-around-africa/
+  - https://gcaptain.com/suez-canal-closure-deepens-global-container-crunch/
+- **S2** Allianz Research، ‏26 مارس 2021: https://www.allianz.com/en/economic_research/insights/publications/specials_fmo/2021_03_26_SupplyChainDisruption.html
+- **S3** UNCTAD:
+  - https://unctad.org/publication/review-maritime-transport-2021
+  - https://unctad.org/topic/transport-and-trade-logistics/review-of-maritime-transport
+- **S4** بيان Boskalis/SMIT عبر gCaptain: https://gcaptain.com/ever-given-salvage-successful-boskalis-smit-statement/
+- **S5** Gerson (Springer): https://link.springer.com/chapter/10.1007/978-3-031-15670-0_12
+- **S6** ITF/OECD:
+  - https://www.itf-oecd.org/impact-mega-ships
+  - https://www.itf-oecd.org/sites/default/files/docs/15cspa_mega-ships.pdf
+- **S7** هيئة قناة السويس:
+  - https://www.suezcanal.gov.eg/English/MediaCenter/News/Pages/Navigation_new25-03-2021.aspx
+  - https://www.suezcanal.gov.eg/English/MediaCenter/News/Pages/nav_29-03-2021.aspx
+  - https://www.suezcanal.gov.eg/English/MediaCenter/News/Pages/31-3-2021.aspx
+- **S8** جامعة غوتنبرغ: https://www.gu.se/en/news/the-cost-of-the-suez-canal-blockage
+- **S9** AP عبر WJLA وKOMO:
+  - https://wjla.com/news/nation-world/massive-cargo-ship-becomes-wedged-blocks-egypts-suez-canal-03-24-2021
+  - https://wjla.com/news/nation-world/ship-stuck-suez-canal
+  - https://komonews.com/news/nation-world/ship-stuck-suez-canal
+
+**مصادر اقترحها المؤسس ولم نستطع فتحها هنا:** موقعا Lloyd's List (lloydslist.com) وReuters (reuters.com) لا تسمح بهما شبكة بيئة العمل. رقم Lloyd's List وصلنا عبر gCaptain (S1). ولم نعتمد على Reuters، فلا يظهر في المراجع.

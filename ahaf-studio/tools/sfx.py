@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
+import nfqsound
 import sfxgen as g
 from sfxgen import SR, _n, _rng, band, env_curve, noise, normalize, stereo
 
@@ -129,39 +130,56 @@ def _bell(f0, dur, rng, ratio=3.5, index=2.6, decay=1.1):
     return (x * np.exp(-t / decay) * np.minimum(1, t / 0.004)).astype(np.float32)
 
 
-def ahaf_signature(dur=3.4, seed=60):
-    """AHAF sonic logo (channel identity, reuse in every outro): a soft low boom, a warm D drone and four bell
-    notes rising through a Hijaz tetrachord (D, Eb, F#, then D an octave up) into an airy shimmer. Original,
-    synthesized here; no samples."""
+def ship_engine(dur=12.0, seed=61):
+    """Big two-stroke diesel heard through the hull: a slow low throb (about 1.6 firings a second at 30-40 Hz)
+    with a soft mechanical hum. Loopable bed, felt more than heard."""
     n, rng = _n(dur), _rng(seed)
     t = _t(n)
-    out = np.zeros((n, 2), np.float32)
-    boom, _ = g.impact_soft(1.6, 58, 34, seed)
-    out[: len(boom)] += boom[:n] * 0.55
-    drone = (np.sin(2 * np.pi * 73.42 * t) + 0.5 * np.sin(2 * np.pi * 110.0 * t) + 0.25 * np.sin(2 * np.pi * 146.83 * t))
-    drone *= np.minimum(1, t / 0.5) * np.exp(-np.maximum(0, t - 0.6) / 1.4) * 0.18
-    out += stereo(drone.astype(np.float32))
-    notes = [(293.66, 0.12, -0.25, 0.9), (311.13, 0.34, 0.2, 0.9), (369.99, 0.56, -0.15, 1.0), (587.33, 0.86, 0.1, 1.9)]
-    for f0, at, pan, dec in notes:
-        b = _bell(f0, min(dur - at, 2.6), rng, decay=dec)
-        i = int(at * SR)
-        out[i:i + len(b)] += stereo(b * 0.32, pan=pan)[: n - i]
-    air = band(noise(n, "pink", rng), 2500, 10000) * env_curve(n, 0.3, 0.55) * 0.12
-    out += stereo(air.astype(np.float32))
-    ir_n = int(1.1 * SR)                              # small hall: exponentially decaying noise, FFT convolution
-    ir = (rng.standard_normal(ir_n) * np.exp(-np.arange(ir_n) / (0.32 * SR))).astype(np.float32) * 0.02
-    m = n + ir_n
-    k = 1 << (m - 1).bit_length()
-    wet = np.stack([np.fft.irfft(np.fft.rfft(out[:, c], k) * np.fft.rfft(ir, k), k)[:n] for c in (0, 1)], 1)
-    out = out + wet.astype(np.float32) * 0.6
-    fade = int(0.3 * SR)
-    out[-fade:] *= np.linspace(1, 0, fade)[:, None]
-    return normalize(out, -3), {"peak": 0.0}
+    fire = 0.55 + 0.45 * np.sin(2 * np.pi * 1.6 * t) ** 8
+    low = band(noise(n, "brown", rng), 25, 140) * fire
+    hum = (np.sin(2 * np.pi * 47 * t) + 0.4 * np.sin(2 * np.pi * 94 * t)) * 0.25
+    mech = band(noise(n, "pink", rng), 300, 1200) * 0.08 * fire
+    x = low + hum + mech
+    return normalize(stereo(x.astype(np.float32), band(noise(n, "brown", rng), 25, 140) * fire + hum + mech), -3), \
+        {"peak": 0.0, "loop": True}
+
+
+def excavator(dur=6.0, seed=62):
+    """Excavator or dredger at work: diesel chug, a rising hydraulic whine on each dig, a gravel scrape at the end
+    of the stroke. Original synthesis; no samples."""
+    n, rng = _n(dur), _rng(seed)
+    t = _t(n)
+    chug = band(noise(n, "brown", rng), 40, 260) * (0.6 + 0.4 * np.sin(2 * np.pi * 9.5 * t) ** 2)
+    cyc = (t % 2.4) / 2.4                               # one dig every 2.4 s
+    whine_f = 420 + 260 * np.clip(cyc / 0.5, 0, 1)
+    whine = np.sin(2 * np.pi * np.cumsum(whine_f) / SR) * np.clip(np.sin(np.pi * np.clip(cyc / 0.55, 0, 1)), 0, 1) * 0.12
+    scrape = band(noise(n, "pink", rng), 800, 5000) * np.clip(np.sin(np.pi * np.clip((cyc - 0.6) / 0.25, 0, 1)), 0, 1) * 0.35
+    x = chug + whine + scrape
+    e = np.minimum(1, t / 0.3) * np.minimum(1, (dur - t) / 0.4)
+    return normalize(stereo((x * e).astype(np.float32), pan=0.2), -3), {"peak": 0.0, "loop": True}
+
+
+def pulse(dur=10.0, bpm=56, seed=63):
+    """Soft cinematic pulse: rounded low thuds at a slow heartbeat tempo, no click, no tension cliché."""
+    n, rng = _n(dur), _rng(seed)
+    out = np.zeros(n, np.float32)
+    k = _n(0.6)
+    tt = _t(k)
+    hit = (np.sin(2 * np.pi * np.cumsum(48 + 22 * np.exp(-tt / 0.05)) / SR) * np.exp(-tt / 0.16)).astype(np.float32)
+    per = 60 / bpm
+    t0 = 0.1
+    while t0 < dur:
+        i = int(t0 * SR)
+        m = min(k, n - i)
+        out[i:i + m] += hit[:m]
+        t0 += per
+    return normalize(stereo(out), -3), {"peak": 0.1, "loop": True}
 
 
 SOUNDS = dict(g.GENERATORS)
 SOUNDS.update(horn=horn, stamp=stamp, pop=pop, clank=clank, buzz=buzz, tick=tick, drop=drop, slide=slide, pen=pen,
-              crowd=crowd, sting=sting, ahaf_signature=ahaf_signature)
+              crowd=crowd, sting=sting, ship_engine=ship_engine, excavator=excavator, pulse=pulse)
+SOUNDS.update(nfqsound.SOUNDS)   # NFQ sonic logo and outro soundtrack (tools/nfqsound.py)
 
 
 def make(name: str, dur: float | None = None):

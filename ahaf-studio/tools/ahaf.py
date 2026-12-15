@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AHAF production tool. Run with the studio venv (see setup.sh).
+"""NFQ (نَفَقْ) production tool (file name kept from the AHAF era). Run with the studio venv (see setup.sh).
 
   python tools/ahaf.py prep     <slug>              scene timing from the narration -> render.json
   python tools/ahaf.py render   <slug> [--preview] [--scene s03,s04] [--force]
@@ -35,7 +35,9 @@ STUDIO = Path(__file__).resolve().parent.parent
 ENGINE = STUDIO / "engine"
 SR = 48000
 DARK_MARK: set = set()  # visual types with light backgrounds (dark watermark); none since the v1 restyle
-LOGO = ENGINE / "public" / "brand" / "ahaf-logo.png"  # git-ignored: the repo is public
+BRANDDIR = ENGINE / "public" / "brand"  # git-ignored (public repo); tools/brandkit.py rebuilds the derived files
+LOGO = BRANDDIR / "nfq-identity.png"  # official NFQ identity image, unmodified
+OUTRO = BRANDDIR / "nfq-outro-1080p.mp4"  # 1080p mezzanine of the official outro (picture unchanged, no audio)
 SFX_DB = {"sea": -27, "wind": -30, "crowd": -27, "clock": -24, "footsteps": -26, "horn": -20, "impact_soft": -12,
           "riser": -22, "whoosh": -20, "pop": -20, "page_turn": -20, "pen": -24, "clank": -18, "tick": -20,
           "drop": -16, "stamp": -14, "slide": -20, "buzz": -24, "sting": -12}
@@ -92,10 +94,12 @@ def prep(slug):
             "scenes": scenes}
     pub = ENGINE / "public" / "projects" / slug
     pub.mkdir(parents=True, exist_ok=True)
-    if LOGO.exists():
-        data["brand"] = {"logo": "brand/" + LOGO.name}
-    else:
-        print("prep: brand logo not found (engine/public/brand/ahaf-logo.png): outro falls back to the wordmark")
+    brand = {k: "brand/" + v.name for k, v in (("logo", LOGO), ("outro", OUTRO)) if v.exists()}
+    if brand:
+        data["brand"] = brand
+    if len(brand) < 2:
+        print("prep: NFQ brand files missing in engine/public/brand/ (copy the two originals there, then run "
+              "tools/brandkit.py): outro and watermark fall back to lettering")
     if (pdir / "out" / "mix.wav").exists():
         shutil.copy(pdir / "out" / "mix.wav", pub / "mix.wav")
         data["audio"] = f"projects/{slug}/mix.wav"
@@ -108,7 +112,7 @@ def prep(slug):
 def engine_hash():
     h = hashlib.sha1()
     files = sorted((ENGINE / "src").rglob("*")) + sorted((ENGINE / "public" / "textures").glob("*")) + \
-        sorted((ENGINE / "public" / "fonts").glob("*")) + sorted((ENGINE / "public" / "brand").glob("*")) + \
+        sorted((ENGINE / "public" / "fonts").glob("*")) + [LOGO, OUTRO] + \
         [ENGINE / "package.json", ENGINE / "render.mjs"]
     for f in files:
         if f.is_file():
@@ -232,7 +236,9 @@ def mix(slug):
         for e in ps.get("sfx", []):
             cue = s["cues"][min(e.get("cue", 0), len(s["cues"]) - 1)]
             off = e.get("off", 0)
-            if isinstance(off, str) and off.startswith("end"):
+            if e.get("anchor") == "scene":                # locked to the scene start (e.g. the outro soundtrack)
+                at = float(off)
+            elif isinstance(off, str) and off.startswith("end"):
                 at = cue["end"] / fps + float(off[3:] or 0)
             else:
                 at = cue["start"] / fps + float(off)
@@ -325,6 +331,12 @@ def qc(slug, preview=False):
     bd = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mp4), "-vf", "blackdetect=d=0.4:pix_th=0.06", "-an", "-f", "null", "-"],
                         capture_output=True, text=True).stderr
     blacks = re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", bd)
+    # the official NFQ outro fades in from and out to black by design: those fades are not gaps
+    rj = ENGINE / "public" / "projects" / slug / "render.json"
+    if rj.exists():
+        R = json.loads(rj.read_text())
+        spans = [(s["from"] / R["fps"], (s["from"] + s["dur"]) / R["fps"]) for s in R["scenes"] if s["visual"] == "outro"]
+        blacks = [b for b in blacks if not any(a - 0.1 <= float(b[0]) and float(b[1]) <= e + 0.1 for a, e in spans)]
     sd = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mp4), "-af", "silencedetect=n=-45dB:d=1.2", "-vn", "-f", "null", "-"],
                         capture_output=True, text=True).stderr
     silences = re.findall(r"silence_start: ([\d.]+)", sd)

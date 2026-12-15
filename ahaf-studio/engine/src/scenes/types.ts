@@ -4,7 +4,7 @@ export type SceneProps = {
   cues: Cue[]; // phrase timings (frames, relative to the scene start)
   dur: number; // scene length in frames
   onscreen?: {text: string; cue?: number}[]; // documentation of on-screen text (drawn by the scene component)
-  brand?: {logo?: string}; // channel logo, when the brand files are present
+  brand?: {logo?: string; outro?: string}; // official logo and outro, when the git-ignored brand files are present
 };
 
 /** Start frame of phrase i (falls back to an even spread when timings are missing). */

@@ -1,6 +1,8 @@
 // Scenes s09–s12: the irony, the legacy, the question, the outro.
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
+import {Video} from '@remotion/media';
+import {BRAND} from '../brand';
 import {C, FONT} from '../theme';
 import {draw, easeOut, fadeIn, pop, tw} from '../lib/anim';
 import {Label, NoirBg, Svg} from '../library/Stage';
@@ -141,47 +143,36 @@ export const Cta: React.FC<SceneProps> = (p) => {
   );
 };
 
-// ------------------------------------------------------------------ s12 outro: the logo and the official slogan
+// ------------------------------------------------------------------ outro: the official NFQ outro and the slogan
+// The founder's outro video plays as delivered (no regeneration, no edits): scaled 1760 px wide and centre-cropped
+// to 1080, so the emblem is complete (about 870 px) once it settles; top and bottom feather into black. The
+// official slogan sits under it, line by line with the narration. No captions here: the slogan is the text.
 export const Outro: React.FC<SceneProps> = (p) => {
   const f = useCurrentFrame();
-  const lines = ['لكلِّ قصةٍ رواية،', 'وهنا ستجدُ رواياتٍ', 'شكّلتْ عالمَنا الحالي.'];
-  const logo = p.brand?.logo;
-  const reveal = tw(f, [0, 20], [0, 1], easeOut);
-  const sweep = tw(f, [8, 44], [-30, 130]);
-  const line = tw(f, [4, 26], [0, 1], easeOut);
-  const D = 640;
+  const {outro, logo} = p.brand ?? {};
+  const VW = 1760, VH = 990, TOP = 150;
   return (
-    <AbsoluteFill style={{background: C.black}}>
-      <AbsoluteFill style={{background: 'radial-gradient(52% 30% at 50% 31%, rgba(162,184,196,0.14) 0%, rgba(0,0,0,0) 72%)'}} />
-      {logo ? (
-        <div style={{position: 'absolute', left: 540 - D / 2, top: 280, width: D, height: D, borderRadius: '50%', overflow: 'hidden',
-          opacity: reveal, scale: String(tw(f, [0, p.dur], [1.07, 1])), boxShadow: '0 0 90px rgba(162,184,196,0.16)'}}>
-          <Img src={staticFile(logo)} style={{width: D, height: D}} />
-          <div style={{position: 'absolute', inset: 0, mixBlendMode: 'screen',
-            background: `linear-gradient(112deg, rgba(255,255,255,0) ${sweep - 16}%, rgba(230,236,240,0.24) ${sweep}%, rgba(255,255,255,0) ${sweep + 16}%)`}} />
+    <AbsoluteFill style={{background: '#000'}}>
+      {outro ? (
+        <div style={{position: 'absolute', left: 0, top: TOP, width: 1080, height: VH, overflow: 'hidden',
+          WebkitMaskImage: 'linear-gradient(180deg, rgba(0,0,0,0) 0px, #000 70px, #000 920px, rgba(0,0,0,0) 990px)'}}>
+          <Video src={staticFile(outro)} muted style={{position: 'absolute', left: (1080 - VW) / 2, top: 0, width: VW, height: VH}} />
         </div>
+      ) : logo ? (
+        <Img src={staticFile(logo)} style={{position: 'absolute', left: 160, top: 260, width: 760, height: 760, borderRadius: '50%',
+          opacity: fadeIn(f, 0, 14), scale: String(tw(f, [0, p.dur], [1.05, 1]))}} />
       ) : (
-        <div style={{position: 'absolute', top: 470, width: '100%', textAlign: 'center', opacity: fadeIn(f, 0, 10),
-          scale: String(tw(f, [0, 24], [1.08, 1], easeOut))}}>
-          <div style={{fontFamily: FONT.logo, fontWeight: 800, fontSize: 168, letterSpacing: 26, color: C.silver, paddingLeft: 26}}>AHAF</div>
-          <div style={{height: 5, width: 420 * line, margin: '6px auto 18px',
-            background: `linear-gradient(90deg, rgba(232,201,138,0), ${C.glow} 50%, rgba(232,201,138,0))`}} />
-          <div style={{fontFamily: FONT.logo, fontWeight: 600, fontSize: 34, letterSpacing: 16, color: C.silverDim, paddingLeft: 16}}>DOCUMENTARY</div>
+        <div style={{position: 'absolute', top: 520, width: '100%', textAlign: 'center', opacity: fadeIn(f, 0, 10)}}>
+          <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 170, color: C.gold}}>{BRAND.name.ar}</div>
+          <div style={{fontFamily: FONT.logo, fontWeight: 700, fontSize: 56, letterSpacing: 18, color: C.bronze, paddingLeft: 18}}>{BRAND.name.en}</div>
         </div>
       )}
-      <div style={{position: 'absolute', top: logo ? 975 : 860, width: '100%', textAlign: 'center', direction: 'rtl'}}>
-        {lines.map((t, i) => (
-          <div key={i} style={{fontFamily: FONT.arabic, fontWeight: 700, fontSize: 64, lineHeight: 1.5, color: i === 0 ? C.glow : '#E9E7E2',
-            textShadow: '0 0 18px rgba(162,184,196,0.18)',
-            opacity: fadeIn(f, at(p, i) - 2, 8), translate: `0 ${tw(f, [at(p, i) - 2, at(p, i) + 8], [16, 0])}px`}}>{t}</div>
+      <div style={{position: 'absolute', top: TOP + VH + 18, width: '100%', textAlign: 'center', direction: 'rtl'}}>
+        {BRAND.sloganLines.map((t, i) => (
+          <div key={i} style={{fontFamily: FONT.arabic, fontWeight: 700, fontSize: 58, lineHeight: 1.45, color: i === 0 ? C.glow : '#EFE6D6',
+            textShadow: '0 2px 14px rgba(0,0,0,0.8)',
+            opacity: fadeIn(f, at(p, i) - 2, 8), translate: `0 ${tw(f, [at(p, i) - 2, at(p, i) + 8], [14, 0])}px`}}>{t}</div>
         ))}
-      </div>
-      {/* channel signature, after the slogan (founder rule: «بطريقة AHAF» shown on screen) */}
-      <div style={{position: 'absolute', top: logo ? 1290 : 1180, width: '100%', textAlign: 'center', direction: 'rtl',
-        opacity: fadeIn(f, at(p, 2) + 16, 10), translate: `0 ${tw(f, [at(p, 2) + 16, at(p, 2) + 28], [12, 0])}px`}}>
-        <span style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 46, color: '#E9E7E2'}}>بطريقة </span>
-        <span style={{fontFamily: FONT.logo, fontWeight: 800, fontSize: 44, letterSpacing: 8, color: C.silver, paddingRight: 8}}>AHAF</span>
-        <div style={{height: 3, width: 300, margin: '8px auto 0', background: `linear-gradient(90deg, rgba(232,201,138,0), ${C.glow} 50%, rgba(232,201,138,0))`}} />
       </div>
     </AbsoluteFill>
   );

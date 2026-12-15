@@ -28,7 +28,7 @@
 - `ShipTop`: سفينة حاويات من الأعلى بتخطيط «الجزيرتين»، ولون البدن وعدد الصفوف والحمولة قابلة للتغيير. `EverGivenTop`: نسختها المعاد رسمها لـEver Given.
 - `CanalTop`: قناة في الصحراء من الأعلى (ضفتان، وطريق، وتموّج الماء، ومنطقة حفر حول المقدمة). `Dust`: عاصفة ترابية متحركة.
 - `TugTop` (قاطرة)، و`DredgerTop` (كرّاكة بأنبوب عائم)، و`ExcavatorTop` (حفّارة بذراع يتحرك).
-- `EverGivenSide` في `Vehicles.tsx`: منظر جانبي بالمقياس، واسم السفينة بخط AHAF، بلا شعار شركة.
+- `EverGivenSide` في `Vehicles.tsx`: منظر جانبي بالمقياس، واسم السفينة بخط Inter، بلا شعار شركة.
 
 ## سلسلة الإمداد — `library/Supply.tsx` (منذ EP.001)
 - `QuayCrane` (رافعة رصيف)، و`Warehouse`، و`Factory` (بدخان متحرك)، و`TruckModern`، و`StoreShelf` (رف بنسبة نقص)، و`DelayClock` (شارة تأخير).
@@ -39,11 +39,12 @@
 
 ## أنواع المشاهد (تُستدعى بالاسم في `project.json`)
 `object-reveal`، `crowd-labor`، `character-memory`، `lift-idea`، `blueprint`، `map-route`، `bar-compare`، `document-global`، `size-compare`، `globe-network`، `cta`، `outro`.
-ومنذ EP.001: `canal-hook`، `ship-growth`، `chokepoint-map`، `canal-grounding`، `supply-domino`، `paradox-funnel`، و`cta-question` (عام: يقرأ السؤال والخيارين من `onscreen`). والخاتمة `outro` صارت تُظهر «بطريقة AHAF».
+ومنذ EP.001: `canal-hook`، `ship-growth`، `chokepoint-map`، `canal-grounding`، `supply-domino`، `paradox-funnel`، و`cta-question` (عام: يقرأ السؤال والخيارين من `onscreen`). والخاتمة `outro` تشغّل الخاتمة الرسمية نَفَقْ كما هي، والشعار الرسمي تحتها (`docs/brand.md`).
 
 ## الصوت والأدوات
 - `tools/voice.py`: الراوي (Audar TTS محليًا، مجانًا)، وتقييم كل جملة بـWhisper، وذاكرة مؤقتة لكل جملة، وتحكم بالسرعة.
 - `lexicon/pronunciation.json`: نطق الأسماء، وتصحيح ما يسمعه Whisper خطأً (`asr_alias`).
 - `tools/sfx.py` و`tools/sfxgen.py`: مؤثرات صوتية مولّدة بالكود (بوق، ختم، نقرة، ارتطام حديد، عدّاد، ضجيج ميناء، ختام…) بلا أي رخص.
-- **الهوية الصوتية `ahaf_signature`** (منذ EP.001): ارتطام منخفض ناعم، ونغمة D دافئة، وأربع نغمات جرس صاعدة على مقام الحجاز (D وEb وF# ثم D أعلى بأوكتاف)، تنتهي بلمعة هوائية. مدتها 3.4 ثانية، مولّدة بالكود. تُستعمل في خاتمة كل فيديو.
+- **الهوية الصوتية لنَفَقْ** (`tools/nfqsound.py` و`docs/sound.md`): الشعار الصوتي `nfq_signature` (1.8 ث) وصوت الخاتمة `nfq_outro` (6.0 ث، متزامن مع الفيديو الرسمي). كلها مولّدة بالكود وملك للقناة. حُذف `ahaf_signature` القديم.
+- `tools/brandkit.py`: يبني كل مشتقات الهوية (نسخ الخاتمة 16:9 و9:16 والقصيرة، والنسخة الوسيطة، وصور الحساب، والملفات الصوتية) من الأصلين الرسميين دون تعديلهما.
 - `tools/ahaf.py`: خط الإنتاج كاملًا (prep وrender وmix وassemble وsrt وqc وcover وdocs).

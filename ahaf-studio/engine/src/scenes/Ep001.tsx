@@ -11,13 +11,14 @@ import {CanalTop, DredgerTop, Dust, EverGivenTop, ExcavatorTop, ShipTop, TugTop}
 import {EverGivenSide, ShipIdealX, ShipModern} from '../library/Vehicles';
 import {DelayClock, Factory, QuayCrane, StoreShelf, TruckModern, Warehouse} from '../library/Supply';
 import {at, cam, SceneProps} from './types';
+import {CAST, Figure, POSES, posesAt} from '../library/Figure';
 
 type LonLat = [number, number];
 const TOP = SAFE.top + 20; // first text line below the watermark
 
 // ------------------------------------------------------------------ shared text plates
 const Plate: React.FC<{x: number; y: number; o?: number; size?: number; color?: string; latin?: boolean; anchor?: 'center' | 'right' | 'left';
-  bg?: string; children: React.ReactNode; weight?: number}> = ({x, y, o = 1, size = 44, color = C.paper, latin, anchor = 'center', bg = 'rgba(8,12,17,0.82)', children, weight}) => (
+  bg?: string; children: React.ReactNode; weight?: number}> = ({x, y, o = 1, size = 44, color = C.paper, latin, anchor = 'center', bg = 'rgba(18,16,14,0.82)', children, weight}) => (
   <div style={{position: 'absolute', left: x, top: y, opacity: o,
     translate: anchor === 'center' ? '-50% 0' : anchor === 'right' ? '-100% 0' : '0 0',
     background: bg, padding: `${size * 0.18}px ${size * 0.45}px ${size * 0.26}px`, borderRadius: 14, whiteSpace: 'nowrap',
@@ -28,7 +29,7 @@ const Plate: React.FC<{x: number; y: number; o?: number; size?: number; color?: 
 /** "Illustration" tag (policy: a drawn reconstruction is never presented as footage). Top-right, inside the safe area. */
 const Tag: React.FC<{text: string; o?: number}> = ({text, o = 1}) => (
   <div style={{position: 'absolute', right: SAFE.right, top: 98, opacity: o * 0.9, direction: 'rtl', fontFamily: FONT.display,
-    fontWeight: 700, fontSize: 26, color: '#E9E4D8', background: 'rgba(8,12,17,0.7)', padding: '4px 14px 6px', borderRadius: 10,
+    fontWeight: 700, fontSize: 26, color: '#E9E4D8', background: 'rgba(18,16,14,0.7)', padding: '4px 14px 6px', borderRadius: 10,
     border: '2px solid rgba(207,205,199,0.35)'}}>{text}</div>
 );
 
@@ -44,8 +45,9 @@ const STERN: [number, number] = [2 * SX - BOW[0], 2 * SY - BOW[1]];
 export const CanalHook: React.FC<SceneProps> = (p) => {
   const f = useCurrentFrame();
   const c1 = at(p, 1), c2 = at(p, 2), c4 = at(p, 4);
-  const z = keys(f, [[0, 3.6], [72, 1.06], [p.dur, 0.98]], easeOut);
-  const fx = keys(f, [[0, 600], [72, 540]], easeOut), fy = keys(f, [[0, 760], [72, 860]], easeOut);
+  // founder brief: open on the wide aerial (the giant across the canal), then a slow push toward the ship
+  const z = keys(f, [[0, 1.0], [p.dur, 1.24]]);
+  const fx = 540, fy = keys(f, [[0, 860], [p.dur, 830]]);
   const n = Math.round(tw(f, [2, 34], [0, 400], easeOut));
   const dim = tw(f, [c4 - 4, c4 + 14], [0, 0.3]);
   return (
@@ -65,9 +67,9 @@ export const CanalHook: React.FC<SceneProps> = (p) => {
         <div style={{fontFamily: FONT.latin, fontWeight: 900, fontSize: 112, color: C.glow, letterSpacing: 2, direction: 'ltr',
           textShadow: '0 6px 24px rgba(0,0,0,0.6)'}}>{`${(n * 1e6).toLocaleString('en-US')} $`}</div>
         <div style={{display: 'inline-block', marginTop: 8, fontFamily: FONT.display, fontWeight: 700, fontSize: 64, color: C.paper,
-          direction: 'rtl', opacity: fadeIn(f, c1 - 2, 6), background: 'rgba(8,12,17,0.72)', padding: '4px 30px 10px', borderRadius: 14}}>كل ساعة</div>
+          direction: 'rtl', opacity: fadeIn(f, c1 - 2, 6), background: 'rgba(18,16,14,0.72)', padding: '4px 30px 10px', borderRadius: 14}}>كل ساعة</div>
       </div>
-      <Plate x={540} y={TOP + 270} o={fadeIn(f, c2, 8)} size={34} color="#E9E4D8">قيمة تقديرية للتجارة المتعطّلة · ليست خسائر</Plate>
+      <Plate x={540} y={TOP + 270} o={fadeIn(f, c2, 8)} size={34} color="#E9E4D8">قيمة تقديرية للتجارة المتأخرة · ليست خسائر</Plate>
       <Tag text="رسم توضيحي" o={fadeIn(f, 20, 10)} />
     </AbsoluteFill>
   );
@@ -96,10 +98,15 @@ export const ShipGrowth: React.FC<SceneProps> = (p) => {
     <AbsoluteFill>
       <NoirBg />
       <Svg>
-        <rect x={SAFE.left} y={TOP - 10} width={1080 - SAFE.left - SAFE.right} height={330} rx={22} fill="rgba(8,12,17,0.6)" stroke="rgba(162,184,196,0.25)" strokeWidth={2} />
+        <rect x={SAFE.left} y={TOP - 10} width={1080 - SAFE.left - SAFE.right} height={330} rx={22} fill="rgba(18,16,14,0.6)" stroke="rgba(197,137,83,0.25)" strokeWidth={2} />
         {arrow(700, true, c1, C.green)}
         {arrow(300, false, c2, C.amber)}
-        {[600, 860, 1140].map((y) => <line key={y} x1={X0 - 20} x2={1000} y1={y + 2} y2={y + 2} stroke="rgba(162,184,196,0.35)" strokeWidth={3} />)}
+        <g opacity={fadeIn(f, 2, 8)}>
+          <Figure f={f} x={540} y={TOP + 308} scale={0.6} seed="exec" outfit={CAST.executive} facing={f < c2 ? 1 : -1}
+            pose={posesAt(f, [[0, POSES.stand], [8, POSES.present], [c1, POSES.point], [c2 - 2, POSES.present], [c2 + 4, POSES.point], [c3, POSES.hips]])}
+            expr={f < c3 ? 'talk' : 'thinking'} look={f < c2 ? 0.3 : -0.3} />
+        </g>
+        {[600, 860, 1140].map((y) => <line key={y} x1={X0 - 20} x2={1000} y1={y + 2} y2={y + 2} stroke="rgba(197,137,83,0.35)" strokeWidth={3} />)}
         {row(600, c1 - 4, <ShipIdealX L={160 * K} />)}
         {row(860, c1 + 8, <ShipModern L={300 * K} tiers={6} seed="gen2" />)}
         {row(1140, c3, <EverGivenSide L={400 * K} reveal={tw(f, [c3 + 6, c5 + 8], [0.25, 1])} />)}
@@ -155,7 +162,7 @@ export const ChokepointMap: React.FC<SceneProps> = (p) => {
     const s = toScreen(P(ll));
     const w = text.length * 16 + 26; // keep the whole plate inside the safe area
     const x = Math.max(SAFE.left + w / 2, Math.min(1080 - SAFE.right - w / 2, s[0]));
-    return <Plate x={x} y={s[1] + dy} o={o} size={26} latin color="#E9E4D8" bg="rgba(8,12,17,0.7)">{text}</Plate>;
+    return <Plate x={x} y={s[1] + dy} o={o} size={26} latin color="#E9E4D8" bg="rgba(18,16,14,0.7)">{text}</Plate>;
   };
   const cont = (ll: LonLat, text: string) => {
     const s = toScreen(P(ll));
@@ -273,7 +280,13 @@ const LINKS: {name: string; x: number; y: number; node: (f: number) => React.Rea
   {name: 'مستودع', x: 270, y: 330, node: () => <Warehouse />},
   {name: 'مصنع', x: 270, y: 640, node: (f) => <Factory smoke={(f % 40) / 40} />},
   {name: 'شاحنة', x: 540, y: 640, node: () => <TruckModern />},
-  {name: 'متجر', x: 810, y: 640, node: () => <StoreShelf empty={0.45} />},
+  {name: 'متجر', x: 810, y: 640, node: (f) => (
+    <g>
+      <g transform="translate(-26,0) scale(0.86)"><StoreShelf empty={0.45} /></g>
+      <Figure f={f} x={74} y={2} scale={0.36} facing={-1} seed="shop" outfit={CAST.shopper} shadow={false}
+        pose={posesAt(f, [[0, POSES.stand], [30, POSES.think], [70, POSES.shrug]])} expr="worried" look={-0.2} />
+    </g>
+  )},
 ];
 
 export const SupplyDomino: React.FC<SceneProps> = (p) => {
@@ -296,7 +309,7 @@ export const SupplyDomino: React.FC<SceneProps> = (p) => {
             const r = keys(f, [[h, 0], [h + 5, -10], [h + 14, 0]]);
             return (
               <g key={i} transform={`translate(${l.x},${l.y}) rotate(${r} 0 110) scale(${pop(f, h - 6, 10)})`}>
-                <rect x={-118} y={-20} width={236} height={230} rx={22} fill="rgba(24,34,44,0.95)" stroke="rgba(162,184,196,0.4)" strokeWidth={3} />
+                <rect x={-118} y={-20} width={236} height={230} rx={22} fill="rgba(30,27,24,0.95)" stroke="rgba(197,137,83,0.4)" strokeWidth={3} />
                 <g transform="translate(0,180)">{l.node(f)}</g>
                 <g transform="translate(92,8)" opacity={fadeIn(f, h + 6, 6)}><DelayClock s={0.8} t={(f - h) / 60} /></g>
               </g>
@@ -360,7 +373,7 @@ export const ParadoxFunnel: React.FC<SceneProps> = (p) => {
       <Svg>
         {Array.from({length: 9}).map((_, i) => {
           const pts = Array.from({length: 41}).map((__, j) => lanePt(i, j / 40));
-          return <path key={i} d={`M ${pts.map((q) => q.join(' ')).join(' L ')}`} fill="none" stroke="rgba(162,184,196,0.22)" strokeWidth={4}
+          return <path key={i} d={`M ${pts.map((q) => q.join(' ')).join(' L ')}`} fill="none" stroke="rgba(197,137,83,0.22)" strokeWidth={4}
             pathLength={1} strokeDasharray="1 1" strokeDashoffset={draw(f, 2 + i * 2, 24)} />;
         })}
         <circle cx={NECK[0]} cy={NECK[1]} r={56} fill="none" stroke={C.amber} strokeWidth={5} opacity={fadeIn(f, c2, 8)} />
@@ -383,13 +396,13 @@ export const ParadoxFunnel: React.FC<SceneProps> = (p) => {
         opacity: fadeOut(f, c3 + 2, 8)}}>
         {['سفن أكبر', 'طرق أقصر', 'كلفة أقل'].map((t, i) => (
           <div key={t} style={{opacity: fadeIn(f, c1 + i * 6, 6), fontFamily: FONT.display, fontWeight: 700, fontSize: 36, color: C.paper,
-            background: 'rgba(24,34,44,0.95)', border: `3px solid ${C.green}`, padding: '6px 22px 10px', borderRadius: 30}}>{t}</div>
+            background: 'rgba(30,27,24,0.95)', border: `3px solid ${C.green}`, padding: '6px 22px 10px', borderRadius: 30}}>{t}</div>
         ))}
       </div>
-      <Plate x={470} y={NECK[1] - 30} o={fadeIn(f, c2 + 6, 8)} size={34} anchor="right" color={C.amber} bg="rgba(8,12,17,0.85)">ممرات قليلة</Plate>
+      <Plate x={470} y={NECK[1] - 30} o={fadeIn(f, c2 + 6, 8)} size={34} anchor="right" color={C.amber} bg="rgba(18,16,14,0.85)">ممرات قليلة</Plate>
       {/* the balance end labels sit under each end, clear of the beam */}
-      <Plate x={540 + 300 * Math.cos((tilt * Math.PI) / 180)} y={TOP + 190 - 300 * Math.sin((tilt * Math.PI) / 180) + 30} o={fadeIn(f, c3 + 4, 8)} size={36} color={C.green} bg="rgba(8,12,17,0.85)">كفاءة</Plate>
-      <Plate x={540 - 300 * Math.cos((tilt * Math.PI) / 180)} y={TOP + 190 + 300 * Math.sin((tilt * Math.PI) / 180) + 30} o={fadeIn(f, c3 + 4, 8)} size={36} color="#F08A6A" bg="rgba(8,12,17,0.85)">هشاشة</Plate>
+      <Plate x={540 + 300 * Math.cos((tilt * Math.PI) / 180)} y={TOP + 190 - 300 * Math.sin((tilt * Math.PI) / 180) + 30} o={fadeIn(f, c3 + 4, 8)} size={36} color={C.green} bg="rgba(18,16,14,0.85)">كفاءة</Plate>
+      <Plate x={540 - 300 * Math.cos((tilt * Math.PI) / 180)} y={TOP + 190 + 300 * Math.sin((tilt * Math.PI) / 180) + 30} o={fadeIn(f, c3 + 4, 8)} size={36} color="#F08A6A" bg="rgba(18,16,14,0.85)">هشاشة</Plate>
     </AbsoluteFill>
   );
 };
@@ -435,7 +448,7 @@ export const CtaQuestion: React.FC<SceneProps> = (p) => {
       {opt(1, TOP + 150, C.green)}
       {opt(2, TOP + 290, C.red)}
       <Plate x={540} y={790} o={fadeIn(f, at(p, 3) + 4, 6)} size={36}>اكتبوا رأيكم في التعليقات</Plate>
-      <Plate x={540} y={890} o={fadeIn(f, t(3), 8)} size={40} color={C.paper} bg="rgba(24,34,44,0.95)">{txt(3)}</Plate>
+      <Plate x={540} y={890} o={fadeIn(f, t(3), 8)} size={40} color={C.paper} bg="rgba(30,27,24,0.95)">{txt(3)}</Plate>
       <Plate x={540} y={1180} o={fadeIn(f, t(4) + 10, 6)} size={30} color={C.silver} bg="rgba(0,0,0,0)">{txt(4)}</Plate>
     </AbsoluteFill>
   );

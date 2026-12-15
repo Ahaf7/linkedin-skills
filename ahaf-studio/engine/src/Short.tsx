@@ -36,7 +36,7 @@ export type RenderScene = {
   id: string; visual: string; from: number; dur: number; cues: Cue[];
   onscreen?: {text: string; cue?: number}[]; captions: boolean; watermark: boolean; darkMark?: boolean;
 };
-export type Brand = {logo?: string}; // logo path in public/ (git-ignored brand files; absent on a fresh clone)
+export type Brand = {logo?: string; outro?: string}; // paths in public/ (git-ignored brand files; absent on a fresh clone)
 export type RenderData = {slug: string; fps: number; width: number; height: number; total: number; audio?: string; brand?: Brand; scenes: RenderScene[]};
 
 export const SceneView: React.FC<{s: RenderScene; brand?: Brand}> = ({s, brand}) => {
@@ -47,7 +47,7 @@ export const SceneView: React.FC<{s: RenderScene; brand?: Brand}> = ({s, brand})
       <Grade dur={s.dur} drift={s.visual !== 'outro'}>
         <Comp cues={s.cues} dur={s.dur} onscreen={s.onscreen} brand={brand} />
       </Grade>
-      {s.watermark && <Watermark dark={s.darkMark} />}
+      {s.watermark && <Watermark dark={s.darkMark} logo={brand?.logo} />}
       {s.captions && <Captions cues={s.cues} />}
     </AbsoluteFill>
   );

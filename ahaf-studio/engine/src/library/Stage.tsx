@@ -40,8 +40,8 @@ export const NoirBg: React.FC<{grid?: boolean}> = ({grid = true}) => (
   <AbsoluteFill style={{background: `radial-gradient(120% 80% at 50% 35%, ${C.noir2} 0%, ${C.noir} 70%)`}}>
     {grid && (
       <Svg>
-        {Array.from({length: 13}).map((_, i) => <line key={'v' + i} x1={i * 90} x2={i * 90} y1={0} y2={H} stroke="rgba(162,184,196,0.045)" strokeWidth={2} />)}
-        {Array.from({length: 22}).map((_, i) => <line key={'h' + i} y1={i * 90} y2={i * 90} x1={0} x2={W} stroke="rgba(162,184,196,0.045)" strokeWidth={2} />)}
+        {Array.from({length: 13}).map((_, i) => <line key={'v' + i} x1={i * 90} x2={i * 90} y1={0} y2={H} stroke="rgba(197,137,83,0.045)" strokeWidth={2} />)}
+        {Array.from({length: 22}).map((_, i) => <line key={'h' + i} y1={i * 90} y2={i * 90} x1={0} x2={W} stroke="rgba(197,137,83,0.045)" strokeWidth={2} />)}
       </Svg>
     )}
     <Texture name="grain" opacity={0.5} blend="screen" />
@@ -124,20 +124,22 @@ export const Captions: React.FC<{cues: Cue[]; y?: number}> = ({cues, y = 1265}) 
     <div style={{position: 'absolute', left: SAFE.left, right: SAFE.right, top: y, display: 'flex', justifyContent: 'center', opacity: o}}>
       <div style={{
         direction: 'rtl', textAlign: 'center', fontFamily: FONT.arabic, fontWeight: 700, fontSize: 60, lineHeight: 1.45,
-        color: '#FFF8EA', background: 'rgba(14,18,24,0.74)', padding: '10px 30px 16px', borderRadius: 18, maxWidth: 860,
+        color: '#FFF8EA', background: 'rgba(18,16,14,0.78)', padding: '10px 30px 16px', borderRadius: 18, maxWidth: 860,
         textWrap: 'balance',
       } as React.CSSProperties}>{cur.text}</div>
     </div>
   );
 };
 
-/** Small AHAF watermark, top-left, inside the safe area: silver wordmark over a warm glow line (as in the logo). */
-export const Watermark: React.FC<{dark?: boolean}> = ({dark}) => (
-  <div style={{position: 'absolute', left: SAFE.left, top: 96}}>
-    <div style={{fontFamily: FONT.logo, fontWeight: 700, fontSize: 32, letterSpacing: 9,
-      color: dark ? 'rgba(38,40,44,0.62)' : 'rgba(214,212,206,0.78)', textShadow: dark ? 'none' : '0 0 14px rgba(162,184,196,0.35)'}}>AHAF</div>
-    <div style={{height: 3, width: 100, marginTop: 2, background: `linear-gradient(90deg, rgba(232,201,138,0), ${C.glow} 45%, rgba(232,201,138,0))`,
-      opacity: dark ? 0.7 : 0.9}} />
+/** NFQ watermark, top-left inside the safe area: the official emblem, small and unaltered, beside NFQ in bronze-gold.
+ * Without the git-ignored logo file it falls back to the lettering alone. */
+export const Watermark: React.FC<{dark?: boolean; logo?: string}> = ({dark, logo}) => (
+  <div style={{position: 'absolute', left: SAFE.left, top: 86, display: 'flex', alignItems: 'center', gap: 12,
+    opacity: dark ? 0.72 : 0.88}}>
+    {logo && <Img src={staticFile(logo)} style={{width: 56, height: 56, borderRadius: '50%',
+      boxShadow: '0 0 0 2px rgba(197,137,83,0.55), 0 2px 10px rgba(0,0,0,0.5)'}} />}
+    <div style={{fontFamily: FONT.logo, fontWeight: 700, fontSize: 30, letterSpacing: 7,
+      color: dark ? 'rgba(47,29,16,0.8)' : C.gold, textShadow: dark ? 'none' : '0 1px 6px rgba(0,0,0,0.6)'}}>NFQ</div>
   </div>
 );
 

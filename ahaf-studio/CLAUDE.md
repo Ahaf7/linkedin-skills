@@ -1,7 +1,9 @@
-# AHAF Studio: playbook for Claude sessions
+# NFQ Studio: playbook for Claude sessions
 
-Production system for the Arabic documentary channel «AHAF Documentary». Reply to the user in Arabic and
-keep reports short. Brand: `docs/brand.md` (v1 from the logo, draft until approved). Voice: `docs/voice.md`. Do not
+Production system for the Arabic documentary channel «نَفَقْ | NFQ» (formerly «AHAF Documentary»; the folder, CLI
+and internal font names keep the old prefix on purpose). Reply to the user in Arabic and keep reports short.
+Brand (official, approved 2026-12-15): `docs/brand.md`, single config `engine/src/brand.ts`. Sound: `docs/sound.md`.
+Voice: `docs/voice.md`. Do not
 read engine sources to make a video: `project.json` plus the CLI below are the interface.
 
 ## Make a Short (cheap path)
@@ -26,24 +28,31 @@ $PY tools/ahaf.py cover <slug>
 - Names: add once to `lexicon/pronunciation.json` (screen, voice, original, asr_alias).
 - No paid services, no publishing, no new brand assets without the user's approval.
 - Outputs (`out/`, `audio/`, `.build/`) are git-ignored; the repo is public: never commit media or keys.
-- Logo: `engine/public/brand/ahaf-logo.png` is git-ignored (public repo). Without it the outro and cover fall
-  back to the Cinzel wordmark; prep prints a warning.
+- Brand files are git-ignored (public repo): the two official originals `engine/public/brand/nfq-identity.png`
+  and `nfq-outro-v2-4k.mov` (never edit, regenerate or imitate them), and everything `python tools/brandkit.py`
+  derives from them (outro 16:9 / 9:16 / short, engine mezzanine, profile pictures, sound). Without them the
+  outro, watermark and cover fall back to lettering; prep prints a warning.
 - Any engine edit changes the engine hash and re-renders every scene (~5 min at 1080p): batch engine fixes.
 
 ## Style: High-Fidelity Stylized 2D (`docs/brand.md`)
 - People use `Figure` (real proportions, clothing, 3/4 face); never stick figures or generic symbols.
 - A real person, building, product or vehicle: find a visual reference first, extract its traits, redraw them
-  in AHAF style (no tracing, no logos, no copying). Record reference, license and what was taken in
+  in the channel style (no tracing, no logos, no copying). Record reference, license and what was taken in
   `docs/visual-references.md`; if no reference was reachable, say so there and do not claim a likeness.
 - Before any full render, review the model sheet (Still `Sheet`) and one tiled sheet of key frames.
 
 ## Founder rules (2026-12-15)
 - Every word on screen must be easy to read: no text over other text, no text over busy drawing (give it a plate
   or clear space), never under the captions band (y ≥ 1265) or outside the safe area. Check on the stills sheet.
-- Narration may use white Saudi dialect (understood everywhere); the official slogan stays in Fusha, unchanged.
+- Narration: calm, confident, mature documentary Fusha (rebrand, 2026-12-15; it replaced the earlier dialect
+  permission). No shouting, no horror delivery. Keep testing cheap ElevenLabs alternatives; buy nothing unapproved.
 - Non-Arabic names of people and places are said in English: write them in Latin letters in the narration
   (Audar code-switches) and they show in Latin in the subtitles. Add them to the lexicon with an `asr_alias`.
-- Shorts may run 30–90 s. Outro: logo, official slogan, the line «بطريقة AHAF», sonic logo `ahaf_signature`.
+- Shorts may run 30–90 s. Closing: a takeaway or a story question (vary it), a short natural like/subscribe/
+  comment call (partly visual), then the official slogan over the official NFQ outro (`visual: outro`, scene 6.0 s,
+  sfx `{"name": "nfq_outro", "anchor": "scene", "off": 0, "db": -10}`). «بطريقة نَفَقْ» only where it fits;
+  «بطريقة AHAF» is retired.
+- Thumbnails: one visual idea, one focal point, small emblem badge; never cram every identity symbol.
 
 ## Checks before delivery
 `ahaf.py qc` must PASS (1080x1920, 30 fps, H.264/AAC, 30–90 s, −14 LUFS, TP ≤ −1 dBTP, no black gaps or
