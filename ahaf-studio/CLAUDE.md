@@ -62,12 +62,12 @@ $PY tools/ahaf.py cover <slug>
 - Narration: calm, confident, mature documentary Fusha (rebrand, 2026-12-15; it replaced the earlier dialect
   permission). No shouting, no horror delivery. Unhurried, reasoning delivery (founder): `tempo` 1.0 (never above
   1.06), pauses ⏸ 0.28 / ⏸⏸ 0.6. To fit the length, cut words, never speed up: Audar speaks about 1.8 words/s, so a
-  95 s Short holds about 140 words before the closing. Deep documentary voice (founder, 2026-12-16: «أعمق صوت روائي
-  وثائقي»): project `voice.timbre` `{"method": "psola", "f0": 100, "formant": 0.98, "range": 0.95, "warmth": 3,
-  "comp": true}` deepens narrator_m1 (median ~139 → ~100 Hz) after take selection; PSOLA keeps ح خ ق clear (a
-  phase-vocoder shift blurred them). After `voice.py build`, run `voice.py check <slug>`: every phrase must read
-  back. Ta marbuta written with sukun (ةْ) is sakin: no audible h, no t (founder, 2026-12-16); `voice.py` handles
-  the spelling and keeps the take with a breath-free ending. Link beats as reasoning (فَـ، لكِنَّ، فَكَيْفَ؟، إِذَنْ).
+  95 s Short holds about 140 words before the closing. The voice is narrator_m1 as generated, with no processing:
+  the founder heard the PSOLA-deepened version (`voice.timbre`, v5) as robotic and asked for the previous voice back
+  (2026-12-16). Do not set `voice.timbre`; a deeper voice must come from the voice itself, never from processing.
+  `voice.py check <slug>` reads the final scene audio back, phrase by phrase. Ta marbuta written with sukun (ةْ) is
+  sakin: no audible h, no t (founder, 2026-12-16); `voice.py` handles the spelling and keeps the take with a
+  breath-free ending. Link beats as reasoning (فَـ، لكِنَّ، فَكَيْفَ؟، إِذَنْ).
   Keep testing cheap ElevenLabs alternatives; buy nothing unapproved.
 - Non-Arabic names of people and places are said in English: write them in Latin letters in the narration
   (Audar code-switches) and they show in Latin in the subtitles. Add them to the lexicon with an `asr_alias`.

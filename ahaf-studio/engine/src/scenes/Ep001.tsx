@@ -205,7 +205,7 @@ export const ChokepointMap: React.FC<SceneProps> = (p) => {
       <Plate x={540} y={sp[1] + 80} o={fadeIn(f, c2, 8) * fadeOut(f, c3, 8)} size={58} color={C.glow}>≈ 12%</Plate>
       <Plate x={540} y={sp[1] + 176} o={fadeIn(f, c2 + 6, 8) * fadeOut(f, c3, 8)} size={32}>من تجارة العالم · Allianz</Plate>
       <Plate x={540} y={TOP + 10} o={fadeIn(f, c3 + 6, 8)} size={42} color={C.ice}>والبديل؟</Plate>
-      <Plate x={300} y={900} o={fadeIn(f, c5, 8)} size={44} color={C.ice}>+ قرابة أسبوع</Plate>
+      <Plate x={300} y={900} o={fadeIn(f, c5, 8)} size={44} color={C.ice}>تأخير قرابة أسبوع</Plate>
       <Tag text="مسارات تقريبية" o={fadeIn(f, 6, 10)} />
     </AbsoluteFill>
   );

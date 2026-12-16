@@ -14,7 +14,7 @@ person is cloned); library/voices/audar.json holds the narrator references made 
 How it keeps cost low: every take is cached by its exact inputs, every scene by its text + voice, so editing one
 scene regenerates only that scene. Each phrase (split at the pause marks) gets N takes; Whisper reads every take
 back and the best word match wins. Pronunciation fixes live in lexicon/pronunciation.json (engine spelling only).
-The project's voice.timbre (f0, formant, range, warmth, comp) deepens the assembled scene; `check` reads it back.
+`check` reads the final scene audio back. (voice.timbre deepening exists but is rejected by the founder: unset.)
 """
 from __future__ import annotations
 
@@ -94,7 +94,9 @@ def atempo(x, tempo):
 
 
 def deepen(x, t):
-    """Deep documentary timbre (founder, 2026-12-16: «أعمق صوت روائي وثائقي»), applied to the assembled scene so the
+    """NOT IN USE: the founder heard this as robotic and asked for the previous voice back (2026-12-16, v6); keep
+    `voice.timbre` unset. Kept for the record of what was tried.
+    Deep documentary timbre (founder, 2026-12-16: «أعمق صوت روائي وثائقي»), applied to the assembled scene so the
     approved takes and their pronunciation fixes stay as they are. PSOLA (Praat "Change gender") moves only the
     voiced periods: ح خ ق and the other unvoiced consonants are kept, where a phase-vocoder shift (rubberband)
     blurred them (تزدحم heard as تزداهم, متأخرة as متأشرة). `t` = project voice.timbre: f0 (new median Hz),
