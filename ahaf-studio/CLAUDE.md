@@ -99,7 +99,8 @@ Each new video arrives with a five-line brief (topic, angle, facts or sources, a
   and word count (`script.md`) · 3 storyboard scene by scene: timing, picture, screen text, camera/animation
   (`storyboard.md`) · 4 post caption, two lines at most, ending on a discussion question · 5 pinned comment with the
   sources · 6 explicit flags of uncertain or disputed facts. 4–6: `caption` block `lines`, `sources`, `flags`,
-  `pinned_flags`, `hashtags` → `publish/caption.md`. Before delivering: understood in one viewing? stops the scroll
+  `pinned_flags`, `hashtags` → `publish/caption.md` (the hashtags sit inside the caption block, after a blank line,
+  so the founder copies caption + hashtags in one piece; founder, 2026-12-16). Before delivering: understood in one viewing? stops the scroll
   in 3 s? leaves the viewer knowing something new? If not, rewrite shorter.
 
 ## Founder rules (2026-12-15)

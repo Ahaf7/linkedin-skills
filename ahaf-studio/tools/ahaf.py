@@ -595,8 +595,9 @@ def caption_v2(pdir, P, C, cited):
         sys.exit("caption: " + "; ".join(errs) + " (founder's fixed prompt)")
     brand = (ENGINE / "src" / "brand.ts").read_text(encoding="utf-8")
     handle = re.search(r"handle: '([^']+)'", brand).group(1)
-    tags = C.get("hashtags", [])
-    post = "\n".join(lines)
+    tags = C.get("hashtags", []) + (["#Shorts"] if P.get("kind") == "short" and "#Shorts" not in C.get("hashtags", []) else [])
+    # founder (2026-12-16): the hashtags go inside the caption, after a blank line, so it is copied in one piece
+    post = "\n".join(lines) + ("\n\n" + " ".join(tags) if tags else "")
 
     def pinned(links):
         out = [C.get("pinned_intro", "المصادر:")]
@@ -615,8 +616,8 @@ def caption_v2(pdir, P, C, cited):
     md = [f"# الكابشن والتعليق المثبت: {P['title']}", "",
           f"> يُولَّد بالأمر `ahaf.py caption {P['slug']}` من كتلة `caption` في `project.json` ومن `research/sources.md` "
           "(البرومت الثابت، المخرجات 4–6). لا يُنشر إلا باعتماد المؤسس.", "",
-          f"## كابشن النشر (لكل المنصات) · سطران · {len(post)} حرفًا", "", "```text", post, "```", "",
-          f"الوسوم (خانة الوسوم أو بعد سطر فارغ، اختيارية): `{' '.join(tags + (['#Shorts'] if P.get('kind') == 'short' else []))}`",
+          f"## كابشن النشر مع الوسوم (لكل المنصات) · سطران ثم الوسوم · {len(post)} حرفًا", "",
+          "يُنسخ كما هو في خانة الوصف.", "", "```text", post, "```", "",
           f"الحساب: `{handle}`", ""]
     for k, t in pins.items():
         n, lim = len(t), PINNED_LIMITS[k]
