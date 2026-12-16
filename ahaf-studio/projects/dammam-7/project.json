@@ -12,8 +12,8 @@
  "brief": "brief.md",
  "caption": {
   "lines": [
-   "ستُّ آبارٍ مخيّبة، وشركةٌ تتساءل: هل نتوقف؟ ثم تدفقت البئر السابعة في 4 مارس 1938.",
-   "فهل كانت «بئر الخير» حظًا… أم إصرارًا؟"
+   "ستُّ آبارٍ مخيّبة، ثم بئرٌ سابعة نزلت أعمق من كل ما سبقها فتدفّق النفط في 4 مارس 1938. وخلف الاكتشاف عِلمُ الجيولوجي Max Steineke وخبرةُ دليله خميس بن رمثان العجمي، الذي يحمل حقلُ نفطٍ اسمَه اليوم.",
+   "فهل كانت «بئر الخير» حظًّا… أم إصرارًا؟"
   ],
   "pinned_intro": "مصادر الحلقة:",
   "sources": [
@@ -73,14 +73,63 @@
     "name": "AramcoWorld: «75 Facts: A Beginner's Guide to Saudi Aramco» (2008)",
     "short": "AramcoWorld",
     "url": "https://archive.aramcoworld.com/issue/200803/flash/75-facts/print.htm"
+   },
+   {
+    "id": "S11",
+    "name": "أرامكو السعودية، مجلة Elements: «The desert pioneer behind our first oil discovery» (2025)",
+    "short": "أرامكو السعودية",
+    "url": "https://www.aramco.com/en/news-media/elements-magazine/2025/the-desert-pioneer-behind-our-first-oil-discovery"
+   },
+   {
+    "id": "S12",
+    "name": "AramcoWorld: «Footsteps in al-Hasa» و«Birth of a Dream» (1984)",
+    "short": "AramcoWorld",
+    "url": [
+     "https://archive.aramcoworld.com/issue/198403/footsteps.in.al-hasa.htm",
+     "https://archive.aramcoworld.com/issue/198403/birth.of.a.dream.htm"
+    ]
+   },
+   {
+    "id": "S13",
+    "name": "سعودي بيديا: «خميس بن رمثان»",
+    "short": "سعودي بيديا",
+    "url": "https://saudipedia.com/%D8%AE%D9%85%D9%8A%D8%B3-%D8%A8%D9%86-%D8%B1%D9%85%D8%AB%D8%A7%D9%86"
+   },
+   {
+    "id": "S14",
+    "name": "الاقتصادية: «خميس بن رمثان .. دليل الصحراء لمستكشفي النفط السعودي» (2016)",
+    "short": "الاقتصادية",
+    "url": "https://www.aleqt.com/2016/06/24/article_1065011.html"
+   },
+   {
+    "id": "S15",
+    "name": "AramcoWorld: «Discovery! The Story of Aramco Then»، الفصل 6 «The Wildcatters» (1968)",
+    "short": "AramcoWorld",
+    "url": "https://archive.aramcoworld.com/issue/196806/discovery.the.story.of.aramco.then-chapter.6.the.wildcatters.htm"
+   },
+   {
+    "id": "S16",
+    "name": "أرامكو السعودية، مجلة Elements: «Aramco's historic No. 1 wells» (2025)",
+    "short": "أرامكو السعودية",
+    "url": "https://www.aramco.com/en/news-media/elements-magazine/2025/aramcos-historic-no-1-wells"
+   },
+   {
+    "id": "S17",
+    "name": "أرامكو السعودية: التقرير السنوي 2023، قسم النظرة العامة",
+    "short": "أرامكو السعودية",
+    "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2023/fy/sections/ara-2023-overview-english.pdf"
    }
   ],
   "flags": [
    "يوم الاكتشاف: 4 مارس 1938 عند أرامكو وسعودي بيديا وAAPG، و3 مارس في مجلة متقاعدي أرامكو (2018).",
+   "العمق عند الاكتشاف: نحو 1,440 م (4,727 قدمًا) عند أرامكو وAramcoWorld وواس وسعودي بيديا، و1,441 م عند AAPG.",
+   "«أعمق من كل ما سبقها»: البئر 1 عُمّقت عام 1936 إلى نحو 975 م (3,200 قدم) دون نتيجة، والبئر 7 بلغت نحو 1,440 م. لذلك صحّحنا عبارة النسخة السابقة «ضعف عمق ما قبلها»: ترد في AAPG، لكنها لا تصحّ إذا قورنت بالبئر 1.",
+   "دور خميس بن رمثان: تنسب أرامكو الاكتشاف إلى شراكة Steineke ودليله (Elements 2025، والتقرير السنوي 2023، وواس). أما قرار «احفروا أعمق» فهو قرار Steineke بحسب المصادر، ولا نقول إن خميس اختار موقع البئر أو عمقها.",
+   "بداية عمل خميس مع بعثات الشركة: شتاء 1934 في AramcoWorld وسعودي بيديا وتقرير أرامكو 2023، و1935 في مقال Elements 2025. لم نذكر السنة في الفيديو.",
+   "اسمه: «خميس» كما يُكتب في أغلب المصادر، ويذكر AramcoWorld (1984) أن الأصح «خُمَيِّس».",
    "أول ناقلة: 1 مايو 1939 من رأس تنورة، وتذكر سعودي بيديا شحنةً أسبق من ميناء الخبر في سبتمبر 1938.",
    "إجمالي إنتاج البئر: 32 أو 32.5 أو «أكثر من 32» مليون برميل بحسب المصدر، ومدة تدفقها 44 أو قرابة 45 عامًا.",
-   "سنة تسميتها «بئر الخير»: 1999 عند أرامكو وواس، و2008 في سعودي بيديا.",
-   "العمق عند الاكتشاف: 1,440 م في أغلب المصادر، و1,441 م عند AAPG."
+   "سنة تسميتها «بئر الخير»: 1999 عند أرامكو وواس، و2008 في سعودي بيديا."
   ],
   "pinned_flags": [
    "تختلف المصادر في يوم الاكتشاف: 4 مارس 1938 (أرامكو، سعودي بيديا، AAPG) أو 3 مارس (مجلة متقاعدي أرامكو، 2018)."
@@ -90,6 +139,7 @@
    "#NFQ",
    "#بئر_الخير",
    "#الدمام",
+   "#خميس_بن_رمثان",
    "#تاريخ_السعودية",
    "#أرامكو",
    "#وثائقي"
@@ -184,6 +234,10 @@
     {
      "text": "1935 – 1937",
      "cue": 1
+    },
+    {
+     "text": "ستاندرد أويل أوف كاليفورنيا / Standard Oil Co. of California",
+     "cue": 1
     }
    ],
    "sfx": [
@@ -269,7 +323,11 @@
    "camera": "slow push in",
    "onscreen": [
     {
-     "text": "San Francisco · مطلع 1938",
+     "text": "سان فرانسيسكو / San Francisco",
+     "cue": 0
+    },
+    {
+     "text": "مطلع 1938",
      "cue": 0
     }
    ],
@@ -312,14 +370,110 @@
    "animation": "San Francisco head office at night, the Golden Gate (opened 1937) in the window; an empty boardroom table under one lamp, papers and a ledger; the lamp dims slightly on the question"
   },
   {
-   "characters": [],
-   "camera": "close on the field table, slow push in toward the arrow",
+   "id": "s05",
+   "role": "guide",
+   "visual": "d7-guide",
+   "narration": "لكِنَّ جيولوجِيَّها Max Steineke ⏸ كانَ قَدْ جابَ الصَّحْراءَ ⏸ مَعَ دَليلِهِ خَميسِ بْنِ رِمْثان:",
+   "pick": [
+    2
+   ],
+   "characters": [
+    "Max Steineke",
+    "Khamis bin Rimthan al-Ajmi"
+   ],
+   "camera": "wide golden-hour shot on a dune ridge, slow push-in toward the guide",
+   "background": "desert ridge, low sun behind the two men",
+   "animation": "the two men on a dune crest at golden hour, backlit (rim light, long shadows, no faces): Steineke in khaki field clothes and helmet beside his plane table and alidade, a notebook in hand; Khamis in thobe, ghutra and agal, a camel stick in his left hand; on his name his right arm rises and points to the far horizon, and a faint route of light runs from landmark to landmark across the dunes",
    "onscreen": [
     {
-     "text": "Max Steineke · كبير الجيولوجيين",
+     "text": "ماكس ستاينكي / Max Steineke",
      "cue": 0
+    },
+    {
+     "text": "خميس بن رمثان العجمي",
+     "cue": 2
     }
    ],
+   "sfx": [
+    {
+     "name": "wind",
+     "cue": 0,
+     "off": 0,
+     "len": "scene",
+     "db": -27
+    },
+    {
+     "name": "whoosh",
+     "cue": 2,
+     "off": 0.1,
+     "db": -28
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S11",
+    "S12",
+    "S13",
+    "S14",
+    "S17",
+    "S6"
+   ],
+   "assets": [
+    "guide-figure",
+    "geologist-figure",
+    "plane-table"
+   ]
+  },
+  {
+   "id": "s06",
+   "role": "guide",
+   "visual": "d7-guide-close",
+   "narration": "عِلْمٌ يَقْرَأُ الصُّخور، ⏸ وَخِبْرَةٌ تَعْرِفُ دُروبَ الأَرْض.",
+   "characters": [
+    "Max Steineke",
+    "Khamis bin Rimthan al-Ajmi"
+   ],
+   "camera": "two close inserts, top then bottom, joined by one line of light",
+   "background": "outcrop and field notebook / dunes and landmarks",
+   "animation": "split frame: top, the geologist's hand draws the bedding of a sunlit layered outcrop into his field notebook as the layers light up one by one; bottom, the guide's hand in a thobe sleeve points across the dunes and a route of light runs from landmark to landmark (a lone tree, a rock, a far hill); the two lines meet on the seam between the halves",
+   "onscreen": [],
+   "sfx": [
+    {
+     "name": "pen",
+     "cue": 0,
+     "off": 0.2,
+     "db": -24
+    },
+    {
+     "name": "wind_soft",
+     "cue": 0,
+     "off": 0,
+     "len": "scene",
+     "db": -30
+    },
+    {
+     "name": "slide",
+     "cue": 1,
+     "off": 0.1,
+     "db": -26
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S11",
+    "S12",
+    "S6"
+   ],
+   "assets": [
+    "drafting-hand",
+    "guide-hand",
+    "outcrop"
+   ]
+  },
+  {
+   "characters": [],
+   "camera": "close on the field table, slow push in toward the arrow",
+   "onscreen": [],
    "sfx": [
     {
      "name": "pen",
@@ -338,21 +492,19 @@
    "sources": [
     "S6",
     "S5",
-    "S1"
+    "S1",
+    "S8"
    ],
    "assets": [
     "drafting-hand",
     "section-sheet"
    ],
-   "id": "s05",
+   "id": "s07",
    "role": "decision",
-   "narration": "لكِنَّ جيولوجِيَّها Max Steineke ⏸ قالَ: ⏸ احْفِروا أَعْمَق.",
+   "narration": "فَلَمّا سُئِلَ Steineke ⏸ قالَ: ⏸ احْفِروا أَعْمَق.",
    "visual": "d7-geologist",
    "background": "field table",
-   "animation": "close on the geologist's field table (no face): his section sheet with the Bahrain zone outlined high and a deeper zone far below, the six marked wells on a map under it, his field helmet; his hand and pencil hover on the Bahrain zone, then draw a red arrow straight down to the deeper zone",
-   "pick": [
-    2
-   ]
+   "animation": "close on the geologist's field table (no face): his section sheet with the Bahrain zone outlined high and a deeper zone far below, the six marked wells on a map under it, his field helmet; his hand and pencil hover on the Bahrain zone, then draw a red arrow straight down to the deeper zone"
   },
   {
    "characters": [],
@@ -405,23 +557,25 @@
    ],
    "transition": "cut",
    "sources": [
-    "S6",
-    "S7",
-    "S2",
     "S1",
+    "S7",
+    "S9",
+    "S2",
+    "S6",
     "S5",
-    "S9"
+    "S15",
+    "S16"
    ],
    "assets": [
     "strata",
     "derrick-1938"
    ],
-   "id": "s06",
+   "id": "s08",
    "role": "fact-3",
-   "narration": "فَنَزَلَتِ البِئْرُ السّابِعَةُ ⏸ ضِعْفَ عُمْقِ ما قَبْلَها… ⏸ حَتّى تَدَفَّقَ النَّفْط.",
+   "narration": "فَنَزَلَتِ البِئْرُ السّابِعَةُ ⏸ أَعْمَقَ مِنْ كُلِّ ما سَبَقَها… ⏸ حَتّى تَدَفَّقَ النَّفْط.",
    "visual": "d7-strike",
    "background": "cross-section then desert",
-   "animation": "the drill of No. 7 runs past the 600 m mark, depth counter to 1,440 m, it reaches the Arab Zone (amber glow) and the oil rises up the pipe; flash cut to the surface: the 1938 derrick with dark gas blowing sideways (as in the 1938 photographs, no gusher) and the oil flowing into the flow line; date and first rate"
+   "animation": "the drill of No. 7 runs past the 600 m mark (the Bahrain zone), depth counter to 1,440 m, deeper than every earlier well, it reaches the Arab Zone (amber glow) and the oil rises up the pipe; flash cut to the surface: the 1938 derrick with dark gas blowing sideways (as in the 1938 photographs, no gusher), crew silhouettes on the rig floor, and the oil flowing into the flow line; date and first rate"
   },
   {
    "characters": [],
@@ -429,11 +583,11 @@
    "onscreen": [
     {
      "text": "1 مايو 1939 · رأس تنورة",
-     "cue": 1
+     "cue": 0
     },
     {
-     "text": "D.G. Scofield",
-     "cue": 2
+     "text": "دي. جي. سكوفيلد / D.G. Scofield",
+     "cue": 1
     }
    ],
    "sfx": [
@@ -446,19 +600,19 @@
     },
     {
      "name": "clank",
-     "cue": 1,
-     "off": 0.4,
+     "cue": 0,
+     "off": 0.9,
      "db": -22
     },
     {
      "name": "pour",
-     "cue": 2,
+     "cue": 1,
      "off": 0.2,
      "db": -26
     },
     {
      "name": "horn",
-     "cue": 2,
+     "cue": 1,
      "off": 1.0,
      "db": -26
     }
@@ -473,9 +627,9 @@
     "valve",
     "tanker-1939"
    ],
-   "id": "s07",
+   "id": "s09",
    "role": "impact",
-   "narration": "وَفي العامِ التّالي، ⏸ أَدارَ المَلِكُ عَبْدُ العَزيز ⏸ صِمامَ أَوَّلِ ناقِلَةِ نَفْطٍ سُعودِيّ.",
+   "narration": "ثُمَّ أَدارَ المَلِكُ عَبْدُ العَزيز ⏸ صِمامَ أَوَّلِ ناقِلَةِ نَفْطٍ سُعودِيّ.",
    "visual": "d7-valve",
    "background": "Ras Tanura dawn",
    "animation": "close-up of a hand in a traditional sleeve turning a large valve wheel (no face); cut to Ras Tanura at dawn: a 1930s tanker at the pier, the pipeline fills with light"
@@ -490,11 +644,11 @@
     },
     {
      "text": "أكثر من 32 مليون برميل",
-     "cue": 1
+     "cue": 0
     },
     {
      "text": "بئر الدمام رقم 7",
-     "cue": 3
+     "cue": 2
     }
    ],
    "sfx": [
@@ -513,18 +667,12 @@
     },
     {
      "name": "riser",
-     "cue": 2,
+     "cue": 1,
      "off": -0.6,
      "db": -26
-    },
-    {
-     "name": "nfq_breath",
-     "cue": 3,
-     "off": "end0.4",
-     "db": -24
     }
    ],
-   "transition": "dip to black (0.5 s) after a short held pause, under a soft breath: the story ends, then the merged outro",
+   "transition": "cut",
    "sources": [
     "S4",
     "S5",
@@ -536,30 +684,69 @@
     "derrick-1938",
     "skyline"
    ],
-   "id": "s08",
+   "id": "s10",
    "role": "today",
-   "narration": "وَمِنْ تِلْكَ البِئْر ⏸ بَدَأَ عَصْرُ النَّفْطِ ⏸ الَّذي نَعيشُهُ اليَوْم… ⏸ إِنَّها بِئْرُ الخَيْر.",
+   "narration": "وَمِنْها بَدَأَ عَصْرُ النَّفْطِ ⏸ الَّذي نَعيشُهُ اليَوْم… ⏸ إِنَّها بِئْرُ الخَيْر.",
    "visual": "d7-legacy",
    "background": "time transition",
-   "animation": "time transition: the derrick in 1938 sepia, the years run 1938 to 1982 (its producing years); dusk turns to night and a modern city (generic, no real building) grows on the horizon behind the old derrick; the well's name on its plate",
-   "hold": 0.8,
-   "fade_out": 0.5
+   "animation": "time transition: the derrick in 1938 sepia, the years run 1938 to 1982 (its producing years); dusk turns to night and a modern city (generic, no real building) grows on the horizon behind the old derrick; the well's name on its plate"
   },
   {
+   "id": "s11",
+   "role": "question",
+   "visual": "d7-question",
+   "narration": "فَهَلْ كانَتْ حَظًّا… ⏸ أَمْ إِصْرارًا؟",
    "characters": [],
-   "camera": "static",
+   "camera": "slow push toward the lone 1938 derrick",
+   "background": "desert at last light",
+   "animation": "the 1938 derrick alone at last light, slow push-in; the question in two lines, «حظًّا…» then «أم إصرارًا؟»; then a held pause and a dip to black under a soft breath: the story ends here, apart from the outro",
    "onscreen": [
     {
-     "text": "فهل كانت البئر السابعة حظًّا…\nأم إصرارًا؟",
+     "text": "فهل كانت حظًّا…\nأم إصرارًا؟",
+     "cue": 0
+    }
+   ],
+   "sfx": [
+    {
+     "name": "wind_soft",
+     "cue": 0,
+     "off": 0,
+     "len": "scene",
+     "db": -30
+    },
+    {
+     "name": "nfq_breath",
+     "cue": 1,
+     "off": "end0.4",
+     "db": -24
+    }
+   ],
+   "transition": "held pause 0.6 s, dip to black 0.5 s, sound fades: the story ends, then the outro",
+   "sources": [],
+   "assets": [
+    "derrick-1938"
+   ],
+   "hold": 0.6,
+   "fade_out": 0.5,
+   "captions": false
+  },
+  {
+   "id": "s12",
+   "role": "outro",
+   "visual": "closing-short",
+   "narration": "لِلْقِصَّةِ عُمْقٌ آخَر. ⏸ تابِعْ نَفَقْ.",
+   "characters": [],
+   "camera": "static",
+   "background": "brand: dark to light",
+   "animation": "the short outro (founder standards 2026-12-16, 4-5 s with the transition): from black a point of light opens into the official identity image (unmodified) inside a bronze ring; «للقصّةِ عُمقٌ آخر.» under it; then the follow mark: a small ⊕ ring draws itself beside «تابع نَفَق» with the handle under it, a light pulse runs through it from dark to light (halo, shine across the words); no hand, no button, no bell; fade to black",
+   "onscreen": [
+    {
+     "text": "للقصّةِ عُمقٌ آخر.",
      "cue": 0
     },
     {
-     "text": "لكلِّ قصةٍ رواية، / وهنا ستجدُ رواياتٍ / شكّلتْ عالمَنا الحالي.",
-     "cue": 2
-    },
-    {
-     "text": "+ متابعة @nfqdoc ← ✓ تمّت المتابعة",
-     "cue": 5
+     "text": "⊕ تابع نَفَق · @nfqdoc",
+     "cue": 1
     }
    ],
    "sfx": [
@@ -568,44 +755,30 @@
      "anchor": "scene",
      "off": 0,
      "len": "exact",
-     "db": -22
+     "db": -24
     },
     {
      "name": "nfq_glint",
      "anchor": "scene",
-     "off": 3.75,
-     "db": -14
+     "off": 0.1,
+     "db": -16
     },
     {
      "name": "nfq_tap_d5",
-     "cue": 5,
-     "off": 0.53,
+     "cue": 1,
+     "off": 0.45,
      "db": -17
-    },
-    {
-     "name": "nfq_chime",
-     "cue": 5,
-     "off": 0.7,
-     "db": -20
     }
    ],
    "transition": "none",
    "sources": [],
    "assets": [
     "logo-nfq",
-    "outro-nfq",
-    "follow-pill",
-    "hand"
+    "follow-mark"
    ],
-   "id": "s09",
-   "role": "closing",
-   "narration": "فَهَلْ كانَتِ البِئْرُ السّابِعَةُ حَظًّا… ⏸ أَمْ إِصْرارًا؟ ⏸⏸ لِكُلِّ قِصَّةٍ رِوايَة، ⏸ وَهُنا سَتَجِدُ رِواياتٍ ⏸ شَكَّلَتْ عالَمَنا الحالِيّ. ⏸ تابِعْ نَفَقْ.",
-   "visual": "closing-follow",
-   "background": "brand",
-   "animation": "the merged outro (founder's fixed prompt): the official outro plays unaltered with the closing question under it, then the slogan; the official identity image takes the emblem's place and settles as the badge; one request: the follow pill with the handle is tapped and turns to «تمّت المتابعة»",
-   "lead": 0.5,
-   "hold": 1.8,
-   "fade_out": 0.6,
+   "lead": 0.35,
+   "hold": 0.6,
+   "fade_out": 0.45,
    "captions": false
   }
  ]

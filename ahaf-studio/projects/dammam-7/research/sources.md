@@ -19,6 +19,13 @@
 | S8 | واس (وكالة الأنباء السعودية): «أرامكو السعودية .. قصة وطن ومسيرة خير» (spa.gov.sa) | وكالة أنباء رسمية | تسمية البئر «بئر الخير» بيد الملك عبدالله بن عبدالعزيز في زيارة أبريل 1999، حين كان وليًا للعهد |
 | S9 | AramcoWorld، «75 Facts: A Beginner's Guide to Saudi Aramco»، مارس/أبريل 2008 | مجلة الشركة | العمق 1440 م (4727 قدمًا). الناقلة D.G. Scofield أول ناقلة تُحمَّل بنفط سعودي |
 | S10 | مجلة متقاعدي أرامكو «Pleasant Days» ربيع 2018 (americas.aramco.com) | مجلة متقاعدي الشركة | **للمقارنة فقط:** تذكر 3 مارس 1938، ومعدلًا قدره 5,800 برميل يوميًا. لم نعتمد هذين الرقمين في الفيديو، وذكرناهما في تنبيه الاختلاف |
+| S11 | أرامكو السعودية، مجلة Elements: «The desert pioneer behind our first oil discovery» (2025) (aramco.com) | المصدر الرسمي للشركة | خميس بن رمثان من قبيلة العجمان، دليل بعثات الاستكشاف. «بينما كان Steineke يهتدي بالأدوات، كان رمثان يعتمد على فطرته». سُمّي حقل رمثان باسمه 1974، وتوفي 1959. وفي المقال أن مساعدته فرق الجيولوجيين بدأت 1935 |
+| S12 | AramcoWorld، «Footsteps in al-Hasa» و«Birth of a Dream»، مارس/أبريل 1984 | مجلة الشركة التاريخية | أشهر الأدلاء، من العجمان، وأول رحلة له مع الأمريكيين في شتاء 1934. لم يكن يقرأ ولا يعرف الخرائط، لكنه يعرف كل معالم الأرض. اسمه الأول على الأصح «خُمَيِّس». وكان Barger يصفه بـ«دليل الأدلاء» |
+| S13 | سعودي بيديا: «خميس بن رمثان» (saudipedia.com) | موسوعة وطنية سعودية | دليل سعودي رافق البعثة الأمريكية منذ 1934، ولُقّب «بوصلة الصحراء». عمل دليلًا للحكومة ثم للشركة حتى وفاته 1959. حقل رمثان (1974) سُمّي باسمه |
+| S14 | الاقتصادية: «خميس بن رمثان .. دليل الصحراء لمستكشفي النفط السعودي» (2016) (aleqt.com) | صحيفة سعودية | دوره دليلًا لمستكشفي النفط، وصلته بالجيولوجي ماكس ستاينكي، وتسمية حقل باسمه |
+| S15 | AramcoWorld، «Discovery! The Story of Aramco Then»، الفصل 6 «The Wildcatters» (1968) | تاريخ الشركة المنشور على حلقات | توقف العمل في البئر 1 في 4 يناير 1936، ثم عُمّقت بجهاز دوّار جُلب من البحرين، فبلغت في منتصف أبريل 1936 ما دون 3,200 قدم (975 م)، تحت طبقة البحرين المنتجة، دون نتيجة تجارية |
+| S16 | أرامكو السعودية، مجلة Elements: «Aramco's historic No. 1 wells» (2025) (aramco.com) | المصدر الرسمي للشركة | البئر 1 في الدمام حُفرت إلى ما دون 975 م (3,200 قدم) وكانت خاسرة |
+| S17 | أرامكو السعودية: التقرير السنوي 2023، قسم النظرة العامة (aramco.com) | المصدر الرسمي للشركة | خميس بن رمثان بدأ العمل مع الشركة 1934، وساعد كبير الجيولوجيين Max Steineke في اكتشاف النفط. سُمّي حقل رمثان باسمه 1974. وفيه صورة له (1955) يجرّب أداة «أليداد» المساحية |
 
 **ملاحظات للمراجِعة (سهاد):**
 - **مصدر واحد للناشر:** أغلب المصادر تابعة لأرامكو (AramcoWorld والموقع الرسمي).
@@ -28,6 +35,13 @@
   - كلمة الرئيس التنفيذي لأرامكو (2023)، وفيها أن برقية كانت في طريقها تطلب التوقف. ظهرت في البحث، لكنها من مصدر واحد، فلم نقلها في الفيديو.
   - موسوعات عامة ظهرت في نتائج البحث (Wikipedia وغيرها).
 - **صور المرجع البصري:** صور البئر سنة 1938 في Wikimedia Commons. انظر `docs/visual-references.md`.
+- **إضافات v3 (توجيه المؤسس، 2026-12-16):**
+  - S11–S17 بالطريقة نفسها: مقتطفات البحث من صفحات المصادر.
+  - المصادر الرسمية أولًا: أرامكو (S11، S16، S17) وواس (S8).
+  - ثم سعودي بيديا (S13)، والاقتصادية (S14)، وAAPG (S6).
+  - S8 (واس) تنسب الاكتشاف إلى Steineke ودليله معًا.
+  - S6 (AAPG) تذكر خميس: كان Steineke يتكلم العربية، وخميس لا يتكلم الإنجليزية.
+  - ظهرت أيضًا مقالة GeoExpro («The Emergence of the Arabian Oil Industry»)، ونصها أن البئر 7 حُفرت أعمق من غيرها. لم نعتمد عليها: S15 وS16 تكفيان.
 
 ## الروابط (كما ظهرت في نتائج البحث التي اعتمدنا عليها)
 - S1: https://archive.aramcoworld.com/issue/196301/seven.wells.of.dammam.htm
@@ -42,3 +56,10 @@
 - S8: https://spa.gov.sa/26d76d1e8bh
 - S9: https://archive.aramcoworld.com/issue/200803/flash/75-facts/print.htm
 - S10: https://americas.aramco.com/-/media/aramcoasc/creating-value/aaaj-magazine/aaaj_spring_2018.pdf
+- S11: https://www.aramco.com/en/news-media/elements-magazine/2025/the-desert-pioneer-behind-our-first-oil-discovery
+- S12: https://archive.aramcoworld.com/issue/198403/footsteps.in.al-hasa.htm ؛ https://archive.aramcoworld.com/issue/198403/birth.of.a.dream.htm
+- S13: https://saudipedia.com/%D8%AE%D9%85%D9%8A%D8%B3-%D8%A8%D9%86-%D8%B1%D9%85%D8%AB%D8%A7%D9%86
+- S14: https://www.aleqt.com/2016/06/24/article_1065011.html
+- S15: https://archive.aramcoworld.com/issue/196806/discovery.the.story.of.aramco.then-chapter.6.the.wildcatters.htm
+- S16: https://www.aramco.com/en/news-media/elements-magazine/2025/aramcos-historic-no-1-wells
+- S17: https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2023/fy/sections/ara-2023-overview-english.pdf

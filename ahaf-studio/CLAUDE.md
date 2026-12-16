@@ -49,18 +49,40 @@ $PY tools/ahaf.py cover <slug>
   service, each only with the founder's approval.
 - Before any full render, review the model sheet (Still `Sheet`) and one tiled sheet of key frames.
 
+## Founder's standing standards (2026-12-16, after EP.002 v2): they win over everything below
+Full text, verbatim, and how each item is applied: `docs/standards.md`. Apply them to every video without being asked.
+- **Outro `closing-short`, at most 5 s with the pause before it.** The story ends on its own last beat (usually the
+  video's question, its own scene, no subtitles), then `"hold": 0.6, "fade_out": 0.5` + `nfq_breath` (`end0.4`): a
+  0.4-0.7 s pause, picture and sound fading. Then: point of light → official identity image (unmodified) in a bronze
+  ring → «للقصّةِ عُمقٌ آخر.» → the follow mark (small ⊕ ring, «تابع نَفَق», `@nfqdoc` under it, one light pulse +
+  `nfq_tap_d5`). Narration `BRAND.endPhraseNarration ⏸ BRAND.endFollowNarration`, `"lead": 0.35, "hold": 0.6,
+  "fade_out": 0.45, "captions": false`. Copy `projects/dammam-7` s11 + s12. `prep`/`qc` check pause and length.
+  No hand, no button shape, no bell, no red. The slogan is in NO outro: official project definition only.
+  The 6 s official outro video does not fit the limit: not used in Shorts, never trimmed or edited.
+- **Names:** a foreign person, company or place, the first time: `NamePlate` (Arabic big, original English small
+  under it, optional role). Arabic names in Arabic only. Foreign names spoken in English (lexicon respelling when
+  the voice drops a syllable), verified with `voice.py check` before delivery. Terms with an accepted Arabic word are
+  translated.
+- **Editorial:** NFQ looks behind the known story: find the overlooked people and decisions; credit every contributor
+  by their documented role (table «من شارك في الحدث؟» in `dossier.md`); never reduce a collective achievement to one
+  person; official and original sources first; recheck every number, name and date before delivery.
+- **QC before every delivery:** the list in `docs/checklist.md` (hook, unexpected knowledge, accuracy and fairness,
+  narration and motion, translation and pronunciation, pace, identity, clear story/outro split, outro length).
+
 ## Founder's fixed prompt (2026-12-16): the standing brief for every video
-Full text, verbatim, with the founder's last amendment (which wins where they differ): `docs/malath-prompt.md`.
+Full text, verbatim, with the founder's last amendment: `docs/malath-prompt.md`. Where it differs from
+`docs/standards.md` (the outro), the standards win.
 Each new video arrives with a five-line brief (topic, angle, facts or sources, audience, exception): save it as
 `projects/<slug>/brief.md`. Do not rewrite these rules back to the founder.
 - **Length:** target 50 s, 40–60 s including the outro, never over 60. Narration at most 130 words; with Audar's calm
-  pace (about 1.6 words/s with pauses) that means about 70 story words + the outro (about 13 s with the full slogan). Too much? Narrow to one angle;
-  never speed up, never cram.
+  pace (about 1.6 words/s with pauses) that means about 80 story words + the short outro (5 words, about 4 s).
+  Too much? Narrow to one angle; never speed up, never cram.
 - **Structure:** 0–3 s hook (shocking number, paradox or question; no definition, no history preamble) · 3–12 s the
   scene or decision it started from · 12–30 s how it happened, three facts at most · 30–45 s the effect we still live
-  with today · 45–56 s the merged outro. One central idea; every sentence serves it; NFQ's angle (the small decision
+  with today · then the video's closing question, the 0.4–0.7 s pause and the short outro (≤ 5 s together, see the
+  standards above). One central idea; every sentence serves it; NFQ's angle (the small decision
   or forgotten thing that changed everything) early; link the past to today.
-- **Merged outro (visual `closing-follow`):** one sequence, no gap: the video's own closing question, then the FULL
+- **SUPERSEDED by the short outro (standards above); EP.002 v1-v2 only. Merged outro (visual `closing-follow`):** one sequence, no gap: the video's own closing question, then the FULL
   official slogan («لكلِّ قصةٍ رواية، وهنا ستجدُ رواياتٍ شكّلتْ عالمَنا الحالي.», founder 2026-12-16 after EP.002 v1
   used only its first half; same approved takes as EP.001), then ONE request, usually follow. Narration `<question>؟ ⏸⏸ BRAND.endSloganNarration ⏸ BRAND.endFollowNarration`
   (prep checks it), question text in `onscreen[0]` (`\n` between its two lines), no subtitles. Founder's example:
@@ -104,8 +126,8 @@ Each new video arrives with a five-line brief (topic, angle, facts or sources, a
   (Audar code-switches) and they show in Latin in the subtitles. Add them to the lexicon with an `asr_alias`.
 - Length: §Founder's fixed prompt (40–60 s; EP.001 keeps its 30–115 s exception in its `project.json` "qc"). The
   story's last scene gets
-  `"hold": 0.8, "fade_out": 0.5` and sfx `{"name": "nfq_breath", "cue": <last>, "off": "end0.4", "db": -24}`: a short
-  held pause, a dip to black under a soft breath, so the closing is never glued to the story.
+  `"hold": 0.6, "fade_out": 0.5` and sfx `{"name": "nfq_breath", "cue": <last>, "off": "end0.4", "db": -24}`: a held
+  pause of 0.4-0.7 s (founder standards), a dip to black under a soft breath, so the outro is never glued to the story.
 - EP.001 only (superseded by the merged outro above): ONE closing, never two (founder, 2026-12-16): the last scene is `visual: closing`, `narration` =
   `BRAND.sloganNarration` + ` ⏸⏸ ` + `BRAND.cta.narration` (prep warns if it differs), `"lead": 0.5, "hold": 1.2,
   "fade_out": 0.6`. The official outro plays unaltered with the slogan; on the reveal the official identity image
@@ -114,10 +136,11 @@ Each new video arrives with a five-line brief (topic, angle, facts or sources, a
   follow pill with the handle `BRAND.handle` turns to «تمّت المتابعة»). Subtitles cover the request only. Sound:
   the light closing set (`docs/sound.md`), copy the sfx block of `projects/ever-given` s07. `cta-engage` and
   `outro` stay for old projects only. «بطريقة نَفَقْ» only where it fits; «بطريقة AHAF» is retired.
-- Accounts: `@nfqdoc` on every platform (`BRAND.handle`): on the outro's follow pill and in `publish/caption.md`.
+- Accounts: `@nfqdoc` on every platform (`BRAND.handle`): under the outro's follow mark and in `publish/caption.md`.
 - Thumbnails: one visual idea, one focal point, small emblem badge; never cram every identity symbol.
 
 ## Checks before delivery
 `ahaf.py qc` must PASS (1080x1920, 30 fps, H.264/AAC, 40–60 s or the project's recorded "qc" exception, −14 LUFS, TP ≤ −1 dBTP, no black gaps or
-long silences; designed fades, `fade_out` and the closing, are exempt). Every number on screen must be in the
+long silences; designed fades, `fade_out` and the closing, are exempt; with `closing-short`: story-end pause 0.4–0.7 s
+and pause + outro ≤ 5 s). Then the founder's quality list in `docs/checklist.md`, answered in the production report. Every number on screen must be in the
 project's claim–evidence matrix.

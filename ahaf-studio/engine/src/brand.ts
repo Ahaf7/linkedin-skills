@@ -11,7 +11,14 @@ export const BRAND = {
   sloganNarration: 'لِكُلِّ قِصَّةٍ رِوايَة، ⏸ وَهُنا سَتَجِدُ رِواياتٍ ⏸ شَكَّلَتْ عالَمَنا الحالِيّ.',
   tagline: 'من ظلام السؤال إلى نور المعرفة.',
   signature: 'بطريقة نَفَقْ', // optional narrative signature, only where it fits
-  // the merged outro of every video from EP.002 (founder's fixed prompt, 2026-12-16, docs/malath-prompt.md): ONE
+  // the short outro of every video from EP.002 v3 (founder standards, 2026-12-16, docs/standards.md): at most 4-5 s
+  // with the transition and the follow request, after a 0.4-0.7 s pause that ends the story. Visual `closing-short`,
+  // narration endPhraseNarration ⏸ endFollowNarration (prep checks it). The slogan is no longer in any outro: it stays
+  // in the official project definition only (profile, about, brand files).
+  endPhrase: 'للقصّةِ عُمقٌ آخر.',
+  endPhraseNarration: 'لِلْقِصَّةِ عُمْقٌ آخَر.',
+  followLabel: 'تابع نَفَق', // beside the small ⊕ mark, with the handle under it
+  // SUPERSEDED by the short outro above (EP.002 v1-v2 only): the merged outro (founder's fixed prompt, 2026-12-16, docs/malath-prompt.md): ONE
   // sequence: the video's own closing question, then the slogan, then ONE request (usually follow). Founder's example:
   // «فهل كانت البئر السابعة حظًا أم إصرارًا؟ لكل قصةٍ رواية، تابع نَفَقْ.» Visual `closing-follow`; its narration is
   // <question> ⏸⏸ endSloganNarration ⏸ endFollowNarration (prep checks it). The slogan is the FULL official slogan

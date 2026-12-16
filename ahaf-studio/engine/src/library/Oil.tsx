@@ -400,3 +400,107 @@ export const Skyline: React.FC<{horizon: number; rise: number; f: number; id: st
 };
 
 export const OIL = {amber: '#D9963F', amberLit: '#F2B95E', crude: '#1A130E', sand: '#C9A77A', sandDark: '#9C7A55', sea: '#1D3B4A', ink: C.ink};
+
+// ------------------------------------------------------------------ EP.002 v3: the guide and the geologist (backlit)
+// Khamis bin Rimthan and Max Steineke in the field (founder, 2026-12-16): golden hour, the sun low behind them, so
+// they read as silhouettes with a rim of light: realistic proportions, period clothing, no faces (no photograph of
+// either is used for a likeness). References and what was taken: docs/visual-references.md (EP.002 v3).
+// Origin of every figure: the feet, on the ground line; up is -y; facing +x.
+
+/** Dark fill + a rim of warm light on the sun side (sun at the upper left by default). */
+export const Backlit: React.FC<{id: string; paths: string[]; fill?: string; rim?: string; rimW?: number; sunLeft?: boolean}> = ({
+  id, paths, fill = '#1A120C', rim = '#F2B95E', rimW = 5, sunLeft = true,
+}) => (
+  <g>
+    <defs>
+      <linearGradient id={`rg${id}`} x1={sunLeft ? '0' : '1'} y1="0" x2={sunLeft ? '0.75' : '0.25'} y2="0.55">
+        <stop offset="0" stopColor="#fff" /><stop offset="0.45" stopColor="#fff" stopOpacity={0.55} /><stop offset="1" stopColor="#fff" stopOpacity={0} />
+      </linearGradient>
+      <mask id={`rm${id}`} maskContentUnits="objectBoundingBox"><rect x={0} y={0} width={1} height={1} fill={`url(#rg${id})`} /></mask>
+    </defs>
+    {paths.map((d, i) => <path key={i} d={d} fill={fill} />)}
+    <g mask={`url(#rm${id})`}>
+      {paths.map((d, i) => <path key={i} d={d} fill="none" stroke={rim} strokeWidth={rimW} strokeLinejoin="round" />)}
+    </g>
+  </g>
+);
+
+/** Long shadow of a backlit figure, cast toward the camera (down-right). */
+export const CastShadow: React.FC<{paths: string[]; k?: number; o?: number}> = ({paths, k = 0.9, o = 0.32}) => (
+  <g transform={`matrix(1,0,${-k},-0.22,0,0)`} opacity={o}>{paths.map((d, i) => <path key={i} d={d} fill="#1A0E07" />)}</g>
+);
+
+// Khamis: thobe to the ankles, ghutra over the head and shoulders held by the agal, a camel stick in the left hand
+const KH_BODY = 'M 14 -372 C 30 -368 44 -364 50 -352 C 56 -320 58 -260 56 -200 C 58 -130 62 -60 66 -6 C 40 -1 -40 -1 -66 -6 C -62 -60 -60 -140 -58 -210 C -58 -280 -60 -330 -52 -354 C -40 -366 -26 -370 -12 -372 Z';
+const KH_HEAD = 'M 22 -394 C 26 -394 30 -398 31 -404 L 34 -410 L 40 -419 L 34 -426 C 34 -434 32 -440 30 -444 C 34 -448 34 -458 26 -466 C 14 -476 -14 -474 -26 -460 C -36 -446 -40 -420 -44 -396 C -50 -372 -58 -352 -64 -326 L -40 -330 C -30 -350 -10 -366 6 -372 C 12 -380 18 -388 22 -394 Z';
+const KH_FEET = 'M -40 -6 L -8 -6 L -4 2 L -44 2 Z M 10 -6 L 44 -6 L 50 2 L 8 2 Z';
+const KH_LARM = 'M -50 -350 C -66 -320 -72 -270 -68 -216 L -50 -210 C -48 -260 -44 -310 -38 -342 Z M -70 -222 C -74 -206 -56 -196 -48 -208 L -50 -222 Z';
+const KH_STICK = 'M -60 -230 C -66 -246 -60 -262 -48 -258 C -42 -256 -44 -246 -50 -246 L -54 -244 L -94 2 L -100 2 L -60 -230 Z';
+// the right arm in local coordinates: pivot at the shoulder, along +x (wide thobe sleeve, hand pointing)
+const KH_RARM = 'M -6 -16 C 40 -20 90 -18 128 -12 L 140 -16 L 146 8 C 100 14 40 22 -4 22 Z M 140 -12 C 152 -16 162 -16 168 -14 L 194 -16 C 198 -14 198 -10 194 -9 L 170 -6 C 166 0 154 4 144 2 Z M 156 -14 C 158 -22 164 -26 168 -22 L 164 -13 Z';
+export const KHAMIS = [KH_BODY, KH_HEAD, KH_FEET, KH_LARM, KH_STICK];
+
+/** Khamis bin Rimthan, backlit. point: right arm angle in degrees (75 = hanging, -8 = pointing at the horizon). */
+export const GuideFigure: React.FC<{id: string; point?: number; f: number}> = ({id, point = -8, f}) => {
+  const tail = 3 * Math.sin(f / 9); // the ghutra's back panel stirs in the wind
+  return (
+    <g>
+      <Backlit id={`${id}b`} paths={KHAMIS} />
+      <path d={`M -44 -396 C -52 -372 ${-60 + tail} -350 ${-68 + tail} -322 L -60 -324`} fill="none" stroke="#F2B95E" strokeWidth={3} opacity={0.7} />
+      {/* the agal: two black cords around the crown, caught by the light */}
+      <path d="M -32 -452 C -12 -464 16 -464 30 -454" fill="none" stroke="#0B0705" strokeWidth={8} />
+      <path d="M -32 -456 C -12 -468 12 -468 26 -460" fill="none" stroke="#F2B95E" strokeWidth={2} opacity={0.8} />
+      <g transform={`translate(40,-352) rotate(${point})`}><Backlit id={`${id}a`} paths={[KH_RARM]} /></g>
+    </g>
+  );
+};
+
+// Steineke: khaki field shirt and trousers, boots, a field helmet, a notebook at his chest, a geologist's hammer
+const ST_HELMET = 'M -50 -438 C -30 -446 34 -446 56 -436 C 40 -430 -34 -430 -50 -438 Z M -34 -440 C -36 -484 40 -484 40 -440 Z';
+const ST_HEAD = 'M 16 -436 L 26 -430 L 31 -420 L 25 -414 L 26 -404 C 22 -396 14 -394 6 -394 L -16 -398 C -22 -410 -24 -426 -20 -436 Z M -8 -398 L 10 -398 L 10 -376 L -8 -376 Z';
+const ST_TORSO = 'M -54 -374 C -30 -384 30 -384 52 -372 C 58 -330 54 -290 50 -250 L -48 -250 C -54 -290 -60 -330 -54 -374 Z';
+const ST_LEGS = 'M 4 -252 L 46 -252 C 44 -180 40 -110 38 -40 L 12 -40 C 10 -110 6 -180 4 -252 Z M -46 -252 L -2 -252 C -4 -180 -10 -110 -14 -40 L -42 -40 C -44 -110 -46 -180 -46 -252 Z';
+const ST_BOOTS = 'M 10 -44 L 40 -44 L 44 -12 C 60 -10 66 -4 64 2 L 8 2 Z M -44 -44 L -14 -44 L -12 2 L -54 2 C -56 -6 -50 -12 -46 -14 Z';
+const ST_RARM = 'M 34 -372 C 52 -366 60 -330 58 -292 L 82 -318 L 92 -306 L 56 -268 C 40 -280 34 -320 34 -372 Z';
+const ST_LARM = 'M -50 -370 C -66 -330 -70 -290 -66 -240 L -50 -238 C -50 -290 -46 -330 -40 -360 Z M -66 -244 C -70 -228 -52 -222 -48 -236 Z';
+const ST_TOOLS = 'M -60 -236 L -56 -236 L -58 -172 L -62 -172 Z M -76 -182 L -44 -182 L -44 -170 L -76 -170 Z M 70 -346 L 104 -330 L 92 -304 L 58 -320 Z';
+const ST_BAG = 'M -82 -292 L -48 -292 L -46 -250 L -84 -250 Z';
+export const STEINEKE = [ST_HELMET, ST_HEAD, ST_TORSO, ST_LEGS, ST_BOOTS, ST_RARM, ST_LARM, ST_TOOLS, ST_BAG];
+
+/** Max Steineke, backlit: notebook at his chest; turns his head slightly toward the guide's horizon. */
+export const GeologistFigure: React.FC<{id: string}> = ({id}) => (
+  <g>
+    <Backlit id={`${id}s`} paths={STEINEKE} />
+    <path d="M 40 -372 L -50 -264" stroke="#F2B95E" strokeWidth={2.5} opacity={0.7} />
+    {/* the notebook's pages glow a little against the sun */}
+    <path d="M 72 -342 L 100 -329 L 90 -308 L 62 -321 Z" fill="#E9C98E" opacity={0.35} />
+  </g>
+);
+
+/** Plane table and alidade on a tripod (the surface-mapping instruments of the 1930s field parties). */
+export const PLANE_TABLE = [
+  'M -62 -200 L -2 -206 L 60 -200 L 0 -192 Z',
+  'M -46 -214 L 42 -214 L 42 -208 L -46 -208 Z M -44 -230 L -38 -230 L -38 -212 L -44 -212 Z M 34 -226 L 40 -226 L 40 -212 L 34 -212 Z',
+  'M -2 -196 L 4 -196 L -40 2 L -48 2 Z M -2 -196 L 4 -196 L 44 2 L 36 2 Z M -2 -196 L 3 -196 L 8 6 L 2 6 Z',
+];
+export const PlaneTable: React.FC<{id: string}> = ({id}) => <Backlit id={`${id}p`} paths={PLANE_TABLE} rimW={3} />;
+
+/** The guide's right hand from a white thobe sleeve, index finger pointing (origin: the wrist; drawn along +x). */
+export const GuideHand: React.FC<{s?: number}> = ({s = 1}) => {
+  const ink = '#4E3220', skin = '#A87650', lit = '#C99568', dark = '#86593A';
+  return (
+    <g transform={`scale(${s})`}>
+      <path d="M -760 -78 L -40 -56 C -20 -54 -6 -46 0 -38 L 8 42 C -10 50 -30 52 -52 52 L -760 92 Z" fill="#EDE6D8" stroke="#9F9583" strokeWidth={4} />
+      {[0, 1, 2].map((i) => <path key={i} d={`M ${-620 + i * 190} ${-50 + i * 4} C ${-560 + i * 190} ${-10} ${-600 + i * 190} 40 ${-540 + i * 190} ${70 - i * 4}`}
+        stroke="#CFC5B2" strokeWidth={6} fill="none" />)}
+      <path d="M -760 -78 L -40 -56" stroke="#FFF7E6" strokeWidth={10} opacity={0.7} />
+      <path d="M -8 -44 L 4 44" stroke="#B3A994" strokeWidth={8} />
+      <path d="M 2 -34 C 22 -42 52 -40 70 -30 L 150 -30 C 160 -28 160 -16 150 -14 L 80 -12 C 86 -4 86 6 78 10 C 84 16 82 26 74 28 C 78 34 74 42 64 42 L 22 40 C 8 38 2 30 0 20 Z"
+        fill={skin} stroke={ink} strokeWidth={4} strokeLinejoin="round" />
+      <path d="M 30 -36 C 44 -56 70 -60 84 -48 C 88 -42 84 -36 76 -36 L 50 -30 Z" fill={skin} stroke={ink} strokeWidth={4} />
+      <path d="M 14 -34 C 40 -40 64 -38 76 -32 L 146 -30" stroke={lit} strokeWidth={7} fill="none" strokeLinecap="round" opacity={0.85} />
+      {[0, 1, 2].map((i) => <path key={i} d={`M ${70 + i * 2} ${-8 + i * 14} q 8 2 10 8`} stroke={dark} strokeWidth={4} fill="none" strokeLinecap="round" />)}
+      <ellipse cx={148} cy={-22} rx={6} ry={5} fill="#D9B89A" opacity={0.8} />
+    </g>
+  );
+};

@@ -8,8 +8,9 @@ import {draw, easeOut, fadeIn, fadeOut, keys, pop, tw} from '../lib/anim';
 import {Svg} from '../library/Stage';
 import {Spotlight} from '../library/Harbor';
 import {useRegion, RegionMap} from '../library/Maps';
-import {BayWindow, Derrick1938, DesertGround, DesertSky, domeY, DraftingHand, layerPath, Layer, OIL, Skyline, SleeveHand, Strata, Tanker1930s,
-  ValveWheel} from '../library/Oil';
+import {BayWindow, CastShadow, Derrick1938, DesertGround, DesertSky, domeY, DraftingHand, GeologistFigure, GuideFigure, GuideHand, KHAMIS,
+  layerPath, Layer, OIL, PLANE_TABLE, PlaneTable, Skyline, SleeveHand, STEINEKE, Strata, Tanker1930s, ValveWheel} from '../library/Oil';
+import {NamePlate} from '../library/NamePlate';
 import {at, cam, endOf, SceneProps} from './types';
 
 type LonLat = [number, number];
@@ -144,6 +145,8 @@ export const D7Map: React.FC<SceneProps> = (p) => {
       <Vignette o={0.45} />
       <Plate x={s[0] - 50} y={s[1] - 34} anchor="right" o={fadeIn(f, 12, 8)} size={46}>الدمام</Plate>
       <Plate x={540} y={TOP} o={fadeIn(f, c1, 8)} size={58} color={C.glow} latin>1935 – 1937</Plate>
+      {/* the company, in Arabic and in its original name (founder standards, 2026-12-16) */}
+      <NamePlate x={540} y={TOP + 118} o={fadeIn(f, c1 + 8, 8)} size={44} ar="ستاندرد أويل أوف كاليفورنيا" en="Standard Oil Co. of California" />
       {/* the six wells and what they gave (no legend words: the icons are drawn plainly) */}
       <div style={{position: 'absolute', top: 1060, left: SAFE.left, right: SAFE.right - 80, display: 'flex', justifyContent: 'space-between', direction: 'ltr'}}>
         {RESULTS.map((r, i) => {
@@ -240,12 +243,13 @@ export const D7Office: React.FC<SceneProps> = (p) => {
         </g>
       </Svg>
       <Vignette o={0.6} />
-      <Plate x={540} y={TOP} o={fadeIn(f, 4, 8)} size={44}><span style={{fontFamily: FONT.latin, fontWeight: 800}}>San Francisco</span> · مطلع 1938</Plate>
+      <NamePlate x={540} y={TOP} o={fadeIn(f, 4, 8)} size={48} ar="سان فرانسيسكو" en="San Francisco" />
+      <Plate x={540} y={TOP + 136} o={fadeIn(f, 10, 8)} size={36} color={C.glow}>مطلع 1938</Plate>
     </AbsoluteFill>
   );
 };
 
-// ------------------------------------------------------------------ s05 the geologist: drill deeper
+// ------------------------------------------------------------------ s07 the geologist: drill deeper
 // Close on the field table: his section sheet (the Bahrain zone high, a deeper zone far below), his hand and pencil.
 // The pencil hovers on the Bahrain zone, then draws the arrow down at «احفروا أعمق». No face.
 export const D7Geologist: React.FC<SceneProps> = (p) => {
@@ -303,17 +307,11 @@ export const D7Geologist: React.FC<SceneProps> = (p) => {
         </g>
       </Svg>
       <Vignette o={0.6} />
-      <div style={{position: 'absolute', top: TOP, width: '100%', display: 'flex', justifyContent: 'center', opacity: fadeIn(f, 4, 8)}}>
-        <div style={{background: 'rgba(18,16,14,0.85)', borderRadius: 14, padding: '10px 28px 14px', display: 'flex', gap: 18, alignItems: 'baseline', direction: 'rtl'}}>
-          <span style={{fontFamily: FONT.latin, fontWeight: 800, fontSize: 46, color: C.glow, direction: 'ltr'}}>Max Steineke</span>
-          <span style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 38, color: C.paper}}>· كبير الجيولوجيين</span>
-        </div>
-      </div>
     </AbsoluteFill>
   );
 };
 
-// ------------------------------------------------------------------ s06 the strike: twice as deep, then oil
+// ------------------------------------------------------------------ s08 the strike: deeper than every earlier well (1,440 m), then oil
 export const D7Strike: React.FC<SceneProps> = (p) => {
   const f = useCurrentFrame();
   const c1 = at(p, 1), c2 = at(p, 2);
@@ -376,10 +374,12 @@ export const D7Strike: React.FC<SceneProps> = (p) => {
   );
 };
 
-// ------------------------------------------------------------------ s07 the next year: the king turns the valve
+// ------------------------------------------------------------------ s09 the next year: the king turns the valve
 export const D7Valve: React.FC<SceneProps> = (p) => {
   const f = useCurrentFrame();
-  const c1 = at(p, 1), c2 = at(p, 2);
+  // two phrases (v3: «ثم أدار الملك عبد العزيز ⏸ صمام أول ناقلة…»): the wheel turns on the first, the cut on the second
+  const n = Math.max(2, p.cues.length);
+  const c1 = n >= 3 ? at(p, 1) : at(p, 0) + 6, c2 = at(p, n - 1);
   const cut = c2 - 2;
   const rot = keys(f, [[c1 - 4, 0], [cut, 75]], easeOut);
   const A = f < cut;
@@ -430,23 +430,24 @@ export const D7Valve: React.FC<SceneProps> = (p) => {
           </Svg>
           <Vignette o={0.45} />
           <Plate x={540} y={TOP} o={1} size={46}>1 مايو 1939 · رأس تنورة</Plate>
-          <Plate x={400} y={1080} o={fadeIn(f, cut + 8, 8)} size={34} latin color={C.silver}>D.G. Scofield</Plate>
+          <NamePlate x={400} y={1076} o={fadeIn(f, cut + 8, 8)} size={42} ar="دي. جي. سكوفيلد" en="D.G. Scofield" />
         </>
       )}
     </AbsoluteFill>
   );
 };
 
-// ------------------------------------------------------------------ s08 from that well, the oil age we live in
+// ------------------------------------------------------------------ s10 from that well, the oil age we live in
 // 1938 in sepia, then dusk turns to night and a modern city grows on the horizon behind the old derrick (generic,
 // no real building). Counter 1938 -> 1982 (production years, S4), «أكثر من 32 مليون برميل» (S4, S6, S7).
 export const D7Legacy: React.FC<SceneProps> = (p) => {
   const f = useCurrentFrame();
-  const c1 = at(p, 1), c2 = at(p, 2), c3 = at(p, 3);
-  const year = Math.round(1938 + 44 * tw(f, [4, c1 + 10], [0, 1]));
-  const sep = 1 - tw(f, [c2 - 4, c2 + 20], [0, 1]);
-  const city = tw(f, [c1 + 4, c2 + 30], [0, 1]);
-  const night = tw(f, [c1, c2 + 24], [0, 1]);
+  const c1 = at(p, 1), c2 = at(p, 2);
+  const year = Math.round(1938 + 44 * tw(f, [4, c1 + 4], [0, 1]));
+  const sep = 1 - tw(f, [c1 - 6, c1 + 18], [0, 1]);
+  const city = tw(f, [c1 - 8, c2 + 20], [0, 1]);
+  const night = tw(f, [c1 - 12, c2 + 10], [0, 1]);
+  const c3 = c2, p32 = at(p, 0) + 24;
   const z = keys(f, [[0, 1.12], [p.dur, 1.0]]);
   const H = 1080, DX = 790;
   return (
@@ -477,10 +478,220 @@ export const D7Legacy: React.FC<SceneProps> = (p) => {
         fontSize: 96, color: C.paper, opacity: fadeIn(f, 2, 6), textShadow: '0 4px 18px rgba(0,0,0,0.6)'}}>
         1938 – <span style={{color: C.glow}}>{year}</span>
       </div>
-      <div style={{position: 'absolute', left: 540, top: TOP + 140, translate: '-50% 0', scale: String(pop(f, c1, 10))}}>
-        <Plate x={0} y={0} o={fadeIn(f, c1, 6)} size={50} color={C.glow}>أكثر من <span style={{fontFamily: FONT.latin, fontWeight: 800}}>32</span> مليون برميل</Plate>
+      <div style={{position: 'absolute', left: 540, top: TOP + 140, translate: '-50% 0', scale: String(pop(f, p32, 10))}}>
+        <Plate x={0} y={0} o={fadeIn(f, p32, 6)} size={50} color={C.glow}>أكثر من <span style={{fontFamily: FONT.latin, fontWeight: 800}}>32</span> مليون برميل</Plate>
       </div>
       <Plate x={DX} y={500} o={fadeIn(f, c3 - 2, 8)} size={40} color={C.paper}>بئر الدمام رقم 7</Plate>
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------ s05 the geologist and his guide, in the field
+// Golden hour on a dune crest, the sun low behind them (backlit, rim light, long shadows; no faces): Steineke beside his
+// plane table and alidade, a notebook in hand; Khamis bin Rimthan in thobe, ghutra and agal, a camel stick. On his
+// name his right arm rises and points at the horizon, and a route of light runs from landmark to landmark.
+// Sources for the roles: Aramco Elements 2025, AramcoWorld 1984, Saudipedia, AAPG (research/sources.md S11-S14).
+const ROUTE: [number, number][] = [[742, 1196], [800, 1168], [848, 1146], [905, 1118], [962, 1094], [1004, 1074]];
+const along = (pts: [number, number][], t: number) => {
+  const n = pts.length - 1, u = Math.min(n - 1e-6, Math.max(0, t * n)), i = Math.floor(u), k = u - i;
+  return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k];
+};
+
+const Acacia: React.FC<{x: number; y: number; s?: number; fill?: string}> = ({x, y, s = 1, fill = '#3A2618'}) => (
+  <g transform={`translate(${x},${y}) scale(${s})`}>
+    <path d="M -3 0 L 3 0 L 2 -30 L 12 -44 L 9 -46 L 0 -36 L -9 -48 L -12 -46 L -2 -30 Z" fill={fill} />
+    <path d="M -46 -46 C -40 -62 -12 -66 0 -60 C 14 -68 44 -62 50 -46 C 30 -40 -26 -40 -46 -46 Z" fill={fill} />
+  </g>
+);
+
+export const D7Guide: React.FC<SceneProps> = (p) => {
+  const f = useCurrentFrame();
+  const c2 = at(p, 2);
+  const HZ = 1060;
+  const z = keys(f, [[0, 1.0], [p.dur, 1.08]]);
+  const fx = keys(f, [[0, 520], [p.dur, 590]]), fy = keys(f, [[0, 1010], [p.dur, 1040]]);
+  const toS = (x: number, y: number) => [(x - fx) * z + 540, (y - fy) * z + 960];
+  const ST: [number, number] = [372, 1236], KH: [number, number] = [652, 1242];
+  const point = keys(f, [[0, 74], [c2 - 2, 74], [c2 + 14, -10]], easeOut);
+  const route = tw(f, [c2 + 8, p.dur - 4], [0, 1], easeOut);
+  const st = toS(ST[0], ST[1] - 480), kh = toS(KH[0], KH[1] - 470);
+  return (
+    <AbsoluteFill style={{background: '#1C120B'}}>
+      <Svg>
+        <defs>
+          <linearGradient id="dn5" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#6B4128" /><stop offset="0.25" stopColor="#3E2416" /><stop offset="1" stopColor="#1A0F08" />
+          </linearGradient>
+          <linearGradient id="md5" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stopColor="#E9A866" /><stop offset="1" stopColor="#B9774C" />
+          </linearGradient>
+        </defs>
+        <g transform={cam(z, fx, fy)}>
+          <DesertSky id="gd" horizon={HZ} mood="dusk" sun={[214, 1004]} />
+          {/* far escarpment in the haze, then the mid dunes catching the low sun */}
+          <path d={`M -300 ${HZ} L -300 ${HZ - 40} L 60 ${HZ - 52} L 120 ${HZ - 78} L 330 ${HZ - 84} L 380 ${HZ - 56} L 640 ${HZ - 50} L 700 ${HZ - 70} L 860 ${HZ - 74} L 930 ${HZ - 46} L 1400 ${HZ - 38} L 1400 ${HZ} Z`}
+            fill="#8C5E55" opacity={0.55} />
+          <path d={`M 940 ${HZ - 4} C 970 ${HZ - 34} 1010 ${HZ - 40} 1040 ${HZ - 8} Z`} fill="#6E4636" opacity={0.8} />
+          <rect x={-300} y={HZ} width={1800} height={400} fill="url(#md5)" />
+          {[0, 1, 2, 3].map((i) => (
+            <path key={i} d={`M -300 ${HZ + 40 + i * 40} C ${100 + i * 60} ${HZ + 10 + i * 40} ${500 - i * 40} ${HZ + 70 + i * 36} 1500 ${HZ + 30 + i * 44}`}
+              stroke="rgba(120,62,30,0.35)" strokeWidth={10 + i * 4} fill="none" />
+          ))}
+          <Acacia x={846} y={1150} s={0.7} />
+          <path d="M 892 1120 C 896 1106 912 1100 924 1106 C 930 1112 930 1118 926 1122 Z" fill="#4A2C1B" />
+          {/* the route the guide reads in the land: landmark to landmark */}
+          {Array.from({length: 22}).map((_, i) => {
+            const t = i / 21;
+            if (t > route) return null;
+            const [x, y] = along(ROUTE, t);
+            return <circle key={i} cx={x} cy={y} r={3.4 - 1.4 * t} fill="#FFE2A8" opacity={0.85 * (0.5 + 0.5 * Math.sin(f / 4 - i))} />;
+          })}
+          {route > 0.98 && <circle cx={ROUTE[5][0]} cy={ROUTE[5][1]} r={10 + 3 * Math.sin(f / 3)} fill="none" stroke="#FFE2A8" strokeWidth={2} opacity={0.7} />}
+          {/* the foreground crest, in shadow toward us, its edge lit */}
+          <path d="M -300 1296 C 60 1258 260 1234 420 1236 C 560 1238 660 1244 780 1248 C 920 1254 1100 1282 1400 1330 L 1400 2300 L -300 2300 Z" fill="url(#dn5)" />
+          <path d="M -300 1296 C 60 1258 260 1234 420 1236 C 560 1238 660 1244 780 1248 C 920 1254 1100 1282 1400 1330" stroke="#F2B95E" strokeWidth={4} fill="none" opacity={0.75} />
+          {Array.from({length: 9}).map((_, i) => (
+            <path key={i} d={`M ${-200 + i * 170} ${1330 + i * 26} q 90 -10 180 0`} stroke="rgba(242,185,94,0.14)" strokeWidth={3} fill="none" />
+          ))}
+          {/* the geologist with his plane table, then the guide */}
+          <g transform={`translate(${ST[0]},${ST[1]})`}>
+            <CastShadow paths={STEINEKE} />
+            <g transform="translate(-150,0)"><CastShadow paths={PLANE_TABLE} /><PlaneTable id="g5" /></g>
+            <GeologistFigure id="g5" />
+          </g>
+          <g transform={`translate(${KH[0]},${KH[1]})`}>
+            <CastShadow paths={KHAMIS} />
+            <GuideFigure id="k5" point={point} f={f} />
+          </g>
+          {/* drifting sand in the low light */}
+          {Array.from({length: 30}).map((_, i) => {
+            const x = ((random(`ds5${i}`) * 1500 + f * (1.4 + random(`dv5${i}`))) % 1500) - 200;
+            const y = 1080 + random(`dy5${i}`) * 300 + 6 * Math.sin(f / 10 + i);
+            return <circle key={i} cx={x} cy={y} r={1.4 + random(`dr5${i}`) * 1.8} fill="#FFE2B0" opacity={0.25 + 0.3 * random(`do5${i}`)} />;
+          })}
+        </g>
+      </Svg>
+      <Vignette o={0.55} />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,6,8,0.55) 0%, rgba(5,6,8,0) 22%)'}} />
+      <NamePlate x={Math.max(290, st[0])} y={TOP + 80} o={fadeIn(f, 4, 8)} size={54} role="كبير الجيولوجيين" ar="ماكس ستاينكي" en="Max Steineke" />
+      <NamePlate x={Math.min(640, kh[0])} y={TOP + 300} o={fadeIn(f, c2, 8)} size={54} role="الدليل" ar="خميس بن رمثان العجمي" />
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------ s06 science that reads the rocks, know-how that reads the land
+// Split frame. Top: the geologist's hand draws the bedding of a sunlit outcrop into his field notebook as the layers
+// light up. Bottom: the guide's hand points across the dunes and a route of light runs from landmark to landmark.
+// The two halves are joined by one line of light at the end.
+const BEDS = [232, 300, 352, 436, 494, 566]; // bedding lines on the outcrop (y at x = 0)
+const NB = {x: 560, y: 640, w: 420, h: 240}; // notebook page (top panel)
+
+export const D7GuideClose: React.FC<SceneProps> = (p) => {
+  const f = useCurrentFrame();
+  const c1 = at(p, 1);
+  const SEAM = 905;
+  const sketch = tw(f, [4, c1 - 2], [0, 1]);
+  const lines = BEDS.length - 1;
+  const li = Math.min(lines - 1, Math.floor(sketch * lines)), lk = sketch * lines - li;
+  const tip: [number, number] = [NB.x + 30 + (NB.w - 60) * (sketch >= 1 ? 1 : lk), NB.y + 34 + li * 40];
+  const route = tw(f, [c1 + 4, p.dur - 16], [0, 1], easeOut);
+  const join = tw(f, [p.dur - 20, p.dur - 6], [0, 1]);
+  const zt = keys(f, [[0, 1.0], [p.dur, 1.06]]), zb = keys(f, [[0, 1.06], [p.dur, 1.0]]);
+  const RT: [number, number][] = [[470, 1392], [560, 1300], [640, 1236], [760, 1226], [860, 1210], [940, 1196]];
+  return (
+    <AbsoluteFill style={{background: '#120C08'}}>
+      <Svg>
+        <defs>
+          <clipPath id="cp6t"><rect x={0} y={0} width={1080} height={SEAM} /></clipPath>
+          <clipPath id="cp6b"><rect x={0} y={SEAM} width={1080} height={1920 - SEAM} /></clipPath>
+          <linearGradient id="sk6" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#3B2A3C" /><stop offset="1" stopColor="#E7A262" /></linearGradient>
+          <linearGradient id="sb6" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#4A3446" /><stop offset="0.7" stopColor="#D98C55" /><stop offset="1" stopColor="#F2B271" /></linearGradient>
+        </defs>
+        {/* top: the outcrop and the notebook */}
+        <g clipPath="url(#cp6t)">
+          <g transform={`translate(540,${SEAM / 2}) scale(${zt}) translate(-540,${-SEAM / 2})`}>
+            <rect x={-200} y={-200} width={1480} height={420} fill="url(#sk6)" />
+            <path d="M -200 210 L 80 196 L 140 176 L 420 170 L 470 186 L 760 178 L 820 160 L 1280 170 L 1280 1100 L -200 1100 Z" fill="#7E5236" />
+            {BEDS.slice(0, -1).map((y, i) => (
+              <path key={i} d={`M -200 ${y + 8} L 1280 ${y - 22} L 1280 ${BEDS[i + 1] - 22} L -200 ${BEDS[i + 1] + 8} Z`}
+                fill={['#B7804F', '#9C6A44', '#C79462', '#8E5F3E', '#B98656'][i]} opacity={0.95} />
+            ))}
+            {BEDS.map((y, i) => {
+              const k = tw(f, [4 + i * 5, 16 + i * 5], [0, 1]);
+              return <path key={i} d={`M -200 ${y + 8} L ${-200 + 1480 * k} ${y + 8 - 30 * k}`} stroke="#FFD58F" strokeWidth={4} opacity={0.85} />;
+            })}
+            <path d="M -200 600 C 200 590 600 620 1280 600 L 1280 1100 L -200 1100 Z" fill="#3A2416" />
+          </g>
+          <g transform={`rotate(-6 ${NB.x + NB.w / 2} ${NB.y + NB.h / 2})`}>
+            <rect x={NB.x + 10} y={NB.y + 14} width={NB.w} height={NB.h} fill="rgba(0,0,0,0.35)" />
+            <rect x={NB.x} y={NB.y} width={NB.w} height={NB.h} fill="#EDE2C6" stroke="#A8936A" strokeWidth={3} />
+            <line x1={NB.x + NB.w / 2} x2={NB.x + NB.w / 2} y1={NB.y} y2={NB.y + NB.h} stroke="#C8B48A" strokeWidth={3} />
+            {Array.from({length: lines}).map((_, i) => {
+              const k = i < li ? 1 : i === li ? (sketch >= 1 ? 1 : lk) : 0;
+              return <path key={i} d={`M ${NB.x + 30} ${NB.y + 34 + i * 40} L ${NB.x + 30 + (NB.w - 60) * k} ${NB.y + 34 + i * 40 - 4 * k}`}
+                stroke="#5E4A30" strokeWidth={3} />;
+            })}
+            <g transform={`translate(${tip[0]},${tip[1]})`}><DraftingHand s={0.62} /></g>
+          </g>
+        </g>
+        {/* bottom: the dunes, the landmarks, the guide's hand */}
+        <g clipPath="url(#cp6b)">
+          <g transform={`translate(540,${(SEAM + 1920) / 2}) scale(${zb}) translate(-540,${-(SEAM + 1920) / 2})`}>
+            <rect x={-200} y={SEAM - 100} width={1480} height={420} fill="url(#sb6)" />
+            <circle cx={170} cy={1182} r={52} fill="#FFF0C8" opacity={0.9} />
+            <path d="M -200 1214 C 120 1196 300 1206 520 1200 C 700 1194 860 1186 1280 1200 L 1280 2200 L -200 2200 Z" fill="#C88A55" />
+            <path d="M 880 1202 C 900 1174 950 1166 990 1196 Z" fill="#8A5636" />
+            <Acacia x={640} y={1240} s={1.05} fill="#3A2618" />
+            <path d="M 740 1236 C 744 1214 770 1206 786 1214 C 794 1222 794 1232 788 1238 Z" fill="#5A3622" />
+            {[0, 1, 2, 3].map((i) => (
+              <path key={i} d={`M -200 ${1270 + i * 70} C 200 ${1240 + i * 70} 600 ${1300 + i * 66} 1280 ${1250 + i * 76}`} stroke="rgba(110,60,30,0.35)" strokeWidth={12 + i * 6} fill="none" />
+            ))}
+            {Array.from({length: 26}).map((_, i) => {
+              const t = i / 25;
+              if (t > route) return null;
+              const [x, y] = along(RT, t);
+              return <circle key={i} cx={x} cy={y} r={5 - 2.6 * t} fill="#FFE2A8" opacity={0.9 * (0.55 + 0.45 * Math.sin(f / 4 - i))} />;
+            })}
+            <g transform="translate(330,1470) rotate(-36)"><GuideHand s={0.9} /></g>
+          </g>
+        </g>
+      </Svg>
+      {/* the seam: science and know-how joined by one line of light */}
+      <div style={{position: 'absolute', top: SEAM - 2, left: 540, translate: '-50% 0', height: 4 + 4 * join, width: 1080 * (0.2 + 0.8 * join),
+        background: `linear-gradient(90deg, rgba(242,185,94,0), #FFE2A8 50%, rgba(242,185,94,0))`, opacity: 0.5 + 0.5 * join,
+        boxShadow: `0 0 ${30 * join}px rgba(255,214,150,${0.8 * join})`}} />
+      <Vignette o={0.5} />
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------ s11 the question that ends the story
+// The 1938 derrick alone at last light, slow push-in, the question in two lines. Then the held pause and the dip to
+// black (scene `hold` + `fade_out`, sfx nfq_breath): the story ends here, apart from the short outro.
+export const D7Question: React.FC<SceneProps> = (p) => {
+  const f = useCurrentFrame();
+  const c1 = at(p, 1);
+  const lines = (p.onscreen?.[0]?.text ?? 'فهل كانت حظًّا…\nأم إصرارًا؟').split('\n');
+  const z = keys(f, [[0, 1.0], [p.dur, 1.1]]);
+  return (
+    <AbsoluteFill style={{background: '#0E0A08'}}>
+      <Svg>
+        <g transform={cam(z, 540, 1020)}>
+          <DesertSky id="q11" horizon={1180} mood="dusk" sun={[300, 1200]} />
+          <DesertGround id="q11" horizon={1180} f={f} tone={1} />
+          <g transform="translate(560,1380)"><Derrick1938 h={720} f={f} lit={0.45} steel="#1E1A17" id="q11d" /></g>
+        </g>
+      </Svg>
+      <Vignette o={0.65} />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,6,8,0.7) 0%, rgba(5,6,8,0) 34%)'}} />
+      <div style={{position: 'absolute', top: TOP + 40, width: '100%', textAlign: 'center', direction: 'rtl', fontFamily: FONT.display, fontWeight: 700,
+        lineHeight: 1.3, textShadow: '0 3px 18px rgba(0,0,0,0.85)'}}>
+        {lines.map((l, i) => {
+          const t0 = i === 0 ? at(p, 0) : c1;
+          return <div key={i} style={{fontSize: i === 0 ? 66 : 76, color: i === 0 ? C.paper : C.glow, opacity: fadeIn(f, t0 - 2, 8),
+            translate: `0 ${tw(f, [t0 - 2, t0 + 10], [16, 0])}px`}}>{l}</div>;
+        })}
+      </div>
     </AbsoluteFill>
   );
 };

@@ -47,19 +47,35 @@
    "screen": "Max Steineke",
    "voice": "Max Stynekee",
    "original": "Max Steineke (Aramco/CASOC chief geologist, 1930s)",
-   "note": "STY-nuh-kee. Audar drops the last syllable of 'Steineke' (Whisper hears 'Steinek'); the respelling 'Stynekee' (lexicon 'engine', voice input only) is heard as 'Steinecke'. Latin letters on screen and in subtitles (founder rule 2026-12-15)"
+   "note": "STY-nuh-kee. Audar drops the last syllable of 'Steineke' (Whisper hears 'Steinek'); the respelling 'Stynekee' (lexicon 'engine', voice input only) is heard as 'Steinecke'. Latin letters on screen and in subtitles (founder rule 2026-12-15) · on screen bilingual from EP.002 v3: «ماكس ستاينكي» over «Max Steineke» (founder standards 2026-12-16)",
+   "screen_ar": "ماكس ستاينكي"
   },
   {
    "screen": "San Francisco",
    "voice": "San Francisco",
    "original": "San Francisco, California (SOCAL head office)",
-   "note": "English pronunciation, Latin letters"
+   "note": "English pronunciation, Latin letters",
+   "screen_ar": "سان فرانسيسكو"
   },
   {
    "screen": "D.G. Scofield",
    "voice": "D.G. Scofield",
    "original": "D.G. Scofield (tanker, Ras Tanura, 1 May 1939)",
-   "note": "screen only in EP.002"
+   "note": "screen only in EP.002",
+   "screen_ar": "دي. جي. سكوفيلد"
+  },
+  {
+   "screen": "خميس بن رمثان العجمي",
+   "voice": "خَميسِ بْنِ رِمْثان",
+   "original": "Khamis ibn Rimthan (Ujman / Al-Ajmi tribe), Aramco's desert guide; AramcoWorld 1984 notes the first name is more correctly «Khumayyis»",
+   "note": "Arabic name, said in Arabic (رِمْثان: Rimthan in Aramco and AramcoWorld). Plate shows the full name as the founder wrote it"
+  },
+  {
+   "screen": "ستاندرد أويل أوف كاليفورنيا",
+   "screen_en": "Standard Oil Co. of California",
+   "voice": "",
+   "original": "Standard Oil Company of California (SOCAL); its subsidiary CASOC held the concession",
+   "note": "screen only (EP.002 v3), the narration says «شركة أمريكية»"
   }
  ],
  "engine": {
@@ -67,7 +83,8 @@
   "ذَلِك": "ذالِك",
   "ذلك": "ذالك",
   "بالِغ": "باالِغ",
-  "Max Steineke": "Max Stynekee"
+  "Max Steineke": "Max Stynekee",
+  "Steineke": "Stynekee"
  },
  "asr_alias": {
   "ملكوم": "مالكوم",
@@ -94,6 +111,10 @@
   "re:\\b23\\b": "الثالث والعشرين",
   "re:سان ?فرا?نس?ي?سكو": "San Francisco",
   "re:ماكس ?ستا?ي?ن[كج]ي": "Max Steineke",
-  "جيولوجياها": "جيولوجيها"
+  "جيولوجياها": "جيولوجيها",
+  "re:رم[سثت]ان": "رمثان",
+  "re:خمي?س ?بن": "خميس بن",
+  "re:[اإ]?ستا?ي?نِ?[كج]ي?": "Steineke",
+  "سؤل": "سئل"
  }
 }
