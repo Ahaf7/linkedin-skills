@@ -100,9 +100,30 @@ def outro_check(P, scenes, fps):
     return pause, outro
 
 
+LEXICON = STUDIO / "lexicon" / "pronunciation.json"
+
+
+def subtitle_map():
+    """Latin name -> Arabic writing for subtitles, longest first. Founder rule (repeated four times, last 2026-12-16):
+    foreign names are SPOKEN in English and WRITTEN in Arabic; Latin stays in the narration (voice input) only."""
+    lex = json.loads(LEXICON.read_text(encoding="utf-8"))
+    m = {k: v for k, v in lex.get("subtitle", {}).items() if not k.startswith("_")}
+    for t in lex.get("terms", []):
+        if t.get("screen_ar") and re.search(r"[A-Za-z]", t["screen"]):
+            m.setdefault(t["screen"], t["screen_ar"])
+    return sorted(m.items(), key=lambda kv: -len(kv[0]))
+
+
+def subtitle_ar(text, smap):
+    for latin, ar in smap:
+        text = re.sub(r"(?<![A-Za-z])" + re.escape(latin) + r"(?![A-Za-z])", ar, text)
+    return text
+
+
 def prep(slug):
     pdir, P = proj(slug)
     fps = P["format"]["fps"]
+    smap = subtitle_map()
     b = brand_cta()
     want = {"cta-engage": b["narration"], "closing": f"{b['sloganNarration']} ⏸⏸ {b['narration']}"}
     for s in P["scenes"]:
@@ -136,14 +157,18 @@ def prep(slug):
         scenes.append({
             "id": s["id"], "visual": s["visual"], "from": a, "dur": b - a, "start_s": round(a / fps, 3),
             "lead": round(lead * fps),
-            "cues": [{"text": c["text"], "start": round((c["start"] + lead) * fps), "end": round((c["end"] + lead) * fps)}
-                     for c in m["cues"]],
+            "cues": [{"text": subtitle_ar(c["text"], smap), "start": round((c["start"] + lead) * fps),
+                      "end": round((c["end"] + lead) * fps)} for c in m["cues"]],
             "onscreen": s.get("onscreen", []), "captions": s.get("captions", s["visual"] not in CLOSING or s["visual"] == "closing"),
             # the closing subtitles only the request: the slogan is already written on screen under the outro
             "captionsFrom": s.get("captions_from", slogan_n if s["visual"] == "closing" else 0),
             "watermark": i > 0 and s["visual"] not in CLOSING, "darkMark": s["visual"] in DARK_MARK,
             "fadeOut": round(float(s.get("fade_out", 0)) * fps),  # dip to black over the scene's last frames
         })
+        for c in scenes[-1]["cues"]:
+            if scenes[-1]["captions"] and re.search(r"[A-Za-z]", c["text"]):
+                print(f"prep: WARNING {s['id']} subtitle still has Latin letters: «{c['text']}». Foreign names are "
+                      "written in Arabic (founder rule): add the name to lexicon 'subtitle'")
         t = end
     total = round(t * fps)
     outro_check(P, scenes, fps)

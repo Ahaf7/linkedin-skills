@@ -59,9 +59,10 @@ Full text, verbatim, and how each item is applied: `docs/standards.md`. Apply th
   "fade_out": 0.45, "captions": false`. Copy `projects/dammam-7` s11 + s12. `prep`/`qc` check pause and length.
   No hand, no button shape, no bell, no red. The slogan is in NO outro: official project definition only.
   The 6 s official outro video does not fit the limit: not used in Shorts, never trimmed or edited.
-- **Names:** a foreign person, company or place, the first time: `NamePlate` (Arabic big, original English small
-  under it, optional role). Arabic names in Arabic only. Foreign names spoken in English (lexicon respelling when
-  the voice drops a syllable), verified with `voice.py check` before delivery. Terms with an accepted Arabic word are
+- **Names: spoken in English, written in Arabic. Never Latin in subtitles, screen text or caption** (founder, four
+  times). A foreign person, company or place, the first time: `NamePlate` (Arabic big, original English small
+  under it, optional role): the only Latin a viewer sees. Arabic names in Arabic only. Foreign names spoken in English
+  (lexicon respelling when the voice drops a syllable), verified with `voice.py check` before delivery. Terms with an accepted Arabic word are
   translated.
 - **Editorial:** NFQ looks behind the known story: find the overlooked people and decisions; credit every contributor
   by their documented role (table «من شارك في الحدث؟» in `dossier.md`); never reduce a collective achievement to one
@@ -122,8 +123,12 @@ Each new video arrives with a five-line brief (topic, angle, facts or sources, a
   sakin: no audible h, no t (founder, 2026-12-16); `voice.py` handles the spelling and keeps the take with a
   breath-free ending. Link beats as reasoning (فَـ، لكِنَّ، فَكَيْفَ؟، إِذَنْ).
   Keep testing cheap ElevenLabs alternatives; buy nothing unapproved.
-- Non-Arabic names of people and places are said in English: write them in Latin letters in the narration
-  (Audar code-switches) and they show in Latin in the subtitles. Add them to the lexicon with an `asr_alias`.
+- Non-Arabic names of people and places are SPOKEN in English and WRITTEN in Arabic (founder, said four times;
+  last 2026-12-16). Latin letters exist only in the narration text, so Audar says the name in English. Everything the
+  viewer reads is Arabic: subtitles (`prep` rewrites each cue with lexicon `subtitle` and warns on any Latin left),
+  on-screen text and the post caption. The one Latin line allowed is the small original under the Arabic name in a
+  `NamePlate` at first presentation (standards §3). Add each name to the lexicon: `subtitle` (full and short forms),
+  `screen_ar`, `asr_alias`.
 - Length: §Founder's fixed prompt (40–60 s; EP.001 keeps its 30–115 s exception in its `project.json` "qc"). The
   story's last scene gets
   `"hold": 0.6, "fade_out": 0.5` and sfx `{"name": "nfq_breath", "cue": <last>, "off": "end0.4", "db": -24}`: a held

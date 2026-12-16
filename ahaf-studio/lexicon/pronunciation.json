@@ -41,20 +41,21 @@
    "screen": "Ever Given",
    "voice": "Ever Given",
    "original": "Ever Given (IMO 9811000)",
-   "note": "English pronunciation, written in Latin letters in narration and subtitles (user rule 2026-12-15: non-Arabic names of people and places are said in English)"
+   "note": "English pronunciation: Latin letters in the narration (voice input only); written in Arabic «إيفر غيفن» in subtitles and captions (founder, 2026-12-16)",
+   "screen_ar": "إيفر غيفن"
   },
   {
    "screen": "Max Steineke",
    "voice": "Max Stynekee",
    "original": "Max Steineke (Aramco/CASOC chief geologist, 1930s)",
-   "note": "STY-nuh-kee. Audar drops the last syllable of 'Steineke' (Whisper hears 'Steinek'); the respelling 'Stynekee' (lexicon 'engine', voice input only) is heard as 'Steinecke'. Latin letters on screen and in subtitles (founder rule 2026-12-15) · on screen bilingual from EP.002 v3: «ماكس ستاينكي» over «Max Steineke» (founder standards 2026-12-16)",
+   "note": "STY-nuh-kee. Audar drops the last syllable of 'Steineke' (Whisper hears 'Steinek'); the respelling 'Stynekee' (lexicon 'engine', voice input only) is heard as 'Steinecke'. Spoken in English, written in Arabic: subtitles and caption «ماكس ستاينكي» / «ستاينكي»; the original Latin only in the small line of the NamePlate at first presentation (founder, 2026-12-16)",
    "screen_ar": "ماكس ستاينكي"
   },
   {
    "screen": "San Francisco",
    "voice": "San Francisco",
    "original": "San Francisco, California (SOCAL head office)",
-   "note": "English pronunciation, Latin letters",
+   "note": "English pronunciation; written in Arabic «سان فرانسيسكو» (subtitles, screen, caption), Latin only in the NamePlate's small line",
    "screen_ar": "سان فرانسيسكو"
   },
   {
@@ -78,6 +79,14 @@
    "note": "screen only (EP.002 v3), the narration says «شركة أمريكية»"
   }
  ],
+ "subtitle": {
+  "_doc": "Founder rule (repeated 4 times, last 2026-12-16): foreign names are SPOKEN in English and WRITTEN in Arabic. The narration keeps Latin letters only so the voice says them in English; prep rewrites every subtitle cue with this map (longest first) and warns on any Latin left. Add each new foreign name here (full and short forms).",
+  "Max Steineke": "ماكس ستاينكي",
+  "Steineke": "ستاينكي",
+  "San Francisco": "سان فرانسيسكو",
+  "D.G. Scofield": "دي. جي. سكوفيلد",
+  "Ever Given": "إيفر غيفن"
+ },
  "engine": {
   "ذلِك": "ذالِك",
   "ذَلِك": "ذالِك",
