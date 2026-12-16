@@ -67,9 +67,19 @@ def write_wav(p, x):
 
 
 # ------------------------------------------------------------------ prep
+def brand_cta():
+    """The one closing request of every video (founder, 2026-12-16), from engine/src/brand.ts."""
+    brand = (ENGINE / "src" / "brand.ts").read_text(encoding="utf-8")
+    return {k: re.search(rf"{k}: '([^']+)'", brand).group(1) for k in ("narration", "captionAsk")}
+
+
 def prep(slug):
     pdir, P = proj(slug)
     fps = P["format"]["fps"]
+    cta = brand_cta()["narration"]
+    for s in P["scenes"]:
+        if s["visual"] == "cta-engage" and s["narration"] != cta:
+            print(f"prep: WARNING {s['id']} narration differs from the unified CTA in brand.ts (founder rule): {cta}")
     vo = {}
     for s in P["scenes"]:
         f = pdir / "audio" / "vo" / f"{s['id']}.json"
@@ -420,7 +430,8 @@ def caption(slug):
     sign[0] = "نَفَقْ | NFQ: " + sign[0]
 
     def build(links, tags):
-        out = list(C["body"]) + ([" ", C["question"]] if C.get("question") else []) + [" ", "المصادر:"]
+        out = list(C["body"]) + ([" ", C["question"]] if C.get("question") else []) + [" ", brand_cta()["captionAsk"]]
+        out += [" ", "المصادر:"]
         for s in C["sources"]:
             out.append(f"• {s['name']}")
             if links:

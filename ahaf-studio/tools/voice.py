@@ -46,6 +46,7 @@ LEXICON = STUDIO / "lexicon" / "pronunciation.json"
 OUT_SR, SR, TOK_PER_S = 24000, 48000, 50
 SAMPLING = {"temp": 0.75, "top_k": 40, "top_p": 0.9, "repeat_penalty": 1.1}
 GOOD = float(os.environ.get("AHAF_GOOD", "0.9"))
+TAKE_RULES = "sakin-ta-2"  # bump when take selection changes: every scene is re-picked (takes stay cached)
 MAX_TAKES = int(os.environ.get("AHAF_MAX_TAKES", "6"))
 
 _HARAKAT = re.compile("[ؐ-ًؚ-ِْ-ٰٟۖ-ۭ]")
@@ -112,13 +113,45 @@ def lexicon():
     return json.loads(LEXICON.read_text()) if LEXICON.exists() else {}
 
 
+def _sakin_ta(tok: str, at_pause: bool) -> str:
+    """Founder rule (2026-12-16): a ta marbuta written with sukun is sakin, a soft stop on the vowel, never an
+    audible h and never t with a case vowel. Measured on Audar (final 10 ms frames, dB + zero crossings):
+    "هْ" ends in a breathy h in most takes; at a pause the bare "ة" ends clean in most takes; inside a phrase
+    the letter before it with fatha ("تِسْعَ فاصِلَ") is the shortest reading with no extra syllable."""
+    if "ةْ" not in tok:
+        return tok
+    return tok.replace("ةْ", "ة") if at_pause else re.sub("َ?ةْ", "َ", tok)
+
+
 def engine_text(phrase: str) -> str:
     out = phrase
     for written, spoken in lexicon().get("engine", {}).items():
         out = out.replace(written, spoken)
-    # founder rule: a ta marbuta written with sukun is read as ha, at a pause or inside a phrase
-    # ("تِسْعَةْ فاصِلَةْ سِتَّة", "عاصِفَةٍ تُرابِيَّةْ"); Audar otherwise may voice it as t with a vowel
-    return waqf(out).replace("ةْ", "هْ")
+    toks = waqf(out).split(" ")
+    return " ".join(_sakin_ta(t, i == len(toks) - 1 or bool(t) and t[-1] in "،؛:.؟!…") for i, t in enumerate(toks))
+
+
+def ends_in_ta(eng: str) -> bool:
+    """The phrase ends on a ta marbuta (pause): its takes are also scored on a clean, breath-free ending."""
+    w = eng.rstrip(".،؛:؟!»«\"'… ")
+    return w.endswith("ة")
+
+
+def breath_tail(x, sr=OUT_SR) -> int:
+    """Frames (10 ms) of breathy noise after the last voiced frame: an audible h at the end of the phrase."""
+    n, h = int(0.02 * sr), int(0.01 * sr)
+    if len(x) < n * 4:
+        return 0
+    fr = np.lib.stride_tricks.sliding_window_view(x, n)[::h]
+    db = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
+    zcr = (np.abs(np.diff(np.sign(fr), axis=1)) > 0).mean(1)
+    top = db.max()
+    loud = np.where(db > top - 35)[0]
+    voiced = np.where((db > top - 30) & (zcr < 0.08))[0]
+    if not len(loud) or not len(voiced):
+        return 0
+    lv, last = voiced[-1], loud[-1]
+    return int(((db[lv + 1:last + 1] > top - 35) & (zcr[lv + 1:last + 1] > 0.12)).sum())
 
 
 def phrases(text: str, pause: dict):
@@ -285,18 +318,21 @@ def best_take(ph, V, takes, pin=None):
         generate(ph["eng"], V, pin, len(ph["plain"]))
         r = checked(ph["eng"], ph["plain"], V, pin)
         return take_audio(r), {"seed": pin, "match": r["match"], "asr": r["asr"], "pinned": True}
-    n = takes
+    n, ta = takes, ends_in_ta(ph["eng"])
     while True:
         for s in range(1, n + 1):                      # all takes first: llama.cpp slows down after Whisper ran
             generate(ph["eng"], V, s, len(ph["plain"]))
         recs = [checked(ph["eng"], ph["plain"], V, s) for s in range(1, n + 1)]
         med = float(np.median([r["dur"] for r in recs]))
+        breath = [breath_tail(take_audio(r)) if ta else 0 for r in recs]
         score = [r["match"] - max(0.0, abs(np.log(max(r["dur"], .1) / med)) - .2) - (.5 if r["truncated"] else 0)
-                 for r in recs]
+                 - .04 * min(b, 8) for r, b in zip(recs, breath)]
         i = int(np.argmax(score))
-        if recs[i]["match"] >= GOOD or n >= MAX_TAKES:
-            return take_audio(recs[i]), {"seed": i + 1, "match": recs[i]["match"], "asr": recs[i]["asr"],
-                                         "takes": n}
+        if (recs[i]["match"] >= GOOD and breath[i] <= 2) or n >= MAX_TAKES:
+            info = {"seed": i + 1, "match": recs[i]["match"], "asr": recs[i]["asr"], "takes": n}
+            if ta:
+                info["breath"] = breath[i]
+            return take_audio(recs[i]), info
         n += 1
 
 
@@ -307,7 +343,7 @@ def scene_audio(sc, cfg, out_dir):
     pins = sc.get("pick") or []
     tempo, tail = float(cfg.get("tempo", 1.0)), float(cfg.get("tail", 0.3))
     key = json.dumps([GGUF, sc.get("voice", cfg["voice"]), sc["narration"], cfg.get("takes", 3), pause, pins,
-                      lexicon(), SAMPLING, GOOD, tempo, tail], ensure_ascii=False)
+                      lexicon(), SAMPLING, GOOD, tempo, tail, TAKE_RULES], ensure_ascii=False)
     h = hashlib.sha1(key.encode()).hexdigest()[:12]
     wav, meta_p = out_dir / f"{sc['id']}.wav", out_dir / f"{sc['id']}.json"
     if wav.exists() and meta_p.exists() and json.loads(meta_p.read_text()).get("hash") == h:

@@ -130,6 +130,17 @@ def _bell(f0, dur, rng, ratio=3.5, index=2.6, decay=1.1):
     return (x * np.exp(-t / decay) * np.minimum(1, t / 0.004)).astype(np.float32)
 
 
+def ding(dur=1.4, seed=64):
+    """Notification bell for the subscribe tap: two soft FM strikes a fifth apart, quickly damped (no melody)."""
+    n, rng = _n(dur), _rng(seed)
+    x = np.zeros(n, np.float32)
+    for f0, t0, k in ((1174.7, 0.0, 1.0), (1568.0, 0.11, 0.8)):
+        b = _bell(f0, dur - t0, rng, ratio=2.76, index=1.8, decay=0.45) * k
+        i = int(t0 * SR)
+        x[i:i + len(b)] += b[: n - i]
+    return normalize(stereo(x), -6), {"peak": 0.0}
+
+
 def ship_engine(dur=12.0, seed=61):
     """Big two-stroke diesel heard through the hull: a slow low throb (about 1.6 firings a second at 30-40 Hz)
     with a soft mechanical hum. Loopable bed, felt more than heard."""
@@ -178,7 +189,7 @@ def pulse(dur=10.0, bpm=56, seed=63):
 
 SOUNDS = dict(g.GENERATORS)
 SOUNDS.update(horn=horn, stamp=stamp, pop=pop, clank=clank, buzz=buzz, tick=tick, drop=drop, slide=slide, pen=pen,
-              crowd=crowd, sting=sting, ship_engine=ship_engine, excavator=excavator, pulse=pulse)
+              crowd=crowd, sting=sting, ship_engine=ship_engine, excavator=excavator, pulse=pulse, ding=ding)
 SOUNDS.update(nfqsound.SOUNDS)   # NFQ sonic logo and outro soundtrack (tools/nfqsound.py)
 
 

@@ -26,7 +26,7 @@ const Plate: React.FC<{x: number; y: number; o?: number; size?: number; color?: 
     direction: latin ? 'ltr' : 'rtl', lineHeight: 1.25}}>{children}</div>
 );
 
-/** "Illustration" tag (policy: a drawn reconstruction is never presented as footage). Top-right, inside the safe area. */
+/** Small corner tag, top-right inside the safe area: only «تقريبي» notes on maps (founder rule: no "illustration" labels). */
 const Tag: React.FC<{text: string; o?: number}> = ({text, o = 1}) => (
   <div style={{position: 'absolute', right: SAFE.right, top: 98, opacity: o * 0.9, direction: 'rtl', fontFamily: FONT.display,
     fontWeight: 700, fontSize: 26, color: '#E9E4D8', background: 'rgba(18,16,14,0.7)', padding: '4px 14px 6px', borderRadius: 10,
@@ -70,7 +70,6 @@ export const CanalHook: React.FC<SceneProps> = (p) => {
           direction: 'rtl', opacity: fadeIn(f, c1 - 2, 6), background: 'rgba(18,16,14,0.72)', padding: '4px 30px 10px', borderRadius: 14}}>كل ساعة</div>
       </div>
       <Plate x={540} y={TOP + 270} o={fadeIn(f, c2, 8)} size={34} color="#E9E4D8">قيمة تقديرية للتجارة المتأخرة · ليست خسائر</Plate>
-      <Tag text="رسم توضيحي" o={fadeIn(f, 20, 10)} />
     </AbsoluteFill>
   );
 };
@@ -261,14 +260,14 @@ export const CanalGrounding: React.FC<SceneProps> = (p) => {
       <Plate x={540} y={TOP + 230} o={fadeIn(f, c1 + 4, 8) * fadeOut(f, c3 - 2, 8)} size={30}>حسب هيئة قناة السويس: رياح قوية وعاصفة ترابية</Plate>
       <Plate x={540} y={TOP + 290} o={fadeIn(f, c1 + 14, 8) * fadeOut(f, c3 - 2, 8)} size={26} color={C.silverDim}>وتناولت التحليلات عوامل أخرى</Plate>
       <Plate x={540} y={TOP + 20} o={fadeIn(f, c3 + 4, 6) * fadeOut(f, c4, 6)} size={54} color={C.glow}>{`اليوم ${day} من 6`}</Plate>
-      <Plate x={540} y={TOP + 20} o={fadeIn(f, c4 + 2, 6) * fadeOut(f, rf, 6)} size={60} color={C.glow}>{`+${Math.round(q * 300)} سفينة تنتظر`}</Plate>
-      <Plate x={540} y={TOP + 120} o={fadeIn(f, c4 + 10, 6) * fadeOut(f, rf, 6)} size={28} color={C.silverDim}>عند مداخل القناة · حسب الهيئة</Plate>
+      <Plate x={540} y={TOP + 120} o={fadeIn(f, c3 + 14, 6) * fadeOut(f, c4, 6)} size={36} color={C.paper}>حفرٌ وسحب: أُزيل نحو 30,000 م³ من الرمال</Plate>
+      <Plate x={540} y={TOP + 20} o={fadeIn(f, c4 + 2, 6) * fadeOut(f, rf, 6)} size={60} color={C.glow}>{`+${Math.round(q * 300)} سفينة تأخّرت`}</Plate>
+      <Plate x={540} y={TOP + 120} o={fadeIn(f, c4 + 10, 6) * fadeOut(f, rf, 6)} size={34} color={C.silver}>حسب هيئة القناة: أكثر من 320 سفينة في الانتظار</Plate>
       <div style={{position: 'absolute', top: TOP, width: '100%', textAlign: 'center', opacity: fadeIn(f, rf + 2, 6)}}>
         <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 52, color: C.paper, direction: 'rtl'}}>29 مارس · إعادة التعويم</div>
         <div style={{fontFamily: FONT.latin, fontWeight: 900, fontSize: 120, color: C.glow, lineHeight: 1, letterSpacing: 4}}>2021</div>
       </div>
       <Plate x={700} y={1060} o={fadeIn(f, c2 + 8, 6) * fadeOut(f, c3, 6)} size={34} latin anchor="left" color={C.paper}>Ever Given</Plate>
-      <Tag text="إعادة بناء توضيحية" o={fadeIn(f, 10, 10)} />
     </AbsoluteFill>
   );
 };
@@ -328,7 +327,6 @@ export const SupplyDomino: React.FC<SceneProps> = (p) => {
       <Plate x={540} y={1000} o={fadeIn(f, c4, 8)} size={40}>قيمة بضائع تعطّل مرورها</Plate>
       <Plate x={540} y={1084} o={fadeIn(f, c5, 6)} size={44} color="#FFF8EA" bg={C.red}>ليست خسائر</Plate>
       <Plate x={540} y={1170} o={fadeIn(f, c3 + 10, 8)} size={24} color={C.silverDim} bg="rgba(0,0,0,0)">تقدير Lloyd&apos;s List (مارس 2021)</Plate>
-      <Tag text="تسلسل توضيحي" o={fadeIn(f, 6, 10) * (1 - up)} />
     </AbsoluteFill>
   );
 };
@@ -346,7 +344,7 @@ const lanePt = (i: number, t: number): [number, number] => {
 
 export const ParadoxFunnel: React.FC<SceneProps> = (p) => {
   const f = useCurrentFrame();
-  const c1 = at(p, 1), c2 = at(p, 2), c3 = at(p, 3);
+  const c2 = at(p, 2), c3 = at(p, 3);
   const B = c3 + 6; // the neck blocks
   const v = 0.0075;
   const dots: React.ReactNode[] = [];
@@ -376,7 +374,7 @@ export const ParadoxFunnel: React.FC<SceneProps> = (p) => {
           return <path key={i} d={`M ${pts.map((q) => q.join(' ')).join(' L ')}`} fill="none" stroke="rgba(197,137,83,0.22)" strokeWidth={4}
             pathLength={1} strokeDasharray="1 1" strokeDashoffset={draw(f, 2 + i * 2, 24)} />;
         })}
-        <circle cx={NECK[0]} cy={NECK[1]} r={56} fill="none" stroke={C.amber} strokeWidth={5} opacity={fadeIn(f, c2, 8)} />
+        <circle cx={NECK[0]} cy={NECK[1]} r={56} fill="none" stroke={C.amber} strokeWidth={5} opacity={fadeIn(f, c3, 8)} />
         {dots}
         {f > B && <g transform={`translate(${NECK[0]},${NECK[1]}) scale(${pop(f, B, 10)})`}>
           <rect x={-46} y={-14} width={92} height={28} rx={8} fill={C.red} stroke={C.ink} strokeWidth={4} transform="rotate(-38)" />
@@ -395,11 +393,11 @@ export const ParadoxFunnel: React.FC<SceneProps> = (p) => {
       <div style={{position: 'absolute', top: TOP + 96, width: '100%', display: 'flex', justifyContent: 'center', gap: 18, direction: 'rtl',
         opacity: fadeOut(f, c3 + 2, 8)}}>
         {['سفن أكبر', 'طرق أقصر', 'كلفة أقل'].map((t, i) => (
-          <div key={t} style={{opacity: fadeIn(f, c1 + i * 6, 6), fontFamily: FONT.display, fontWeight: 700, fontSize: 36, color: C.paper,
+          <div key={t} style={{opacity: fadeIn(f, c2 + i * 6, 6), fontFamily: FONT.display, fontWeight: 700, fontSize: 36, color: C.paper,
             background: 'rgba(30,27,24,0.95)', border: `3px solid ${C.green}`, padding: '6px 22px 10px', borderRadius: 30}}>{t}</div>
         ))}
       </div>
-      <Plate x={470} y={NECK[1] - 30} o={fadeIn(f, c2 + 6, 8)} size={34} anchor="right" color={C.amber} bg="rgba(18,16,14,0.85)">ممرات قليلة</Plate>
+      <Plate x={470} y={NECK[1] - 30} o={fadeIn(f, c3 + 4, 8)} size={34} anchor="right" color={C.amber} bg="rgba(18,16,14,0.85)">ممر ضيق</Plate>
       {/* the balance end labels sit under each end, clear of the beam */}
       <Plate x={540 + 300 * Math.cos((tilt * Math.PI) / 180)} y={TOP + 190 - 300 * Math.sin((tilt * Math.PI) / 180) + 30} o={fadeIn(f, c3 + 4, 8)} size={36} color={C.green} bg="rgba(18,16,14,0.85)">كفاءة</Plate>
       <Plate x={540 - 300 * Math.cos((tilt * Math.PI) / 180)} y={TOP + 190 + 300 * Math.sin((tilt * Math.PI) / 180) + 30} o={fadeIn(f, c3 + 4, 8)} size={36} color="#F08A6A" bg="rgba(18,16,14,0.85)">هشاشة</Plate>

@@ -62,11 +62,15 @@ $PY tools/ahaf.py cover <slug>
 - Narration: calm, confident, mature documentary Fusha (rebrand, 2026-12-15; it replaced the earlier dialect
   permission). No shouting, no horror delivery. Unhurried, reasoning delivery (founder): `tempo` 1.0 (never above
   1.06), pauses ⏸ 0.28 / ⏸⏸ 0.6. To fit 90 s, cut words, never speed up: Audar speaks about 1.8 words/s, so a
-  90 s Short holds about 140 words before the slogan. Link beats as reasoning (فَـ، لكِنَّ، فَكَيْفَ؟، إِذَنْ). Keep testing cheap ElevenLabs alternatives; buy nothing unapproved.
+  90 s Short holds about 140 words before the slogan. Ta marbuta written with sukun (ةْ) is sakin: no audible h,
+  no t (founder, 2026-12-16); `voice.py` handles the spelling and keeps the take with a breath-free ending. Link beats as reasoning (فَـ، لكِنَّ، فَكَيْفَ؟، إِذَنْ). Keep testing cheap ElevenLabs alternatives; buy nothing unapproved.
 - Non-Arabic names of people and places are said in English: write them in Latin letters in the narration
   (Audar code-switches) and they show in Latin in the subtitles. Add them to the lexicon with an `asr_alias`.
-- Shorts may run 30–90 s. Closing: a takeaway or a story question (vary it), a short natural like/subscribe/
-  comment call (partly visual), then the official slogan over the official NFQ outro (`visual: outro`, scene 6.0 s,
+- Shorts may run 30–90 s. Closing: a takeaway from the story (vary it), then the ONE unified request, word for word
+  in every video (founder, 2026-12-16): the s07-style scene `visual: cta-engage` with `narration` = `BRAND.cta.narration`
+  in `engine/src/brand.ts` (prep warns if it differs). Its card is interactive: a hand taps comment (lights up),
+  like (changes colour), subscribe (turns into a ringing bell) and follow. No second question or extra ask. Then
+  the official slogan over the official NFQ outro (`visual: outro`, scene 6.0 s,
   sfx `{"name": "nfq_outro", "anchor": "scene", "off": 0, "db": -10}`). «بطريقة نَفَقْ» only where it fits;
   «بطريقة AHAF» is retired.
 - Thumbnails: one visual idea, one focal point, small emblem badge; never cram every identity symbol.

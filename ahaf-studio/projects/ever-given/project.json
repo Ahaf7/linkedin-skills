@@ -11,11 +11,11 @@
  "dialect": "Fusha (narration and slogan); non-Arabic names in English (Latin letters)",
  "caption": {
   "body": [
-   "في مارس 2021 جنحت سفينة الحاويات Ever Given بعرض قناة السويس، وبقيت عالقة ستة أيام.",
+   "في 23 مارس 2021، وسط رياح قوية وعاصفة ترابية، جنحت سفينة الحاويات Ever Given بعرض قناة السويس فسدّتها.",
+   "ستة أيام من الحفر والسحب أُزيل خلالها نحو 30 ألف متر مكعب من الرمال، وتأخرت أكثر من 300 سفينة عن العبور (قالت هيئة القناة إن أكثر من 320 سفينة كانت تنتظر في إحدى المراحل).",
    "قُدّرت قيمة التجارة التي تأخر مرورها بنحو 9.6 مليار دولار يوميًا، أي قرابة 400 مليون دولار كل ساعة. وهي قيمة بضائع متأخرة، لا خسائر فعلية.",
-   "لكن الرواية الأعمق: كيف جعلتنا الكفاءة نعتمد على ممرات قليلة؟"
+   "لكن الرواية الأعمق: نظام بالغ الكفاءة… توقفه سفينة واحدة في ممر ضيق."
   ],
-  "question": "برأيكم: هل أصبح اقتصاد العالم أكثر كفاءة… أم أكثر هشاشة؟",
   "sources": [
    {
     "id": "S1",
@@ -62,7 +62,7 @@
     "url": "https://wjla.com/news/nation-world/massive-cargo-ship-becomes-wedged-blocks-egypts-suez-canal-03-24-2021"
    }
   ],
-  "note": "الرسوم توضيحية وإعادة بناء من إنتاج نَفَقْ | NFQ، لا لقطات حقيقية. والمسارات على الخريطة تقريبية.",
+  "note": "المسارات على الخريطة تقريبية.",
   "hashtags": [
    "#نفق",
    "#NFQ",
@@ -113,10 +113,6 @@
     {
      "text": "قيمة تقديرية للتجارة المتأخرة · ليست خسائر",
      "cue": 2
-    },
-    {
-     "text": "رسم توضيحي",
-     "cue": 0
     }
    ],
    "sfx": [
@@ -182,10 +178,6 @@
     {
      "text": "≈ 20,000 TEU",
      "cue": 4
-    },
-    {
-     "text": "شخصية توضيحية: مسؤول شحن يشرح المعادلة",
-     "cue": 0
     }
    ],
    "sfx": [
@@ -293,11 +285,11 @@
   {
    "id": "s04",
    "role": "turning-point",
-   "narration": "مارِس، أَلْفَيْنِ وَواحِدٍ وَعِشْرين… ⏸ وَسَطَ عاصِفَةٍ تُرابِيَّةْ، ⏸ جَنَحَتْ Ever Given بِعَرْضِ القَناة. ⏸⏸ سِتَّةُ أَيّامٍ مِنَ الحَفْرِ وَالسَّحْب… ⏸ وَأَكْثَرُ مِنْ ثَلاثِمِئَةِ سَفينَة.",
+   "narration": "مارِس، أَلْفَيْنِ وَواحِدٍ وَعِشْرين… ⏸ وَسَطَ عاصِفَةٍ تُرابِيَّةْ، ⏸ جَنَحَتْ Ever Given بِعَرْضِ القَناةِ فَسَدَّتْها. ⏸⏸ سِتَّةُ أَيّامٍ مِنَ الحَفْرِ وَالسَّحْب… ⏸ أَخَّرَتْ خِلالَها أَكْثَرَ مِنْ ثَلاثِمِئَةِ سَفينَة.",
    "visual": "canal-grounding",
    "characters": [],
    "background": "suez-aerial",
-   "animation": "date stamp 23 March 2021; dust blows across the canal and the ship swings across; tugs and a dredger work, an excavator digs at the bow (close-up for scale); waiting ships stack up at both ends with a counter to 300+; stamp 29 March 2021 as the ship straightens",
+   "animation": "date stamp 23 March 2021; dust blows across the canal and the ship swings across and blocks it; tugs and a dredger work, an excavator digs at the bow (close-up for scale), day counter 1 to 6 with ~30,000 m3 of sand removed; waiting ships stack up at both ends with a counter to 300+ ships delayed (SCA: more than 320 waiting at one stage); stamp 29 March 2021 as the ship straightens",
    "camera": "push-in-bow-then-wide",
    "onscreen": [
     {
@@ -309,16 +301,24 @@
      "cue": 1
     },
     {
-     "text": "+300 سفينة تنتظر",
+     "text": "اليوم 1…6 من 6",
+     "cue": 3
+    },
+    {
+     "text": "حفرٌ وسحب: أُزيل نحو 30,000 م³ من الرمال",
+     "cue": 3
+    },
+    {
+     "text": "+300 سفينة تأخّرت",
      "cue": 4
     },
     {
-     "text": "29 مارس 2021",
+     "text": "حسب هيئة القناة: أكثر من 320 سفينة في الانتظار",
      "cue": 4
     },
     {
-     "text": "إعادة بناء توضيحية",
-     "cue": 0
+     "text": "29 مارس 2021 · إعادة التعويم",
+     "cue": 4
     }
    ],
    "sfx": [
@@ -359,6 +359,7 @@
    "sources": [
     "S7",
     "S1",
+    "S4",
     "S5"
    ],
    "assets": [
@@ -395,14 +396,6 @@
     {
      "text": "تقدير Lloyd's List",
      "cue": 3
-    },
-    {
-     "text": "تسلسل توضيحي",
-     "cue": 0
-    },
-    {
-     "text": "شخصية توضيحية: مستهلك أمام رف ناقص",
-     "cue": 2
     }
    ],
    "sfx": [
@@ -449,16 +442,20 @@
   {
    "id": "s06",
    "role": "paradox",
-   "narration": "لَمْ تَكْشِفْ Ever Given ضَخامَةَ سُفُنِنا فَحَسْب، ⏸ بَلْ مُفارَقَةَ عالَمِنا: ⏸ نِظامٌ يَسْعى إلى أَقْصى كَفاءَة، ⏸ لكِنَّ هَشاشَتَهُ… في مَمَرّاتِه.",
+   "narration": "لَمْ تَكْشِفْ Ever Given ضَخامَةَ سُفُنِنا فَحَسْب، ⏸ بَلْ مُفارَقَةَ عالَمِنا: ⏸ نِظامٌ بالِغُ الكَفاءَة… ⏸ تُوقِفُهُ سَفينَةٌ واحِدَةٌ في مَمَرٍّ ضَيِّق.",
    "visual": "paradox-funnel",
    "characters": [],
    "background": "noir",
-   "animation": "many lanes of small ships converge into one narrow neck like an hourglass; chips: bigger ships, shorter routes, lower cost; at the last phrase one ship blocks the neck and the flow piles up; a balance tips from efficiency toward fragility",
+   "animation": "many lanes of small ships converge into one narrow neck like an hourglass; on 'a system of extreme efficiency' the chips bigger ships, shorter routes, lower cost; on 'stopped by one ship in a narrow passage' one ship blocks the neck, the flow piles up and a balance tips from efficiency toward fragility",
    "camera": "static",
    "onscreen": [
     {
      "text": "سفن أكبر · طرق أقصر · كلفة أقل",
-     "cue": 1
+     "cue": 2
+    },
+    {
+     "text": "ممر ضيق",
+     "cue": 3
     },
     {
      "text": "كفاءة ⟷ هشاشة",
@@ -503,55 +500,73 @@
   {
    "id": "s07",
    "role": "cta",
-   "narration": "بِرَأْيِكُم… ⏸ هَلْ أَصْبَحَ اقْتِصادُ العالَمِ أَكْثَرَ كَفاءَة… ⏸ أَمْ أَكْثَرَ هَشاشَة؟ ⏸⏸ اكْتُبوا آراءَكُم، ⏸ وَلِلرِّوايَةِ الكامِلَة… ⏸ اشْتَرِكوا.",
-   "visual": "cta-question",
+   "narration": "أَيُّ قِصَّةٍ تَوَدّونَ أَنْ نَرْوِيَها؟ ⏸ شارِكونا آراءَكُم في التَّعْليقات، ⏸ وَلا تَنْسَوُا الإِعْجابَ وَالاشْتِراك… ⏸ وَمُتابَعَةَ حِساباتِنا لِلمَزيد.",
+   "visual": "cta-engage",
    "characters": [],
    "background": "noir",
-   "animation": "question card with two answer options; comment bubble; a long-documentary request chip; like, subscribe and bell icons pop in (visual only)",
+   "animation": "the unified NFQ closing card (BRAND.cta): question 'which story would you like us to tell?'; a hand taps comment (lights up, typing bubble), like (changes colour with a burst), subscribe (the pill turns into a ringing bell) and follow (turns to followed)",
    "camera": "static",
    "onscreen": [
     {
-     "text": "برأيكم؟",
+     "text": "أيُّ قصةٍ تودّون أن نرويها؟",
      "cue": 0
     },
     {
-     "text": "أكثر كفاءة",
+     "text": "تعليق (يضيء عند الضغط · فقاعة كتابة)",
      "cue": 1
     },
     {
-     "text": "أكثر هشاشة",
+     "text": "إعجاب (يتغير لونه عند الضغط)",
      "cue": 2
     },
     {
-     "text": "تريدون وثائقيًا مطوّلًا؟",
-     "cue": 4
+     "text": "اشتراك ← جرس يرنّ · مشترك",
+     "cue": 2
     },
     {
-     "text": "إعجاب · اشتراك · تعليق",
-     "cue": 5
+     "text": "تابعوا حساباتنا للمزيد · نَفَقْ NFQ · متابعة ← تمّت المتابعة",
+     "cue": 3
     }
    ],
    "sfx": [
     {
      "name": "pop",
+     "cue": 0,
+     "off": 0.3
+    },
+    {
+     "name": "tick",
      "cue": 1,
-     "off": 0
+     "off": 1.33
     },
     {
      "name": "pop",
      "cue": 2,
-     "off": 0
+     "off": 0.73
     },
     {
-     "name": "pop",
-     "cue": 5,
-     "off": 0
+     "name": "tick",
+     "cue": 2,
+     "off": 1.53
+    },
+    {
+     "name": "ding",
+     "cue": 2,
+     "off": 1.97,
+     "db": -24
+    },
+    {
+     "name": "tick",
+     "cue": 3,
+     "off": 0.53
     }
    ],
    "transition": "cut",
    "sources": [],
    "assets": [
-    "icons-engagement"
+    "engage-card",
+    "hand",
+    "bell"
    ]
   },
   {

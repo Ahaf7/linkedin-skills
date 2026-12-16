@@ -8,6 +8,19 @@ export const BRAND = {
   sloganLines: ['لكلِّ قصةٍ رواية،', 'وهنا ستجدُ رواياتٍ', 'شكّلتْ عالمَنا الحالي.'],
   tagline: 'من ظلام السؤال إلى نور المعرفة.',
   signature: 'بطريقة نَفَقْ', // optional narrative signature, only where it fits
+  // the one closing request of every video (founder, 2026-12-16): same words, same interactive card (visual cta-engage)
+  cta: {
+    narration: 'أَيُّ قِصَّةٍ تَوَدّونَ أَنْ نَرْوِيَها؟ ⏸ شارِكونا آراءَكُم في التَّعْليقات، ⏸ وَلا تَنْسَوُا الإِعْجابَ وَالاشْتِراك… ⏸ وَمُتابَعَةَ حِساباتِنا لِلمَزيد.',
+    question: 'أيُّ قصةٍ تودّون أن نرويها؟',
+    comment: 'تعليق',
+    like: 'إعجاب',
+    subscribe: 'اشتراك',
+    subscribed: 'مشترك',
+    follow: 'متابعة',
+    followed: 'تمّت المتابعة',
+    followLine: 'تابعوا حساباتنا للمزيد',
+    captionAsk: 'أيُّ قصةٍ تودّون أن نرويها؟ شاركونا آراءكم في التعليقات، ولا تنسوا الإعجاب والاشتراك ومتابعة حساباتنا للمزيد.',
+  },
   files: {
     logo: 'brand/nfq-identity.png', // official identity image, unmodified (also the profile picture)
     outro: 'brand/nfq-outro-1080p.mp4', // 1080p mezzanine of the official outro (picture unchanged, no audio)
