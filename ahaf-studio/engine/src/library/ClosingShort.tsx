@@ -67,7 +67,7 @@ export const ClosingShort: React.FC<SceneProps> = (p) => {
 
       {/* the end phrase */}
       <div style={{position: 'absolute', top: PHRASE_Y, width: '100%', textAlign: 'center', direction: 'rtl', fontFamily: FONT.display,
-        fontWeight: 700, fontSize: 66, color: B.lamp, textShadow: '0 2px 18px rgba(0,0,0,0.8)', lineHeight: 1.25,
+        fontWeight: 700, fontSize: 66, color: B.lamp, lineHeight: 1.25,
         clipPath: `inset(-20% -5% -20% ${(1 - ph) * 100}%)`, opacity: 0.3 + 0.7 * ph}}>{BRAND.endPhrase}</div>
       <div style={{position: 'absolute', top: PHRASE_Y + 96, left: 540, translate: '-50% 0', height: 2, width: 260 * ph,
         background: `linear-gradient(90deg, rgba(197,137,83,0), ${B.bronzeLit}, rgba(197,137,83,0))`}} />

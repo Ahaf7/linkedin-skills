@@ -100,7 +100,7 @@ export const ClosingFollow: React.FC<SceneProps> = (p) => {
 
       {/* beat 2: the full slogan, line by line as spoken, under the question at every moment (the rows never cross) */}
       <div style={{position: 'absolute', top: interpolate(k, [0, 1], [SLOGAN.y1, SLOGAN.y2]), width: '100%', textAlign: 'center',
-        direction: 'rtl', fontFamily: FONT.arabic, fontWeight: 700, lineHeight: 1.3, color: C.glow, textShadow: '0 2px 14px rgba(0,0,0,0.8)'}}>
+        direction: 'rtl', fontFamily: FONT.arabic, fontWeight: 700, lineHeight: 1.3, color: C.glow}}>
         {sLines.map((l, i) => (
           <div key={i} style={{fontSize: i === 0 ? 58 : 50, opacity: fadeIn(f, slAt[i] - 2, 8),
             translate: `0 ${tw(f, [slAt[i] - 2, slAt[i] + 8], [14, 0])}px`}}>{l}</div>
@@ -110,7 +110,7 @@ export const ClosingFollow: React.FC<SceneProps> = (p) => {
       {/* beat 1: the video's closing question (the comment invitation itself) */}
       <div style={{position: 'absolute', top: interpolate(k, [0, 1], [QUEST.y1, QUEST.y2]), left: SAFE.left, right: SAFE.right - 80,
         textAlign: 'center', direction: 'rtl', fontFamily: FONT.display, fontWeight: 700, fontSize: 52, lineHeight: 1.22,
-        color: '#EFE6D6', textShadow: '0 2px 14px rgba(0,0,0,0.85)'}}>
+        color: '#EFE6D6'}}>
         {qLines.map((l, i) => {
           const t0 = i === 0 ? q0 : q1;
           return <div key={i} style={{opacity: fadeIn(f, t0 - 2, 8), translate: `0 ${tw(f, [t0 - 2, t0 + 8], [16, 0])}px`}}>{l}</div>;

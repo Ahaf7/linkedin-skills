@@ -162,6 +162,9 @@ def prep(slug):
             "onscreen": s.get("onscreen", []), "captions": s.get("captions", s["visual"] not in CLOSING or s["visual"] == "closing"),
             # the closing subtitles only the request: the slogan is already written on screen under the outro
             "captionsFrom": s.get("captions_from", slogan_n if s["visual"] == "closing" else 0),
+            # subtitles sit on the picture with no box (founder 2026-12-16): "dark" ink over bright sand or sky
+            "captionTone": s.get("caption_tone", "light"),
+            "captionY": s.get("caption_y"),  # lower the subtitles (up to 1380) where the 1265 band crosses a drawing
             "watermark": i > 0 and s["visual"] not in CLOSING, "darkMark": s["visual"] in DARK_MARK,
             "fadeOut": round(float(s.get("fade_out", 0)) * fps),  # dip to black over the scene's last frames
         })
@@ -591,11 +594,13 @@ def caption_v2(pdir, P, C, cited):
         errs.append("the caption is at most two lines")
     if not lines[-1].rstrip().endswith(("؟", "?")):
         errs.append("the caption ends on a discussion question")
-    if errs:
-        sys.exit("caption: " + "; ".join(errs) + " (founder's fixed prompt)")
     brand = (ENGINE / "src" / "brand.ts").read_text(encoding="utf-8")
     handle = re.search(r"handle: '([^']+)'", brand).group(1)
-    tags = C.get("hashtags", []) + (["#Shorts"] if P.get("kind") == "short" and "#Shorts" not in C.get("hashtags", []) else [])
+    tags = C.get("hashtags", [])
+    if len(tags) != 5:                          # founder (2026-12-16): five hashtags per video, no more, no less
+        errs.append(f"exactly 5 hashtags per video, found {len(tags)}")
+    if errs:
+        sys.exit("caption: " + "; ".join(errs) + " (founder's fixed prompt and rules)")
     # founder (2026-12-16): the hashtags go inside the caption, after a blank line, so it is copied in one piece
     post = "\n".join(lines) + ("\n\n" + " ".join(tags) if tags else "")
 

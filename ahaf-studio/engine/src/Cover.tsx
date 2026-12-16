@@ -31,8 +31,7 @@ const EverGivenCover: React.FC<{logo?: string}> = ({logo}) => (
     <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,6,8,0.88) 0%, rgba(5,6,8,0.62) 30%, rgba(5,6,8,0) 52%)'}} />
     <div style={{position: 'absolute', top: 280, left: 70, right: 150, textAlign: 'center', direction: 'rtl'}}>
       <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 60, color: '#ECEAE5'}}>سفينة واحدة عطّلت</div>
-      <div style={{fontFamily: FONT.latin, fontWeight: 900, fontSize: 150, lineHeight: 1.05, color: C.glow, direction: 'ltr',
-        textShadow: '0 6px 24px rgba(0,0,0,0.55)'}}>400M $</div>
+      <div style={{fontFamily: FONT.latin, fontWeight: 900, fontSize: 150, lineHeight: 1.05, color: C.glow, direction: 'ltr'}}>400M $</div>
       <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 76, color: '#ECEAE5'}}>كل ساعة!</div>
     </div>
     <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 64% at 50% 46%, rgba(0,0,0,0) 56%, rgba(3,4,6,0.5) 100%)'}} />
@@ -50,9 +49,8 @@ const DammamCover: React.FC<{logo?: string}> = ({logo}) => (
     </Svg>
     <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,6,8,0.9) 0%, rgba(5,6,8,0.66) 28%, rgba(5,6,8,0) 50%)'}} />
     <div style={{position: 'absolute', top: 290, left: 70, right: 150, textAlign: 'center', direction: 'rtl'}}>
-      <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 70, color: '#ECEAE5', textShadow: '0 4px 18px rgba(0,0,0,0.6)'}}>ستُّ آبارٍ مخيّبة…</div>
-      <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 112, lineHeight: 1.2, color: C.glow,
-        textShadow: '0 6px 24px rgba(0,0,0,0.55)', marginTop: 12}}>ثم بئرٌ غيّرت<br />مصير المملكة</div>
+      <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 70, color: '#ECEAE5'}}>ستُّ آبارٍ مخيّبة…</div>
+      <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 112, lineHeight: 1.2, color: C.glow, marginTop: 12}}>ثم بئرٌ غيّرت<br />مصير المملكة</div>
     </div>
     <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 64% at 50% 46%, rgba(0,0,0,0) 56%, rgba(3,4,6,0.5) 100%)'}} />
     <Badge logo={logo} />
@@ -74,9 +72,8 @@ export const Cover: React.FC<{slug: string; logo?: string; variant?: string}> = 
       <Figure f={0} x={850} y={1640} scale={1.4} seed="cov" outfit={CAST.mclean1960s} facing={-1} pose={POSES.think} expr="thinking" />
     </Svg>
     <div style={{position: 'absolute', top: 260, left: 70, right: 150, textAlign: 'center', direction: 'rtl'}}>
-      <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 64, color: '#ECEAE5', textShadow: '0 4px 18px rgba(0,0,0,0.6)'}}>صندوقٌ غيّر التجارة…</div>
-      <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 132, lineHeight: 1.15, color: C.glow,
-        textShadow: '0 6px 24px rgba(0,0,0,0.55)', marginTop: 10}}>لكنّ سرّه<br />ليس فيه</div>
+      <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 64, color: '#ECEAE5'}}>صندوقٌ غيّر التجارة…</div>
+      <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 132, lineHeight: 1.15, color: C.glow, marginTop: 10}}>لكنّ سرّه<br />ليس فيه</div>
     </div>
     <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 64% at 50% 46%, rgba(0,0,0,0) 56%, rgba(3,4,6,0.5) 100%)'}} />
     <Badge logo={logo} />

@@ -113,8 +113,18 @@ Each new video arrives with a five-line brief (topic, angle, facts or sources, a
 - From the next episode (founder, 2026-12-16): never write «رسم توضيحي», «إعادة بناء توضيحية» or similar labels, on
   screen or in the caption `note`. The non-photographic drawn style already tells viewers it is not footage, so
   never use photoreal imagery that could pass as real footage. Keep «تقريبي» only on maps and estimated numbers.
-- Every word on screen must be easy to read: no text over other text, no text over busy drawing (give it a plate
-  or clear space), never under the captions band (y ≥ 1265) or outside the safe area. Check on the stills sheet.
+- Every word on screen must be easy to read: no text over other text, no text over busy drawing (move it to clear
+  space), never under the captions band (y ≥ 1265) or outside the safe area. Check on the stills sheet.
+- Text style (founder, 2026-12-16; `docs/brand.md` §الخط والنصوص): one Arabic font, Almarai (bold, wide, soft), for
+  subtitles, titles, labels and outro. NO black shadows, NO dark boxes or plates behind words: text sits on the
+  picture and takes the ink of its backdrop (light on dark ground/sea/night; `C.umber` / deep bronze on bright sky,
+  sand, map land). Subtitles: `caption_tone` per scene (or per line) and `caption_y` (≤ 1380) where the band crosses a
+  drawing. `NamePlate tone="dark"` over sky. Measure the backdrop under each text on the stills before the render.
+  **NEXT video (founder, 2026-12-16, «الفيديو الجاي… مو الحين»; not EP.002):** try a Naskh font instead of Almarai,
+  with a small thin black edge (outline) around the letters. An outline is not the banned shadow or box. Test it on
+  the stills (Arabic joins must show no stroke seams), then show the founder before the full render.
+- Hashtags: exactly 5 per video (founder, 2026-12-16): the channel tag `#نفق` + the most specific + broader topic
+  tags; `caption` refuses any other count and adds nothing on its own.
 - Narration: calm, confident, mature documentary Fusha (rebrand, 2026-12-15; it replaced the earlier dialect
   permission). No shouting, no horror delivery. Unhurried, reasoning delivery (founder): `tempo` 1.0 (never above
   1.06), pauses ⏸ 0.28 / ⏸⏸ 0.6. To fit the length, cut words, never speed up (word budget: §Founder's fixed prompt). The voice is narrator_m1 as generated, with no processing:

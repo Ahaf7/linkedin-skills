@@ -8,6 +8,7 @@ const B = BRAND.color;
 
 export const C = {
   ink: '#1B1A17',
+  umber: '#2B1A0E', // dark warm text on bright picture (no boxes or shadows behind text, founder 2026-12-16)
   paper: '#F1E9D8',
   paperShade: '#E2D5BA',
   noir: '#0A0E13',
@@ -40,8 +41,10 @@ export const C = {
 };
 
 export const FONT = {
-  arabic: 'AHAF Naskh', // subtitles, body (Noto Naskh Arabic, OFL)
-  display: 'AHAF Messiri', // Arabic titles and labels (El Messiri, OFL)
+  // founder (2026-12-16): one wide, soft, bold Arabic sans for every written word: Almarai (OFL), Bold/ExtraBold.
+  // It replaced Noto Naskh (subtitles) and El Messiri (titles); no black shadows or boxes behind text.
+  arabic: 'AHAF Almarai', // subtitles, body
+  display: 'AHAF Almarai', // Arabic titles and labels
   logo: 'AHAF Cinzel', // Latin wordmark (Cinzel, OFL)
   latin: 'AHAF Inter', // Latin labels and numbers (Inter, OFL)
 };
@@ -50,8 +53,9 @@ let loaded: Promise<unknown> | null = null;
 export const loadFonts = () => {
   if (!loaded) {
     loaded = Promise.all([
-      loadFont({family: FONT.arabic, url: staticFile('fonts/NotoNaskhArabic.ttf'), weight: '100 900'}),
-      loadFont({family: FONT.display, url: staticFile('fonts/ElMessiri.ttf'), weight: '400 700'}),
+      loadFont({family: FONT.arabic, url: staticFile('fonts/Almarai-Regular.ttf'), weight: '400'}),
+      loadFont({family: FONT.arabic, url: staticFile('fonts/Almarai-Bold.ttf'), weight: '700'}),
+      loadFont({family: FONT.arabic, url: staticFile('fonts/Almarai-ExtraBold.ttf'), weight: '800'}),
       loadFont({family: FONT.logo, url: staticFile('fonts/Cinzel.ttf'), weight: '400 900'}),
       loadFont({family: FONT.latin, url: staticFile('fonts/Inter.ttf'), weight: '100 900'}),
     ]);

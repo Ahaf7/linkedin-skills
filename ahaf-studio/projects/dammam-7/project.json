@@ -13,7 +13,7 @@
  "caption": {
   "lines": [
    "ستُّ آبارٍ مخيّبة، ثم بئرٌ سابعة نزلت أعمق من كل ما سبقها فتدفّق النفط في 4 مارس 1938. وخلف الاكتشاف عِلمُ الجيولوجي ماكس ستاينكي وخبرةُ دليله خميس بن رمثان العجمي، الذي يحمل حقلُ نفطٍ اسمَه اليوم.",
-   "فهل كانت «بئر الخير» حظًّا… أم إصرارًا؟"
+   "فما الذي صنع «بئر الخير»: العلم، أم الخبرة، أم الإصرار؟"
   ],
   "pinned_intro": "مصادر الحلقة:",
   "sources": [
@@ -136,13 +136,10 @@
   ],
   "hashtags": [
    "#نفق",
-   "#NFQ",
    "#بئر_الخير",
-   "#الدمام",
    "#خميس_بن_رمثان",
-   "#تاريخ_السعودية",
-   "#أرامكو",
-   "#وثائقي"
+   "#النفط_السعودي",
+   "#تاريخ_السعودية"
   ]
  },
  "voice": {
@@ -221,7 +218,9 @@
    "narration": "سِتُّ آبارٍ مُخَيِّبَة… ⏸ ثُمَّ بِئْرٌ غَيَّرَتْ مَصيرَ المَمْلَكَة.",
    "visual": "d7-hook",
    "background": "desert dusk",
-   "animation": "dusk desert, six small derricks in a row; each gets a red cross as the count runs 1 to 6; on the second phrase a seventh, taller derrick (1938 reference: lattice tower, corrugated shed) catches the light and gas blows from it; push in"
+   "animation": "dusk desert, six small derricks in a row; each gets a red cross as the count runs 1 to 6; on the second phrase a seventh, taller derrick (1938 reference: lattice tower, corrugated shed) catches the light and gas blows from it; push in",
+   "caption_tone": "dark",
+   "caption_y": 1380
   },
   {
    "characters": [],
@@ -270,10 +269,11 @@
    ],
    "id": "s02",
    "role": "origin",
-   "narration": "في الدَّمّام، ⏸ حَفَرَتْ شَرِكَةٌ أَمْريكِيَّةٌ سِتَّ آبار… ⏸ بِلا نَفْطٍ يَكْفي.",
+   "narration": "في الدَّمّام، ⏸ حَفَرَتْ شَرِكَةٌ أَمْريكِيَّةٌ عامَيْن… ⏸ بِلا نَفْطٍ يَكْفي.",
    "visual": "d7-map",
    "background": "map",
-   "animation": "map zoom from the Arabian Peninsula to the Gulf coast, a pin on Dammam; the six wells appear as a row of chips under the map with their results (water, a little oil, dry)"
+   "animation": "map zoom from the Arabian Peninsula to the Gulf coast, a pin on Dammam; the six wells appear as a row of chips under the map with their results (water, a little oil, dry)",
+   "caption_tone": "dark"
   },
   {
    "characters": [],
@@ -364,16 +364,17 @@
    ],
    "id": "s04",
    "role": "fact-2",
-   "narration": "فَتَساءَلَتِ الشَّرِكَةُ في San Francisco: ⏸ هَلْ نَتَوَقَّف؟",
+   "narration": "فَتَساءَلَتِ الشَّرِكَة: ⏸ هَلْ نَتَوَقَّف؟",
    "visual": "d7-office",
    "background": "night office",
-   "animation": "San Francisco head office at night, the Golden Gate (opened 1937) in the window; an empty boardroom table under one lamp, papers and a ledger; the lamp dims slightly on the question"
+   "animation": "San Francisco head office at night, the Golden Gate (opened 1937) in the window; an empty boardroom table under one lamp, papers and a ledger; the lamp dims slightly on the question",
+   "caption_y": 1380
   },
   {
    "id": "s05",
    "role": "guide",
    "visual": "d7-guide",
-   "narration": "لكِنَّ جيولوجِيَّها Max Steineke ⏸ كانَ قَدْ جابَ الصَّحْراءَ ⏸ مَعَ دَليلِهِ خَميسِ بْنِ رِمْثان:",
+   "narration": "لكِنَّ جيولوجِيَّها Max Steineke ⏸ جابَ الصَّحْراءَ بِدَليلٍ خَريطَتُهُ ذاكِرَتُه: ⏸ خَميسِ بْنِ رِمْثان.",
    "pick": [
     2
    ],
@@ -468,7 +469,8 @@
     "drafting-hand",
     "guide-hand",
     "outcrop"
-   ]
+   ],
+   "caption_tone": "dark"
   },
   {
    "characters": [],
@@ -504,7 +506,9 @@
    "narration": "فَلَمّا سُئِلَ Steineke ⏸ قالَ: ⏸ احْفِروا أَعْمَق.",
    "visual": "d7-geologist",
    "background": "field table",
-   "animation": "close on the geologist's field table (no face): his section sheet with the Bahrain zone outlined high and a deeper zone far below, the six marked wells on a map under it, his field helmet; his hand and pencil hover on the Bahrain zone, then draw a red arrow straight down to the deeper zone"
+   "animation": "close on the geologist's field table (no face): his section sheet with the Bahrain zone outlined high and a deeper zone far below, the six marked wells on a map under it, his field helmet; his hand and pencil hover on the Bahrain zone, then draw a red arrow straight down to the deeper zone",
+   "caption_tone": "light",
+   "caption_y": 1380
   },
   {
    "characters": [],
@@ -575,7 +579,13 @@
    "narration": "فَنَزَلَتِ البِئْرُ السّابِعَةُ ⏸ أَعْمَقَ مِنْ كُلِّ ما سَبَقَها… ⏸ حَتّى تَدَفَّقَ النَّفْط.",
    "visual": "d7-strike",
    "background": "cross-section then desert",
-   "animation": "the drill of No. 7 runs past the 600 m mark (the Bahrain zone), depth counter to 1,440 m, deeper than every earlier well, it reaches the Arab Zone (amber glow) and the oil rises up the pipe; flash cut to the surface: the 1938 derrick with dark gas blowing sideways (as in the 1938 photographs, no gusher), crew silhouettes on the rig floor, and the oil flowing into the flow line; date and first rate"
+   "animation": "the drill of No. 7 runs past the 600 m mark (the Bahrain zone), depth counter to 1,440 m, deeper than every earlier well, it reaches the Arab Zone (amber glow) and the oil rises up the pipe; flash cut to the surface: the 1938 derrick with dark gas blowing sideways (as in the 1938 photographs, no gusher), crew silhouettes on the rig floor, and the oil flowing into the flow line; date and first rate",
+   "caption_tone": [
+    "light",
+    "light",
+    "dark"
+   ],
+   "caption_y": 1380
   },
   {
    "characters": [],
@@ -689,20 +699,26 @@
    "narration": "وَمِنْها بَدَأَ عَصْرُ النَّفْطِ ⏸ الَّذي نَعيشُهُ اليَوْم… ⏸ إِنَّها بِئْرُ الخَيْر.",
    "visual": "d7-legacy",
    "background": "time transition",
-   "animation": "time transition: the derrick in 1938 sepia, the years run 1938 to 1982 (its producing years); dusk turns to night and a modern city (generic, no real building) grows on the horizon behind the old derrick; the well's name on its plate"
+   "animation": "time transition: the derrick in 1938 sepia, the years run 1938 to 1982 (its producing years); dusk turns to night and a modern city (generic, no real building) grows on the horizon behind the old derrick; the well's name on its plate",
+   "caption_tone": [
+    "dark",
+    "light",
+    "light"
+   ],
+   "caption_y": 1380
   },
   {
    "id": "s11",
    "role": "question",
    "visual": "d7-question",
-   "narration": "فَهَلْ كانَتْ حَظًّا… ⏸ أَمْ إِصْرارًا؟",
+   "narration": "فَهَلْ صَنَعَها العِلْم، ⏸ أَمِ الخِبْرَة، أَمِ الإِصْرار؟",
    "characters": [],
    "camera": "slow push toward the lone 1938 derrick",
    "background": "desert at last light",
    "animation": "the 1938 derrick alone at last light, slow push-in; the question in two lines, «حظًّا…» then «أم إصرارًا؟»; then a held pause and a dip to black under a soft breath: the story ends here, apart from the outro",
    "onscreen": [
     {
-     "text": "فهل كانت حظًّا…\nأم إصرارًا؟",
+     "text": "فهل صنعها العلم،\nأم الخبرة، أم الإصرار؟",
      "cue": 0
     }
    ],

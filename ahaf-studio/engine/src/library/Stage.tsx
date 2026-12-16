@@ -120,16 +120,19 @@ const latinRuns = (t: string) => t.split(/([A-Za-z][A-Za-z.'\- ]*[A-Za-z.])/).ma
 ) : part));
 
 /** Arabic subtitles: one phrase at a time, inside the Shorts safe area. */
-export const Captions: React.FC<{cues: Cue[]; y?: number}> = ({cues, y = 1265}) => {
+/** Subtitles: Almarai ExtraBold straight on the picture, no box and no shadow (founder, 2026-12-16). `tone` picks the
+ * ink for the scene's backdrop at y 1265+: light text on dark ground (default), dark umber text on bright ground. */
+export const Captions: React.FC<{cues: Cue[]; y?: number; tone?: 'light' | 'dark' | ('light' | 'dark')[]}> = ({cues, y = 1265, tone = 'light'}) => {
   const f = useCurrentFrame();
   const cur = cues.find((c) => f >= c.start - 2 && f < c.end + 6);
   if (!cur) return null;
+  const ink = Array.isArray(tone) ? tone[Math.min(cues.indexOf(cur), tone.length - 1)] : tone;
   const o = Math.min(fadeIn(f, cur.start - 2, 4), 1 - tw(f, [cur.end + 2, cur.end + 6], [0, 1]));
   return (
     <div style={{position: 'absolute', left: SAFE.left, right: SAFE.right, top: y, display: 'flex', justifyContent: 'center', opacity: o}}>
       <div style={{
-        direction: 'rtl', textAlign: 'center', fontFamily: FONT.arabic, fontWeight: 700, fontSize: 60, lineHeight: 1.45,
-        color: '#FFF8EA', background: 'rgba(18,16,14,0.78)', padding: '10px 30px 16px', borderRadius: 18, maxWidth: 860,
+        direction: 'rtl', textAlign: 'center', fontFamily: FONT.arabic, fontWeight: 800, fontSize: 62, lineHeight: 1.5,
+        color: ink === 'dark' ? C.umber : '#FFF8EA', padding: '10px 30px 16px', maxWidth: 900,
         textWrap: 'balance',
       } as React.CSSProperties}>{latinRuns(cur.text)}</div>
     </div>
@@ -142,9 +145,9 @@ export const Watermark: React.FC<{dark?: boolean; logo?: string}> = ({dark, logo
   <div style={{position: 'absolute', left: SAFE.left, top: 86, display: 'flex', alignItems: 'center', gap: 12,
     opacity: dark ? 0.72 : 0.88}}>
     {logo && <Img src={staticFile(logo)} style={{width: 56, height: 56, borderRadius: '50%',
-      boxShadow: '0 0 0 2px rgba(197,137,83,0.55), 0 2px 10px rgba(0,0,0,0.5)'}} />}
+      boxShadow: '0 0 0 2px rgba(197,137,83,0.55)'}} />}
     <div style={{fontFamily: FONT.logo, fontWeight: 700, fontSize: 30, letterSpacing: 7,
-      color: dark ? 'rgba(47,29,16,0.8)' : C.gold, textShadow: dark ? 'none' : '0 1px 6px rgba(0,0,0,0.6)'}}>NFQ</div>
+      color: dark ? 'rgba(47,29,16,0.8)' : C.gold}}>NFQ</div>
   </div>
 );
 

@@ -170,7 +170,6 @@ export const Outro: React.FC<SceneProps> = (p) => {
       <div style={{position: 'absolute', top: TOP + VH + 18, width: '100%', textAlign: 'center', direction: 'rtl'}}>
         {BRAND.sloganLines.map((t, i) => (
           <div key={i} style={{fontFamily: FONT.arabic, fontWeight: 700, fontSize: 58, lineHeight: 1.45, color: i === 0 ? C.glow : '#EFE6D6',
-            textShadow: '0 2px 14px rgba(0,0,0,0.8)',
             opacity: fadeIn(f, at(p, i) - 2, 8), translate: `0 ${tw(f, [at(p, i) - 2, at(p, i) + 8], [14, 0])}px`}}>{t}</div>
         ))}
       </div>

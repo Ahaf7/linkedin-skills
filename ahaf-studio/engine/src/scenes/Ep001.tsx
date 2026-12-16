@@ -64,8 +64,7 @@ export const CanalHook: React.FC<SceneProps> = (p) => {
       </Svg>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,6,8,0.72) 0%, rgba(5,6,8,0.35) 22%, rgba(5,6,8,0) 34%)'}} />
       <div style={{position: 'absolute', top: TOP, width: '100%', textAlign: 'center'}}>
-        <div style={{fontFamily: FONT.latin, fontWeight: 900, fontSize: 112, color: C.glow, letterSpacing: 2, direction: 'ltr',
-          textShadow: '0 6px 24px rgba(0,0,0,0.6)'}}>{`${(n * 1e6).toLocaleString('en-US')} $`}</div>
+        <div style={{fontFamily: FONT.latin, fontWeight: 900, fontSize: 112, color: C.glow, letterSpacing: 2, direction: 'ltr'}}>{`${(n * 1e6).toLocaleString('en-US')} $`}</div>
         <div style={{display: 'inline-block', marginTop: 8, fontFamily: FONT.display, fontWeight: 700, fontSize: 64, color: C.paper,
           direction: 'rtl', opacity: fadeIn(f, c1 - 2, 6), background: 'rgba(18,16,14,0.72)', padding: '4px 30px 10px', borderRadius: 14}}>كل ساعة</div>
       </div>

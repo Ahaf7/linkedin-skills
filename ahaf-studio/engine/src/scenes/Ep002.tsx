@@ -15,13 +15,22 @@ import {at, cam, endOf, SceneProps} from './types';
 
 type LonLat = [number, number];
 const TOP = SAFE.top + 20;
+// No dark plates or shadows behind words (founder, 2026-12-16): text sits on the picture and takes the ink of its
+// backdrop: INK (umber) and INK_HI (deep bronze, for key numbers) on bright sky, sand and map land; C.paper and
+// C.glow on dark ground, sea and night.
+const INK = C.umber, INK_HI = '#7A3A10';
+const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (a: string, b: string, t: number) => {
+  const A = hex(a), B2 = hex(b);
+  return `rgb(${A.map((v, i) => Math.round(v + (B2[i] - v) * Math.min(1, Math.max(0, t)))).join(',')})`;
+};
 
 const Plate: React.FC<{x: number; y: number; o?: number; size?: number; color?: string; latin?: boolean; anchor?: 'center' | 'right' | 'left';
-  bg?: string; children: React.ReactNode}> = ({x, y, o = 1, size = 44, color = C.paper, latin, anchor = 'center', bg = 'rgba(18,16,14,0.82)', children}) => (
+  bg?: string; children: React.ReactNode}> = ({x, y, o = 1, size = 44, color = C.paper, latin, anchor = 'center', bg, children}) => (
   <div style={{position: 'absolute', left: x, top: y, opacity: o,
     translate: anchor === 'center' ? '-50% 0' : anchor === 'right' ? '-100% 0' : '0 0',
     background: bg, padding: `${size * 0.18}px ${size * 0.45}px ${size * 0.26}px`, borderRadius: 14, whiteSpace: 'nowrap',
-    fontFamily: latin ? FONT.latin : FONT.display, fontWeight: latin ? 800 : 700, fontSize: size, color,
+    fontFamily: latin ? FONT.latin : FONT.display, fontWeight: 800, fontSize: size, color,
     direction: latin ? 'ltr' : 'rtl', lineHeight: 1.25}}>{children}</div>
 );
 
@@ -106,12 +115,12 @@ export const D7Hook: React.FC<SceneProps> = (p) => {
       <Vignette o={0.5} />
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,6,8,0.6) 0%, rgba(5,6,8,0) 22%)'}} />
       <div style={{position: 'absolute', top: TOP, width: '100%', textAlign: 'center', direction: 'ltr', opacity: 1 - tw(f, [c1 - 4, c1 + 2], [0, 1])}}>
-        <span style={{fontFamily: FONT.latin, fontWeight: 900, fontSize: 150, color: C.paper, textShadow: '0 6px 24px rgba(0,0,0,0.6)'}}>{Math.max(1, n)}</span>
+        <span style={{fontFamily: FONT.latin, fontWeight: 900, fontSize: 150, color: INK}}>{Math.max(1, n)}</span>
         <span style={{fontFamily: FONT.latin, fontWeight: 900, fontSize: 110, color: C.red, marginLeft: 26}}>✗</span>
       </div>
       <div style={{position: 'absolute', top: TOP, width: '100%', textAlign: 'center', opacity: fadeIn(f, c1, 6),
         scale: String(tw(f, [c1, c1 + 10], [1.25, 1], easeOut))}}>
-        <span style={{fontFamily: FONT.latin, fontWeight: 900, fontSize: 170, color: C.glow, textShadow: '0 0 40px rgba(234,186,104,0.55)'}}>7</span>
+        <span style={{fontFamily: FONT.latin, fontWeight: 900, fontSize: 170, color: INK_HI}}>7</span>
       </div>
     </AbsoluteFill>
   );
@@ -143,10 +152,10 @@ export const D7Map: React.FC<SceneProps> = (p) => {
         </g>
       </Svg>
       <Vignette o={0.45} />
-      <Plate x={s[0] - 50} y={s[1] - 34} anchor="right" o={fadeIn(f, 12, 8)} size={46}>الدمام</Plate>
-      <Plate x={540} y={TOP} o={fadeIn(f, c1, 8)} size={58} color={C.glow} latin>1935 – 1937</Plate>
-      {/* the company, in Arabic and in its original name (founder standards, 2026-12-16) */}
-      <NamePlate x={540} y={TOP + 118} o={fadeIn(f, c1 + 8, 8)} size={44} ar="ستاندرد أويل أوف كاليفورنيا" en="Standard Oil Co. of California" />
+      <Plate x={s[0] - 50} y={s[1] - 34} anchor="right" o={fadeIn(f, 12, 8)} size={50} color={INK}>الدمام</Plate>
+      <Plate x={660} y={TOP} o={fadeIn(f, c1, 8)} size={56} color={C.glow} latin>1935 – 1937</Plate>
+      {/* the company, in Arabic and in its original name (founder standards, 2026-12-16), over the dark sea */}
+      <NamePlate x={660} y={TOP + 104} o={fadeIn(f, c1 + 8, 8)} size={44} ar={'ستاندرد أويل\nأوف كاليفورنيا'} en="Standard Oil Co. of California" />
       {/* the six wells and what they gave (no legend words: the icons are drawn plainly) */}
       <div style={{position: 'absolute', top: 1060, left: SAFE.left, right: SAFE.right - 80, display: 'flex', justifyContent: 'space-between', direction: 'ltr'}}>
         {RESULTS.map((r, i) => {
@@ -198,9 +207,9 @@ export const D7Layers: React.FC<SceneProps> = (p) => {
         </g>
       </Svg>
       <Vignette o={0.45} />
-      <Plate x={Math.min(Math.max(bh[0], 330), 750)} y={Math.max(TOP + 120, bh[1] - 150)} o={fadeIn(f, 6, 8) * fadeOut(f, c1, 8)} size={44}>البحرين · 1932</Plate>
-      <Plate x={540} y={TOP} o={fadeIn(f, c1 - 4, 8)} size={44}>الدمام</Plate>
-      <Plate x={Math.min(dm[0] + 70, 820)} y={dm[1] - 40} anchor="left" o={fadeIn(f, c1 + 8, 8)} size={46} color={C.glow}>≈ 600 م</Plate>
+      <Plate x={Math.min(Math.max(bh[0], 330), 750)} y={Math.max(TOP + 120, bh[1] - 150)} o={fadeIn(f, 6, 8) * fadeOut(f, c1, 8)} size={46} color={INK}>البحرين · 1932</Plate>
+      <Plate x={540} y={TOP} o={fadeIn(f, c1 - 4, 8)} size={46} color={INK}>الدمام</Plate>
+      <Plate x={Math.min(dm[0] + 70, 820)} y={dm[1] - 40} anchor="left" o={fadeIn(f, c1 + 8, 8)} size={48} color={INK_HI}>≈ 600 م</Plate>
     </AbsoluteFill>
   );
 };
@@ -341,15 +350,16 @@ export const D7Strike: React.FC<SceneProps> = (p) => {
             </g>
           </Svg>
           <Vignette o={0.45} />
-          <div style={{position: 'absolute', top: TOP, width: '100%', textAlign: 'center', direction: 'rtl', opacity: fadeIn(f, c1 - 2, 6)}}>
-            <span style={{fontFamily: FONT.latin, fontWeight: 900, fontSize: 120, color: arab > 0.5 ? C.glow : C.paper}}>{depth.toLocaleString('en-US')}</span>
-            <span style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 70, color: arab > 0.5 ? C.glow : C.paper, marginRight: 16}}>م</span>
+          {/* right of the derrick: its crown rises into a centred counter as the camera pushes in */}
+          <div style={{position: 'absolute', top: TOP + 10, left: 585, right: SAFE.right, textAlign: 'center', direction: 'rtl', whiteSpace: 'nowrap', opacity: fadeIn(f, c1 - 2, 6)}}>
+            <span style={{fontFamily: FONT.latin, fontWeight: 900, fontSize: 104, color: arab > 0.5 ? INK_HI : INK}}>{depth.toLocaleString('en-US')}</span>
+            <span style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 60, color: arab > 0.5 ? INK_HI : INK, marginRight: 12}}>م</span>
           </div>
         </>
       ) : (
         <>
           <Svg>
-            <g transform={cam(keys(f, [[cut, 1.08], [p.dur, 1.0]]), 540, 900)}>
+            <g transform={cam(keys(f, [[cut, 1.08], [p.dur, 1.0]]), 540, 960)}>
               <DesertSky id="s6" horizon={1110} mood="dusk" sun={[230, 1050]} />
               <DesertGround id="s6" horizon={1110} f={f} />
               <g transform="translate(560,1330)">
@@ -364,8 +374,8 @@ export const D7Strike: React.FC<SceneProps> = (p) => {
           </Svg>
           <Vignette o={0.45} />
           <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,6,8,0.65) 0%, rgba(5,6,8,0) 24%)'}} />
-          <Plate x={540} y={TOP} o={fadeIn(f, cut + 4, 6)} size={60} color={C.glow} bg="rgba(0,0,0,0)">4 مارس 1938</Plate>
-          <Plate x={540} y={TOP + 100} o={fadeIn(f, cut + 12, 6)} size={42}>
+          <Plate x={470} y={TOP} anchor="right" o={fadeIn(f, cut + 4, 6)} size={62} color={INK_HI}>4 مارس 1938</Plate>
+          <Plate x={470} y={TOP + 100} anchor="right" o={fadeIn(f, cut + 12, 6)} size={44} color={INK}>
             <span style={{fontFamily: FONT.latin, fontWeight: 800}}>1,585</span> برميل يوميًا</Plate>
         </>
       )}
@@ -429,7 +439,7 @@ export const D7Valve: React.FC<SceneProps> = (p) => {
             </g>
           </Svg>
           <Vignette o={0.45} />
-          <Plate x={540} y={TOP} o={1} size={46}>1 مايو 1939 · رأس تنورة</Plate>
+          <Plate x={540} y={TOP} o={1} size={46} color={INK}>1 مايو 1939 · رأس تنورة</Plate>
           <NamePlate x={400} y={1076} o={fadeIn(f, cut + 8, 8)} size={42} ar="دي. جي. سكوفيلد" en="D.G. Scofield" />
         </>
       )}
@@ -475,11 +485,11 @@ export const D7Legacy: React.FC<SceneProps> = (p) => {
       <Vignette o={0.5} />
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,6,8,0.6) 0%, rgba(5,6,8,0) 24%)'}} />
       <div style={{position: 'absolute', top: TOP, width: '100%', textAlign: 'center', direction: 'ltr', fontFamily: FONT.latin, fontWeight: 900,
-        fontSize: 96, color: C.paper, opacity: fadeIn(f, 2, 6), textShadow: '0 4px 18px rgba(0,0,0,0.6)'}}>
-        1938 – <span style={{color: C.glow}}>{year}</span>
+        fontSize: 96, color: mix(INK, C.paper, night * 1.6 - 0.3), opacity: fadeIn(f, 2, 6)}}>
+        1938 – <span style={{color: mix(INK_HI, C.glow, night * 1.6 - 0.3)}}>{year}</span>
       </div>
       <div style={{position: 'absolute', left: 540, top: TOP + 140, translate: '-50% 0', scale: String(pop(f, p32, 10))}}>
-        <Plate x={0} y={0} o={fadeIn(f, p32, 6)} size={50} color={C.glow}>أكثر من <span style={{fontFamily: FONT.latin, fontWeight: 800}}>32</span> مليون برميل</Plate>
+        <Plate x={0} y={0} o={fadeIn(f, p32, 6)} size={50} color={mix(INK_HI, C.glow, night * 1.6 - 0.3)}>أكثر من <span style={{fontFamily: FONT.latin, fontWeight: 800}}>32</span> مليون برميل</Plate>
       </div>
       <Plate x={DX} y={500} o={fadeIn(f, c3 - 2, 8)} size={40} color={C.paper}>بئر الدمام رقم 7</Plate>
     </AbsoluteFill>
@@ -573,8 +583,8 @@ export const D7Guide: React.FC<SceneProps> = (p) => {
       </Svg>
       <Vignette o={0.55} />
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,6,8,0.55) 0%, rgba(5,6,8,0) 22%)'}} />
-      <NamePlate x={Math.max(290, st[0])} y={TOP + 80} o={fadeIn(f, 4, 8)} size={54} role="كبير الجيولوجيين" ar="ماكس ستاينكي" en="Max Steineke" />
-      <NamePlate x={Math.min(640, kh[0])} y={TOP + 300} o={fadeIn(f, c2, 8)} size={54} role="الدليل" ar="خميس بن رمثان العجمي" />
+      <NamePlate x={Math.max(290, st[0])} y={TOP + 80} o={fadeIn(f, 4, 8)} size={54} role="كبير الجيولوجيين" ar="ماكس ستاينكي" en="Max Steineke" tone="dark" />
+      <NamePlate x={Math.min(640, kh[0])} y={TOP + 300} o={fadeIn(f, c2, 8)} size={54} role="الدليل" ar="خميس بن رمثان العجمي" tone="dark" />
     </AbsoluteFill>
   );
 };
@@ -685,10 +695,10 @@ export const D7Question: React.FC<SceneProps> = (p) => {
       <Vignette o={0.65} />
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,6,8,0.7) 0%, rgba(5,6,8,0) 34%)'}} />
       <div style={{position: 'absolute', top: TOP + 40, width: '100%', textAlign: 'center', direction: 'rtl', fontFamily: FONT.display, fontWeight: 700,
-        lineHeight: 1.3, textShadow: '0 3px 18px rgba(0,0,0,0.85)'}}>
+        lineHeight: 1.3}}>
         {lines.map((l, i) => {
           const t0 = i === 0 ? at(p, 0) : c1;
-          return <div key={i} style={{fontSize: i === 0 ? 66 : 76, color: i === 0 ? C.paper : C.glow, opacity: fadeIn(f, t0 - 2, 8),
+          return <div key={i} style={{fontSize: i === 0 ? 66 : 72, color: i === 0 ? C.paper : '#F4D49A', opacity: fadeIn(f, t0 - 2, 8),
             translate: `0 ${tw(f, [t0 - 2, t0 + 10], [16, 0])}px`}}>{l}</div>;
         })}
       </div>
