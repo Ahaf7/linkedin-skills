@@ -2,7 +2,7 @@
 
 > يُولَّد بالأمر `ahaf.py caption ever-given` من كتلة `caption` في `project.json` ومن `research/sources.md`. لا يُنشر إلا باعتماد المؤسس.
 
-## YouTube (الوصف، مع الروابط) · 2130 حرفًا من 5000
+## YouTube (الوصف، مع الروابط) · 2148 حرفًا من 5000
 
 ```text
 في 23 مارس 2021، وسط رياح قوية وعاصفة ترابية، جنحت سفينة الحاويات Ever Given بعرض قناة السويس فسدّتها.
@@ -36,11 +36,12 @@ https://wjla.com/news/nation-world/massive-cargo-ship-becomes-wedged-blocks-egyp
 
 نَفَقْ | NFQ: من ظلام السؤال إلى نور المعرفة.
 لكلِّ قصةٍ رواية، وهنا ستجدُ رواياتٍ شكّلتْ عالمَنا الحالي.
+حساباتنا: @nfqdoc
 
 #نفق #NFQ #قناة_السويس #EverGiven #سلاسل_الإمداد #التجارة_العالمية #وثائقي #Shorts
 ```
 
-## TikTok وReels وInstagram (بلا روابط) · 1339 حرفًا من 2200
+## TikTok وReels وInstagram (بلا روابط) · 1357 حرفًا من 2200
 
 ```text
 في 23 مارس 2021، وسط رياح قوية وعاصفة ترابية، جنحت سفينة الحاويات Ever Given بعرض قناة السويس فسدّتها.
@@ -64,6 +65,7 @@ https://wjla.com/news/nation-world/massive-cargo-ship-becomes-wedged-blocks-egyp
 
 نَفَقْ | NFQ: من ظلام السؤال إلى نور المعرفة.
 لكلِّ قصةٍ رواية، وهنا ستجدُ رواياتٍ شكّلتْ عالمَنا الحالي.
+حساباتنا: @nfqdoc
 
 #نفق #NFQ #قناة_السويس #EverGiven #سلاسل_الإمداد #التجارة_العالمية #وثائقي
 ```
