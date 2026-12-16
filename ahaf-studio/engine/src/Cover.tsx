@@ -8,6 +8,7 @@ import {Container} from './library/Objects';
 import {ShipModern} from './library/Vehicles';
 import {CAST, Figure, POSES} from './library/Figure';
 import {CanalTop, EverGivenTop, ExcavatorTop} from './library/Canal';
+import {Derrick1938, DesertGround, DesertSky} from './library/Oil';
 
 const Badge: React.FC<{logo?: string}> = ({logo}) => (logo ? (
   <Img src={staticFile(logo)} style={{position: 'absolute', left: 70, top: 80, width: 150, height: 150, borderRadius: '50%',
@@ -39,7 +40,26 @@ const EverGivenCover: React.FC<{logo?: string}> = ({logo}) => (
   </AbsoluteFill>
 );
 
-export const Cover: React.FC<{slug: string; logo?: string; variant?: string}> = ({logo, variant}) => variant === 'ever-given' ? <EverGivenCover logo={logo} /> : (
+/** EP.002 cover: one focal point, the seventh derrick and its gas at dusk; the title's paradox as the headline. */
+const DammamCover: React.FC<{logo?: string}> = ({logo}) => (
+  <AbsoluteFill style={{background: '#1C1512'}}>
+    <Svg>
+      <DesertSky id="cv7" horizon={1380} mood="dusk" sun={[250, 1330]} />
+      <DesertGround id="cv7" horizon={1380} f={0} />
+      <g transform="translate(600,1720)"><Derrick1938 h={880} f={40} lit={1} gas={1} id="cv7d" /></g>
+    </Svg>
+    <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,6,8,0.9) 0%, rgba(5,6,8,0.66) 28%, rgba(5,6,8,0) 50%)'}} />
+    <div style={{position: 'absolute', top: 290, left: 70, right: 150, textAlign: 'center', direction: 'rtl'}}>
+      <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 70, color: '#ECEAE5', textShadow: '0 4px 18px rgba(0,0,0,0.6)'}}>ستُّ آبارٍ مخيّبة…</div>
+      <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 112, lineHeight: 1.2, color: C.glow,
+        textShadow: '0 6px 24px rgba(0,0,0,0.55)', marginTop: 12}}>ثم بئرٌ غيّرت<br />مصير المملكة</div>
+    </div>
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 64% at 50% 46%, rgba(0,0,0,0) 56%, rgba(3,4,6,0.5) 100%)'}} />
+    <Badge logo={logo} />
+  </AbsoluteFill>
+);
+
+export const Cover: React.FC<{slug: string; logo?: string; variant?: string}> = ({logo, variant}) => variant === 'ever-given' ? <EverGivenCover logo={logo} /> : variant === 'd7-strike' ? <DammamCover logo={logo} /> : (
   <AbsoluteFill>
     <DuskSky horizon={1330} />
     <Svg>

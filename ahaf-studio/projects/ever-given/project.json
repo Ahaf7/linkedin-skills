@@ -92,6 +92,11 @@
   "bed_db": -31,
   "sfx_db": -20
  },
+ "qc": {
+  "min_s": 30,
+  "max_s": 115,
+  "note": "EP.001 was approved under the earlier 30-115 s rule (founder, 2026-12-16); the fixed prompt's 40-60 s applies from EP.002"
+ },
  "cover": {
   "visual": "ever-given"
  },

@@ -1,0 +1,612 @@
+{
+ "slug": "dammam-7",
+ "kind": "short",
+ "episode": "EP.002",
+ "format": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30
+ },
+ "title": "ستُّ آبارٍ مخيّبة… ثم بئرٌ غيّرت مصير المملكة",
+ "dialect": "Fusha (narration and slogan); non-Arabic names in English (Latin letters)",
+ "brief": "brief.md",
+ "caption": {
+  "lines": [
+   "ستُّ آبارٍ مخيّبة، وشركةٌ تتساءل: هل نتوقف؟ ثم تدفقت البئر السابعة في 4 مارس 1938.",
+   "فهل كانت «بئر الخير» حظًا… أم إصرارًا؟"
+  ],
+  "pinned_intro": "مصادر الحلقة:",
+  "sources": [
+   {
+    "id": "S1",
+    "name": "AramcoWorld: «Seven Wells of Dammam» (1963)",
+    "short": "AramcoWorld",
+    "url": "https://archive.aramcoworld.com/issue/196301/seven.wells.of.dammam.htm"
+   },
+   {
+    "id": "S2",
+    "name": "AramcoWorld: «Well Done, Well Seven» (1988)",
+    "short": "AramcoWorld",
+    "url": "https://archive.aramcoworld.com/issue/198803/well.done.well.seven.htm"
+   },
+   {
+    "id": "S3",
+    "name": "AramcoWorld: «Discovery! The Story of Aramco Then»، الفصلان 7 و8 (1969)",
+    "short": "AramcoWorld",
+    "url": [
+     "https://archive.aramcoworld.com/issue/196901/discovery.the.story.of.aramco.then-chapter.7.dammam.no.7.htm",
+     "https://archive.aramcoworld.com/issue/196902/discovery.the.story.of.aramco.then-chapter.8.into.production.htm"
+    ]
+   },
+   {
+    "id": "S4",
+    "name": "AramcoWorld: «A Kingdom and a Company» (1984)",
+    "short": "AramcoWorld",
+    "url": "https://www.aramcoworld.com/articles/1984/a-kingdom-and-a-company"
+   },
+   {
+    "id": "S5",
+    "name": "أرامكو السعودية: تاريخنا والخط الزمني",
+    "short": "أرامكو السعودية",
+    "url": "https://www.aramco.com/en/who-we-are/overview/our-history"
+   },
+   {
+    "id": "S6",
+    "name": "AAPG Explorer: «Steineke of Arabia»",
+    "short": "AAPG",
+    "url": "https://www.aapg.org/news-and-media/details/explorer/articleid/64991/steineke-of-arabia"
+   },
+   {
+    "id": "S7",
+    "name": "سعودي بيديا: Dammam No. 7",
+    "short": "سعودي بيديا",
+    "url": "https://saudipedia.com/en/dammam-no.-7"
+   },
+   {
+    "id": "S8",
+    "name": "واس: «أرامكو السعودية .. قصة وطن ومسيرة خير»",
+    "short": "واس",
+    "url": "https://spa.gov.sa/26d76d1e8bh"
+   },
+   {
+    "id": "S9",
+    "name": "AramcoWorld: «75 Facts: A Beginner's Guide to Saudi Aramco» (2008)",
+    "short": "AramcoWorld",
+    "url": "https://archive.aramcoworld.com/issue/200803/flash/75-facts/print.htm"
+   }
+  ],
+  "flags": [
+   "يوم الاكتشاف: 4 مارس 1938 عند أرامكو وسعودي بيديا وAAPG، و3 مارس في مجلة متقاعدي أرامكو (2018).",
+   "أول ناقلة: 1 مايو 1939 من رأس تنورة، وتذكر سعودي بيديا شحنةً أسبق من ميناء الخبر في سبتمبر 1938.",
+   "إجمالي إنتاج البئر: 32 أو 32.5 أو «أكثر من 32» مليون برميل بحسب المصدر، ومدة تدفقها 44 أو قرابة 45 عامًا.",
+   "سنة تسميتها «بئر الخير»: 1999 عند أرامكو وواس، و2008 في سعودي بيديا.",
+   "العمق عند الاكتشاف: 1,440 م في أغلب المصادر، و1,441 م عند AAPG."
+  ],
+  "pinned_flags": [
+   "تختلف المصادر في يوم الاكتشاف: 4 مارس 1938 (أرامكو، سعودي بيديا، AAPG) أو 3 مارس (مجلة متقاعدي أرامكو، 2018)."
+  ],
+  "hashtags": [
+   "#نفق",
+   "#NFQ",
+   "#بئر_الخير",
+   "#الدمام",
+   "#تاريخ_السعودية",
+   "#أرامكو",
+   "#وثائقي"
+  ]
+ },
+ "voice": {
+  "engine": "audar-flash",
+  "voice": "narrator_m1",
+  "takes": 3,
+  "pause": {
+   "⏸": 0.28,
+   "⏸⏸": 0.6
+  },
+  "tempo": 1.02,
+  "tail": 0.18,
+  "register": "fusha"
+ },
+ "audio": {
+  "lufs": -14,
+  "tp": -1.5,
+  "bed": "nfq_underscore",
+  "bed_db": -31,
+  "sfx_db": -20
+ },
+ "cover": {
+  "visual": "d7-strike"
+ },
+ "scenes": [
+  {
+   "characters": [],
+   "camera": "slow push toward the seventh derrick",
+   "onscreen": [
+    {
+     "text": "6 ✗",
+     "cue": 0
+    },
+    {
+     "text": "7",
+     "cue": 1
+    }
+   ],
+   "sfx": [
+    {
+     "name": "wind",
+     "cue": 0,
+     "off": 0,
+     "len": "scene",
+     "db": -26
+    },
+    {
+     "name": "stamp",
+     "cue": 0,
+     "off": 0.15,
+     "db": -24
+    },
+    {
+     "name": "riser",
+     "cue": 1,
+     "off": -0.5,
+     "db": -24
+    },
+    {
+     "name": "impact_soft",
+     "cue": 1,
+     "off": 0.5
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S2",
+    "S6"
+   ],
+   "assets": [
+    "derrick-1938",
+    "desert"
+   ],
+   "id": "s01",
+   "role": "hook",
+   "narration": "سِتُّ آبارٍ مُخَيِّبَة… ⏸ ثُمَّ بِئْرٌ غَيَّرَتْ مَصيرَ المَمْلَكَة.",
+   "visual": "d7-hook",
+   "background": "desert dusk",
+   "animation": "dusk desert, six small derricks in a row; each gets a red cross as the count runs 1 to 6; on the second phrase a seventh, taller derrick (1938 reference: lattice tower, corrugated shed) catches the light and gas blows from it; push in"
+  },
+  {
+   "characters": [],
+   "camera": "map zoom",
+   "onscreen": [
+    {
+     "text": "الدمام",
+     "cue": 0
+    },
+    {
+     "text": "1935 – 1937",
+     "cue": 1
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "cue": 0,
+     "off": -0.2
+    },
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 0.3,
+     "db": -24
+    },
+    {
+     "name": "drop",
+     "cue": 2,
+     "off": 0.1,
+     "db": -24
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S5",
+    "S2",
+    "S3"
+   ],
+   "assets": [
+    "gulf-map"
+   ],
+   "id": "s02",
+   "role": "origin",
+   "narration": "في الدَّمّام، ⏸ حَفَرَتْ شَرِكَةٌ أَمْريكِيَّةٌ سِتَّ آبار… ⏸ بِلا نَفْطٍ يَكْفي.",
+   "visual": "d7-map",
+   "background": "map",
+   "animation": "map zoom from the Arabian Peninsula to the Gulf coast, a pin on Dammam; the six wells appear as a row of chips under the map with their results (water, a little oil, dry)"
+  },
+  {
+   "characters": [],
+   "camera": "pan from Bahrain to Dammam",
+   "onscreen": [
+    {
+     "text": "البحرين · 1932",
+     "cue": 0
+    },
+    {
+     "text": "≈ 600 م",
+     "cue": 1
+    }
+   ],
+   "sfx": [
+    {
+     "name": "slide",
+     "cue": 0,
+     "off": 0,
+     "db": -24
+    },
+    {
+     "name": "drop",
+     "cue": 1,
+     "off": 0.4,
+     "db": -26
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S2",
+    "S6",
+    "S7"
+   ],
+   "assets": [
+    "strata"
+   ],
+   "id": "s03",
+   "role": "fact-1",
+   "narration": "كانَتْ تَبْحَثُ في طَبَقَةِ نَفْطِ البَحْرَيْن… ⏸ فَوَجَدَتْها هُنا شَحيحَة.",
+   "visual": "d7-layers",
+   "background": "cross-section",
+   "animation": "cross-section under the Gulf: Bahrain's dome on the left with its oil layer full (amber), the same layer runs under the sea to Dammam on the right where it is pale; a drill descends at Dammam to about 600 m and draws only a thin trickle"
+  },
+  {
+   "characters": [],
+   "camera": "slow push in",
+   "onscreen": [
+    {
+     "text": "San Francisco · مطلع 1938",
+     "cue": 0
+    }
+   ],
+   "sfx": [
+    {
+     "name": "room_tone",
+     "cue": 0,
+     "off": 0,
+     "len": "scene",
+     "db": -28
+    },
+    {
+     "name": "clock",
+     "cue": 0,
+     "off": 0,
+     "len": "scene",
+     "db": -30
+    },
+    {
+     "name": "pulse",
+     "cue": 1,
+     "off": 0,
+     "db": -26
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S3",
+    "S1",
+    "S5"
+   ],
+   "assets": [
+    "office-1938"
+   ],
+   "id": "s04",
+   "role": "fact-2",
+   "narration": "فَتَساءَلَتِ الشَّرِكَةُ في San Francisco: ⏸ هَلْ نَتَوَقَّف؟",
+   "visual": "d7-office",
+   "background": "night office",
+   "animation": "San Francisco head office at night, the Golden Gate (opened 1937) in the window; an empty boardroom table under one lamp, papers and a ledger; the lamp dims slightly on the question"
+  },
+  {
+   "characters": [],
+   "camera": "close on the field table, slow push in toward the arrow",
+   "onscreen": [
+    {
+     "text": "Max Steineke · كبير الجيولوجيين",
+     "cue": 0
+    }
+   ],
+   "sfx": [
+    {
+     "name": "pen",
+     "cue": 2,
+     "off": 0,
+     "db": -22
+    },
+    {
+     "name": "whoosh",
+     "cue": 2,
+     "off": 0.3,
+     "db": -26
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S6",
+    "S5",
+    "S1"
+   ],
+   "assets": [
+    "drafting-hand",
+    "section-sheet"
+   ],
+   "id": "s05",
+   "role": "decision",
+   "narration": "لكِنَّ جيولوجِيَّها Max Steineke ⏸ قالَ: ⏸ احْفِروا أَعْمَق.",
+   "visual": "d7-geologist",
+   "background": "field table",
+   "animation": "close on the geologist's field table (no face): his section sheet with the Bahrain zone outlined high and a deeper zone far below, the six marked wells on a map under it, his field helmet; his hand and pencil hover on the Bahrain zone, then draw a red arrow straight down to the deeper zone",
+   "pick": [
+    2
+   ]
+  },
+  {
+   "characters": [],
+   "camera": "follow the bit down, then cut to a low wide shot of the derrick",
+   "onscreen": [
+    {
+     "text": "1,440 م",
+     "cue": 1
+    },
+    {
+     "text": "4 مارس 1938",
+     "cue": 2
+    },
+    {
+     "text": "1,585 برميل يوميًا",
+     "cue": 2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "excavator",
+     "cue": 0,
+     "off": 0,
+     "len": "scene",
+     "db": -32
+    },
+    {
+     "name": "tick",
+     "cue": 1,
+     "off": 0.2,
+     "db": -26
+    },
+    {
+     "name": "riser",
+     "cue": 2,
+     "off": -0.6,
+     "db": -24
+    },
+    {
+     "name": "pour",
+     "cue": 2,
+     "off": 0.2,
+     "db": -22
+    },
+    {
+     "name": "impact_soft",
+     "cue": 2,
+     "off": 0.3
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S6",
+    "S7",
+    "S2",
+    "S1",
+    "S5",
+    "S9"
+   ],
+   "assets": [
+    "strata",
+    "derrick-1938"
+   ],
+   "id": "s06",
+   "role": "fact-3",
+   "narration": "فَنَزَلَتِ البِئْرُ السّابِعَةُ ⏸ ضِعْفَ عُمْقِ ما قَبْلَها… ⏸ حَتّى تَدَفَّقَ النَّفْط.",
+   "visual": "d7-strike",
+   "background": "cross-section then desert",
+   "animation": "the drill of No. 7 runs past the 600 m mark, depth counter to 1,440 m, it reaches the Arab Zone (amber glow) and the oil rises up the pipe; flash cut to the surface: the 1938 derrick with dark gas blowing sideways (as in the 1938 photographs, no gusher) and the oil flowing into the flow line; date and first rate"
+  },
+  {
+   "characters": [],
+   "camera": "close-up, then wide",
+   "onscreen": [
+    {
+     "text": "1 مايو 1939 · رأس تنورة",
+     "cue": 1
+    },
+    {
+     "text": "D.G. Scofield",
+     "cue": 2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "sea",
+     "cue": 0,
+     "off": 0,
+     "len": "scene",
+     "db": -28
+    },
+    {
+     "name": "clank",
+     "cue": 1,
+     "off": 0.4,
+     "db": -22
+    },
+    {
+     "name": "pour",
+     "cue": 2,
+     "off": 0.2,
+     "db": -26
+    },
+    {
+     "name": "horn",
+     "cue": 2,
+     "off": 1.0,
+     "db": -26
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S3",
+    "S5",
+    "S9"
+   ],
+   "assets": [
+    "valve",
+    "tanker-1939"
+   ],
+   "id": "s07",
+   "role": "impact",
+   "narration": "وَفي العامِ التّالي، ⏸ أَدارَ المَلِكُ عَبْدُ العَزيز ⏸ صِمامَ أَوَّلِ ناقِلَةِ نَفْطٍ سُعودِيّ.",
+   "visual": "d7-valve",
+   "background": "Ras Tanura dawn",
+   "animation": "close-up of a hand in a traditional sleeve turning a large valve wheel (no face); cut to Ras Tanura at dawn: a 1930s tanker at the pier, the pipeline fills with light"
+  },
+  {
+   "characters": [],
+   "camera": "slow pull back",
+   "onscreen": [
+    {
+     "text": "1938 – 1982",
+     "cue": 0
+    },
+    {
+     "text": "أكثر من 32 مليون برميل",
+     "cue": 1
+    },
+    {
+     "text": "بئر الدمام رقم 7",
+     "cue": 3
+    }
+   ],
+   "sfx": [
+    {
+     "name": "wind_soft",
+     "cue": 0,
+     "off": 0,
+     "len": "scene",
+     "db": -28
+    },
+    {
+     "name": "tick",
+     "cue": 0,
+     "off": 0.3,
+     "db": -28
+    },
+    {
+     "name": "riser",
+     "cue": 2,
+     "off": -0.6,
+     "db": -26
+    },
+    {
+     "name": "nfq_breath",
+     "cue": 3,
+     "off": "end0.4",
+     "db": -24
+    }
+   ],
+   "transition": "dip to black (0.5 s) after a short held pause, under a soft breath: the story ends, then the merged outro",
+   "sources": [
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8"
+   ],
+   "assets": [
+    "derrick-1938",
+    "skyline"
+   ],
+   "id": "s08",
+   "role": "today",
+   "narration": "وَمِنْ تِلْكَ البِئْر ⏸ بَدَأَ عَصْرُ النَّفْطِ ⏸ الَّذي نَعيشُهُ اليَوْم… ⏸ إِنَّها بِئْرُ الخَيْر.",
+   "visual": "d7-legacy",
+   "background": "time transition",
+   "animation": "time transition: the derrick in 1938 sepia, the years run 1938 to 1982 (its producing years); dusk turns to night and a modern city (generic, no real building) grows on the horizon behind the old derrick; the well's name on its plate",
+   "hold": 0.8,
+   "fade_out": 0.5
+  },
+  {
+   "characters": [],
+   "camera": "static",
+   "onscreen": [
+    {
+     "text": "فهل كانت البئر السابعة حظًّا…\nأم إصرارًا؟",
+     "cue": 0
+    },
+    {
+     "text": "لكلِّ قصةٍ رواية",
+     "cue": 2
+    },
+    {
+     "text": "+ متابعة @nfqdoc ← ✓ تمّت المتابعة",
+     "cue": 3
+    }
+   ],
+   "sfx": [
+    {
+     "name": "nfq_closing_bed",
+     "anchor": "scene",
+     "off": 0,
+     "len": "exact",
+     "db": -22
+    },
+    {
+     "name": "nfq_glint",
+     "anchor": "scene",
+     "off": 3.75,
+     "db": -14
+    },
+    {
+     "name": "nfq_tap_d5",
+     "cue": 3,
+     "off": 0.53,
+     "db": -17
+    },
+    {
+     "name": "nfq_chime",
+     "cue": 3,
+     "off": 0.7,
+     "db": -20
+    }
+   ],
+   "transition": "none",
+   "sources": [],
+   "assets": [
+    "logo-nfq",
+    "outro-nfq",
+    "follow-pill",
+    "hand"
+   ],
+   "id": "s09",
+   "role": "closing",
+   "narration": "فَهَلْ كانَتِ البِئْرُ السّابِعَةُ حَظًّا… ⏸ أَمْ إِصْرارًا؟ ⏸⏸ لِكُلِّ قِصَّةٍ رِوايَة… ⏸ تابِعْ نَفَقْ.",
+   "visual": "closing-follow",
+   "background": "brand",
+   "animation": "the merged outro (founder's fixed prompt): the official outro plays unaltered with the closing question under it, then the slogan; the official identity image takes the emblem's place and settles as the badge; one request: the follow pill with the handle is tapped and turns to «تمّت المتابعة»",
+   "lead": 0.5,
+   "hold": 1.8,
+   "fade_out": 0.6,
+   "captions": false
+  }
+ ]
+}

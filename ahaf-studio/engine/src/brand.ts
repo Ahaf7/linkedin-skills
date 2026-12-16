@@ -11,7 +11,14 @@ export const BRAND = {
   sloganNarration: 'لِكُلِّ قِصَّةٍ رِوايَة، ⏸ وَهُنا سَتَجِدُ رِواياتٍ ⏸ شَكَّلَتْ عالَمَنا الحالِيّ.',
   tagline: 'من ظلام السؤال إلى نور المعرفة.',
   signature: 'بطريقة نَفَقْ', // optional narrative signature, only where it fits
-  // the one closing request of every video (founder, 2026-12-16): same words, same interactive card. Since
+  // the merged outro of every video from EP.002 (founder's fixed prompt, 2026-12-16, docs/malath-prompt.md): ONE
+  // sequence: the video's own closing question, then the slogan, then ONE request (usually follow). Founder's example:
+  // «فهل كانت البئر السابعة حظًا أم إصرارًا؟ لكل قصةٍ رواية، تابع نَفَقْ.» Visual `closing-follow`; its narration is
+  // <question> ⏸⏸ endSloganNarration ⏸ endFollowNarration (prep checks it).
+  endSlogan: 'لكلِّ قصةٍ رواية',
+  endSloganNarration: 'لِكُلِّ قِصَّةٍ رِوايَة…',
+  endFollowNarration: 'تابِعْ نَفَقْ.',
+  // EP.001 only (v5 closing, before the fixed prompt): same words, same interactive card. Since
   // 2026-12-16 (v5) it lives inside the one closing (visual closing): official outro + slogan, then this request
   cta: {
     narration: 'أَيُّ قِصَّةٍ تَوَدّونَ أَنْ نَرْوِيَها؟ ⏸ شارِكونا آراءَكُم في التَّعْليقات، ⏸ وَلا تَنْسَوُا الإِعْجابَ وَالاشْتِراك… ⏸ وَمُتابَعَةَ حِساباتِنا لِلمَزيد.',

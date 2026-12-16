@@ -7,6 +7,8 @@ import {ObjectReveal, CrowdLabor, CharacterMemory, LiftIdea} from './scenes/Stor
 import {Blueprint, MapRoute, BarCompare, DocumentGlobal} from './scenes/Story2';
 import {SizeCompare, GlobeNetwork, Cta, Outro} from './scenes/Story3';
 import {CanalHook, ShipGrowth, ChokepointMap, CanalGrounding, SupplyDomino, ParadoxFunnel, CtaQuestion} from './scenes/Ep001';
+import {D7Hook, D7Map, D7Layers, D7Office, D7Geologist, D7Strike, D7Valve, D7Legacy} from './scenes/Ep002';
+import {ClosingFollow} from './library/ClosingFollow';
 import {EngageCta} from './library/Engage';
 import {Closing} from './library/Closing';
 import type {SceneProps} from './scenes/types';
@@ -34,6 +36,15 @@ export const REGISTRY: Record<string, React.FC<SceneProps>> = {
   'cta-engage': EngageCta,
   outro: Outro,
   closing: Closing,
+  'closing-follow': ClosingFollow,
+  'd7-hook': D7Hook,
+  'd7-map': D7Map,
+  'd7-layers': D7Layers,
+  'd7-office': D7Office,
+  'd7-geologist': D7Geologist,
+  'd7-strike': D7Strike,
+  'd7-valve': D7Valve,
+  'd7-legacy': D7Legacy,
 };
 
 export type RenderScene = {
@@ -50,7 +61,7 @@ export const SceneView: React.FC<{s: RenderScene; brand?: Brand}> = ({s, brand})
   if (!Comp) throw new Error(`Unknown visual type "${s.visual}" in scene ${s.id}`);
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <Grade dur={s.dur} drift={s.visual !== 'outro' && s.visual !== 'closing'}>
+      <Grade dur={s.dur} drift={!['outro', 'closing', 'closing-follow'].includes(s.visual)}>
         <Comp cues={s.cues} dur={s.dur} onscreen={s.onscreen} brand={brand} />
       </Grade>
       {s.watermark && <Watermark dark={s.darkMark} logo={brand?.logo} />}

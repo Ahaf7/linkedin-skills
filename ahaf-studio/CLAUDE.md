@@ -49,11 +49,42 @@ $PY tools/ahaf.py cover <slug>
   service, each only with the founder's approval.
 - Before any full render, review the model sheet (Still `Sheet`) and one tiled sheet of key frames.
 
+## Founder's fixed prompt (2026-12-16): the standing brief for every video
+Full text, verbatim, with the founder's last amendment (which wins where they differ): `docs/malath-prompt.md`.
+Each new video arrives with a five-line brief (topic, angle, facts or sources, audience, exception): save it as
+`projects/<slug>/brief.md`. Do not rewrite these rules back to the founder.
+- **Length:** target 50 s, 40–60 s including the outro, never over 60. Narration at most 130 words; with Audar's calm
+  pace (about 1.6 words/s with pauses) that means about 70 story words + the outro. Too much? Narrow to one angle;
+  never speed up, never cram.
+- **Structure:** 0–3 s hook (shocking number, paradox or question; no definition, no history preamble) · 3–12 s the
+  scene or decision it started from · 12–30 s how it happened, three facts at most · 30–45 s the effect we still live
+  with today · 45–56 s the merged outro. One central idea; every sentence serves it; NFQ's angle (the small decision
+  or forgotten thing that changed everything) early; link the past to today.
+- **Merged outro (visual `closing-follow`):** one sequence, no gap: the video's own closing question, then the slogan,
+  then ONE request, usually follow. Narration `<question>؟ ⏸⏸ BRAND.endSloganNarration ⏸ BRAND.endFollowNarration`
+  (prep checks it), question text in `onscreen[0]` (`\n` between its two lines), no subtitles. Founder's example:
+  «فهل كانت البئر السابعة حظًا أم إصرارًا؟ لكل قصةٍ رواية، تابع نَفَقْ.» Never stack like, comment, share and subscribe.
+  Copy the scene from `projects/dammam-7` s09 (sfx included). `closing`, `cta-engage` and `outro` stay for EP.001.
+- **Accuracy:** every number, date and name from at least two reliable sources (claim matrix in `dossier.md`). If
+  sources differ, say so and do not settle it yourself. Estimates are called estimates. Common myths only as «رواية
+  متداولة», or left out.
+- **Picture:** scenes of 3–6 s (a longer narration scene changes shot inside), motion in every scene (push-in, map
+  route, counter, size comparison, time shift). Screen text = titles and key numbers only; never the same number or
+  fact in narration and on screen together, unless it is the hook. Subtitles stay separate from titles.
+- **Outputs every time:** 1 title (short, a paradox or number, no false hype) · 2 narration with each segment's timing
+  and word count (`script.md`) · 3 storyboard scene by scene: timing, picture, screen text, camera/animation
+  (`storyboard.md`) · 4 post caption, two lines at most, ending on a discussion question · 5 pinned comment with the
+  sources · 6 explicit flags of uncertain or disputed facts. 4–6: `caption` block `lines`, `sources`, `flags`,
+  `pinned_flags`, `hashtags` → `publish/caption.md`. Before delivering: understood in one viewing? stops the scroll
+  in 3 s? leaves the viewer knowing something new? If not, rewrite shorter.
+
 ## Founder rules (2026-12-15)
-- After every video, a post caption with its sources (founder, 2026-12-15): fill the `caption` block in
-  `project.json` (body, question, sources `[{id, name, url}]`, note, hashtags). `ahaf.py all` (or `caption`) writes
-  `publish/caption.md`: YouTube with links (≤ 5000 chars) and TikTok/Reels/Instagram without links (≤ 2200). It
-  refuses a scene source left uncited or a source missing from `research/sources.md`. Send it with the video.
+- After every video, its sources (founder, 2026-12-15), now in the fixed prompt's form: `caption` block `lines` (≤ 2,
+  the last a question), `sources` `[{id, name, short, url}]`, `flags`, `pinned_flags`, `hashtags`. `ahaf.py all` (or
+  `caption`) writes `publish/caption.md`: the post caption, the pinned comment (YouTube with links, Instagram without,
+  TikTok ≤ 150 chars with short names) and the accuracy flags. It refuses a scene source left uncited, a source missing
+  from `research/sources.md`, more than two lines or no closing question. Send it with the video. (EP.001's long
+  `body` caption keeps the old layout.)
 - From the next episode (founder, 2026-12-16): never write «رسم توضيحي», «إعادة بناء توضيحية» or similar labels, on
   screen or in the caption `note`. The non-photographic drawn style already tells viewers it is not footage, so
   never use photoreal imagery that could pass as real footage. Keep «تقريبي» only on maps and estimated numbers.
@@ -61,8 +92,7 @@ $PY tools/ahaf.py cover <slug>
   or clear space), never under the captions band (y ≥ 1265) or outside the safe area. Check on the stills sheet.
 - Narration: calm, confident, mature documentary Fusha (rebrand, 2026-12-15; it replaced the earlier dialect
   permission). No shouting, no horror delivery. Unhurried, reasoning delivery (founder): `tempo` 1.0 (never above
-  1.06), pauses ⏸ 0.28 / ⏸⏸ 0.6. To fit the length, cut words, never speed up: Audar speaks about 1.8 words/s, so a
-  95 s Short holds about 140 words before the closing. The voice is narrator_m1 as generated, with no processing:
+  1.06), pauses ⏸ 0.28 / ⏸⏸ 0.6. To fit the length, cut words, never speed up (word budget: §Founder's fixed prompt). The voice is narrator_m1 as generated, with no processing:
   the founder heard the PSOLA-deepened version (`voice.timbre`, v5) as robotic and asked for the previous voice back
   (2026-12-16). Do not set `voice.timbre`; a deeper voice must come from the voice itself, never from processing.
   `voice.py check <slug>` reads the final scene audio back, phrase by phrase. Ta marbuta written with sukun (ةْ) is
@@ -71,10 +101,11 @@ $PY tools/ahaf.py cover <slug>
   Keep testing cheap ElevenLabs alternatives; buy nothing unapproved.
 - Non-Arabic names of people and places are said in English: write them in Latin letters in the narration
   (Audar code-switches) and they show in Latin in the subtitles. Add them to the lexicon with an `asr_alias`.
-- Shorts may run 30–115 s (founder, 2026-12-16). The story ends on a takeaway (vary it); that scene gets
+- Length: §Founder's fixed prompt (40–60 s; EP.001 keeps its 30–115 s exception in its `project.json` "qc"). The
+  story's last scene gets
   `"hold": 0.8, "fade_out": 0.5` and sfx `{"name": "nfq_breath", "cue": <last>, "off": "end0.4", "db": -24}`: a short
   held pause, a dip to black under a soft breath, so the closing is never glued to the story.
-- ONE closing, never two (founder, 2026-12-16): the last scene is `visual: closing`, `narration` =
+- EP.001 only (superseded by the merged outro above): ONE closing, never two (founder, 2026-12-16): the last scene is `visual: closing`, `narration` =
   `BRAND.sloganNarration` + ` ⏸⏸ ` + `BRAND.cta.narration` (prep warns if it differs), `"lead": 0.5, "hold": 1.2,
   "fade_out": 0.6`. The official outro plays unaltered with the slogan; on the reveal the official identity image
   (unmodified) takes the emblem's exact place and settles as the channel badge; then the question and the
@@ -82,10 +113,10 @@ $PY tools/ahaf.py cover <slug>
   follow pill with the handle `BRAND.handle` turns to «تمّت المتابعة»). Subtitles cover the request only. Sound:
   the light closing set (`docs/sound.md`), copy the sfx block of `projects/ever-given` s07. `cta-engage` and
   `outro` stay for old projects only. «بطريقة نَفَقْ» only where it fits; «بطريقة AHAF» is retired.
-- Accounts: `@nfqdoc` on every platform (`BRAND.handle`); the caption ends with it.
+- Accounts: `@nfqdoc` on every platform (`BRAND.handle`): on the outro's follow pill and in `publish/caption.md`.
 - Thumbnails: one visual idea, one focal point, small emblem badge; never cram every identity symbol.
 
 ## Checks before delivery
-`ahaf.py qc` must PASS (1080x1920, 30 fps, H.264/AAC, 30–115 s, −14 LUFS, TP ≤ −1 dBTP, no black gaps or
+`ahaf.py qc` must PASS (1080x1920, 30 fps, H.264/AAC, 40–60 s or the project's recorded "qc" exception, −14 LUFS, TP ≤ −1 dBTP, no black gaps or
 long silences; designed fades, `fade_out` and the closing, are exempt). Every number on screen must be in the
 project's claim–evidence matrix.

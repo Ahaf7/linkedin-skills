@@ -114,6 +114,11 @@ export const DateStamp: React.FC<{day: string; year: string; x: number; y: numbe
 
 export type Cue = {text: string; start: number; end: number}; // frames, relative to the scene
 
+/** Latin runs (names said in English) set in Inter, like every other Latin label: Noto Naskh's own Latin is a serif. */
+const latinRuns = (t: string) => t.split(/([A-Za-z][A-Za-z.'\- ]*[A-Za-z.])/).map((part, i) => (i % 2 ? (
+  <span key={i} style={{fontFamily: FONT.latin, fontWeight: 700, fontSize: '0.9em', direction: 'ltr', unicodeBidi: 'isolate'}}>{part}</span>
+) : part));
+
 /** Arabic subtitles: one phrase at a time, inside the Shorts safe area. */
 export const Captions: React.FC<{cues: Cue[]; y?: number}> = ({cues, y = 1265}) => {
   const f = useCurrentFrame();
@@ -126,7 +131,7 @@ export const Captions: React.FC<{cues: Cue[]; y?: number}> = ({cues, y = 1265}) 
         direction: 'rtl', textAlign: 'center', fontFamily: FONT.arabic, fontWeight: 700, fontSize: 60, lineHeight: 1.45,
         color: '#FFF8EA', background: 'rgba(18,16,14,0.78)', padding: '10px 30px 16px', borderRadius: 18, maxWidth: 860,
         textWrap: 'balance',
-      } as React.CSSProperties}>{cur.text}</div>
+      } as React.CSSProperties}>{latinRuns(cur.text)}</div>
     </div>
   );
 };

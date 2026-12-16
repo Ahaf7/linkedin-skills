@@ -70,10 +70,14 @@ def write_wav(p, x):
 def brand_cta():
     """The one closing request of every video (founder, 2026-12-16), from engine/src/brand.ts."""
     brand = (ENGINE / "src" / "brand.ts").read_text(encoding="utf-8")
-    return {k: re.search(rf"{k}: '([^']+)'", brand).group(1) for k in ("narration", "captionAsk", "sloganNarration")}
+    return {k: re.search(rf"{k}: '([^']+)'", brand).group(1)
+            for k in ("narration", "captionAsk", "sloganNarration", "endSloganNarration", "endFollowNarration")}
 
 
-CLOSING = ("closing", "outro")  # brand closings: no watermark, no default captions, designed fades to black
+# brand closings: no watermark, no default captions, designed fades to black. `closing-follow` is the merged outro of
+# the founder's fixed prompt (2026-12-16, docs/malath-prompt.md): question, slogan, ONE request (follow)
+CLOSING = ("closing", "outro", "closing-follow")
+END_VISUALS = ("closing", "closing-follow")  # the story bed stops at the first of these
 
 
 def prep(slug):
@@ -85,6 +89,12 @@ def prep(slug):
         if s["visual"] in want and s["narration"] != want[s["visual"]]:
             print(f"prep: WARNING {s['id']} narration differs from the unified closing in brand.ts (founder rule): "
                   f"{want[s['visual']]}")
+        if s["visual"] == "closing-follow":           # <the video's question> ⏸⏸ <slogan> ⏸ <one request>
+            tail = f" ⏸⏸ {b['endSloganNarration']} ⏸ {b['endFollowNarration']}"
+            if not s["narration"].endswith(tail) or not s["narration"][:-len(tail)].strip().endswith("؟"):
+                print(f"prep: WARNING {s['id']} the merged outro must be <question>؟{tail} (founder's fixed prompt)")
+            if len(s.get("onscreen") or []) < 1:
+                print(f"prep: WARNING {s['id']} closing-follow needs the question in onscreen[0] (\\n between its two lines)")
     vo = {}
     for s in P["scenes"]:
         f = pdir / "audio" / "vo" / f"{s['id']}.json"
@@ -279,7 +289,7 @@ def mix(slug):
     if acfg.get("bed"):
         a, _ = sfx.make(acfg["bed"] if acfg["bed"] in sfx.SOUNDS else "sea_far")
         # the story bed stops before the closing (it has its own light bed): it fades out over the gap
-        stop = next((s["from"] / fps for s in data["scenes"] if s["visual"] == "closing"), None)
+        stop = next((s["from"] / fps for s in data["scenes"] if s["visual"] in END_VISUALS), None)
         nb = n if stop is None else int(stop * SR)
         place(fx, fit(a, nb, 1.5), 0, bed_db)
     env = np.abs(voice).max(1)                       # duck SFX/bed 4 dB under the voice (smoothed)
@@ -383,12 +393,16 @@ def qc(slug, preview=False):
     silences = re.findall(r"silence_start: ([\d.]+)", sd)
     W, H, FPS = P["format"]["width"], P["format"]["height"], P["format"]["fps"]
     exp_w, exp_h = (W // 2, H // 2) if preview else (W, H)
+    # founder's fixed prompt (2026-12-16): 40-60 s including the outro, target 50. A project approved under an
+    # earlier rule records its exception in project.json "qc" (min_s, max_s, note)
+    q = P.get("qc", {})
+    lo, hi = q.get("min_s", 40), q.get("max_s", 60)
     checks = {
         "size": (int(v["width"]), int(v["height"])) == (exp_w, exp_h),
         "fps": v["r_frame_rate"] == f"{FPS}/1",
         "video codec h264": v["codec_name"] == "h264", "pixel format yuv420p": v.get("pix_fmt") == "yuv420p",
         "audio codec aac": a["codec_name"] == "aac", "audio 48 kHz": a["sample_rate"] == "48000",
-        "duration 30-115 s": 30 <= dur <= 115,
+        f"duration {lo}-{hi} s": lo <= dur <= hi,
         "loudness -14 +-1 LUFS": abs(I - P["audio"]["lufs"]) <= 1.0, "true peak <= -1.0 dBTP": TP <= -1.0,
         "no black gaps": not blacks, "no silences > 1.2 s": not silences,
     }
@@ -407,46 +421,55 @@ def qc(slug, preview=False):
 
 
 # ------------------------------------------------------------------ docs
+def nwords(text):
+    """Arabic words of a narration as the founder counts them (pause marks and punctuation are not words)."""
+    return len([w for w in re.sub(r"[⏸…،.:؟!«»]", " ", text).split() if w])
+
+
 def docs(slug):
+    """script.md (narration with the timing and word count of every segment) and storyboard.md (scene by scene:
+    timing, picture, on-screen text, camera and animation): outputs 2 and 3 of the founder's fixed prompt."""
     pdir, P = proj(slug)
     data = json.loads((ENGINE / "public" / "projects" / slug / "render.json").read_text())
     fps = data["fps"]
     sc = {s["id"]: s for s in data["scenes"]}
+
     def tm(fr):
         return f"{fr / fps:05.2f}"
-    words = sum(len(s["narration"].replace("⏸", " ").split()) for s in P["scenes"])
+    words = sum(nwords(s["narration"]) for s in P["scenes"])
+    dur = data["total"] / fps
     out = [f"# النص النهائي — {P['title']}", "",
-           f"المدة {data['total'] / fps:.1f} ث · {words} كلمة · الصوت {P['voice']['voice']} ({P['voice']['engine']}, tempo {P['voice'].get('tempo', 1)})",
-           "", "علامات الوقفة: ⏸ قصيرة، ⏸⏸ طويلة. النص المشكول هو ما يُرسل للصوت؛ الترجمة بلا تشكيل.", ""]
+           f"المدة {dur:.1f} ث · {words} كلمة · الصوت {P['voice']['voice']} ({P['voice']['engine']}, tempo {P['voice'].get('tempo', 1)})",
+           "", "علامات الوقفة: ⏸ قصيرة، ⏸⏸ طويلة. النص المشكول هو ما يُرسل للصوت؛ الترجمة بلا تشكيل.", "",
+           "| المقطع | الزمن | الوظيفة | الكلمات |", "|---|---|---|---|"]
+    out += [f"| {s['id']} | {tm(sc[s['id']]['from'])}–{tm(sc[s['id']]['from'] + sc[s['id']]['dur'])} | {s['role']} | {nwords(s['narration'])} |"
+            for s in P["scenes"]]
+    out += [f"| **المجموع** | **{dur:.1f} ث** | | **{words}** |", ""]
     for s in P["scenes"]:
         r = sc[s["id"]]
-        out += [f"## {s['id']} · {tm(r['from'])}–{tm(r['from'] + r['dur'])} · {s['role']}", "", s["narration"], "",
-                "المصادر: " + (", ".join(s.get("sources", [])) or "—"), ""]
+        out += [f"## {s['id']} · {tm(r['from'])}–{tm(r['from'] + r['dur'])} · {s['role']} · {nwords(s['narration'])} كلمة", "",
+                s["narration"], "", "المصادر: " + (", ".join(s.get("sources", [])) or "—"), ""]
     (pdir / "script.md").write_text("\n".join(out), encoding="utf-8")
     sb = [f"# لوحة القصة — {P['title']}", "",
-          "| المشهد | الزمن | النوع البصري | ما يظهر | النص على الشاشة | الصوت | المصادر |", "|---|---|---|---|---|---|---|"]
+          "| المشهد | الزمن | المدة | الصورة والحركة | النص على الشاشة | الكاميرا | الصوت | المصادر |",
+          "|---|---|---|---|---|---|---|---|"]
     for s in P["scenes"]:
         r = sc[s["id"]]
-        txt = " / ".join(o["text"] for o in s.get("onscreen", [])) or "—"
+        txt = " / ".join(o["text"].replace("\n", " ") for o in s.get("onscreen", [])) or "—"
         fx = ", ".join(e["name"] for e in s.get("sfx", [])) or "—"
-        sb.append(f"| {s['id']} | {tm(r['from'])}–{tm(r['from'] + r['dur'])} | `{s['visual']}` | {s.get('animation', '')} "
-                  f"| {txt} | {fx} | {', '.join(s.get('sources', [])) or '—'} |")
+        sb.append(f"| {s['id']} `{s['visual']}` | {tm(r['from'])}–{tm(r['from'] + r['dur'])} | {r['dur'] / fps:.1f} ث | {s.get('animation', '')} "
+                  f"| {txt} | {s.get('camera') or '—'} | {fx} | {', '.join(s.get('sources', [])) or '—'} |")
     (pdir / "storyboard.md").write_text("\n".join(sb) + "\n", encoding="utf-8")
-    print(f"docs: {pdir / 'script.md'}, {pdir / 'storyboard.md'}")
+    print(f"docs: {pdir / 'script.md'} ({dur:.1f} s, {words} words), {pdir / 'storyboard.md'}")
 
 
 # ------------------------------------------------------------------ caption
 CAPTION_LIMITS = {"youtube": 5000, "social": 2200}  # YouTube description; Instagram's cap (TikTok allows more)
+# pinned comment limits: YouTube comments 10,000 chars, Instagram 2,200, TikTok 150
+PINNED_LIMITS = {"youtube": 10000, "instagram": 2200, "tiktok": 150}
 
 
-def caption(slug):
-    """Founder rule: every video ships with a caption that cites its sources. Only sources listed in
-    research/sources.md (read and used) may be cited, and every source a scene relies on must be cited."""
-    pdir, P = proj(slug)
-    C = P.get("caption")
-    if not C:
-        print('caption: no "caption" block in project.json, skipped (see CLAUDE.md, after every video)')
-        return
+def check_sources(pdir, P, C):
     srcmd = pdir / "research" / "sources.md"
     listed = set(re.findall(r"^\|\s*(S\d+)\s*\|", srcmd.read_text(encoding="utf-8"), re.M)) if srcmd.exists() else set()
     cited = [s["id"] for s in C["sources"]]
@@ -455,6 +478,22 @@ def caption(slug):
     errs += [f"{c} is not in research/sources.md" for c in cited if c not in listed]
     if errs:
         sys.exit("caption: " + "; ".join(errs))
+    return cited
+
+
+def caption(slug):
+    """Founder rule: every video ships with its sources. From EP.002 (fixed prompt, 2026-12-16): a post caption of
+    at most two lines ending on a discussion question, a pinned comment with the sources, and an explicit list of
+    uncertain or disputed facts. Only sources listed in research/sources.md (read and used) may be cited, and every
+    source a scene relies on must be cited. Projects with the older long caption ("body") keep the old layout."""
+    pdir, P = proj(slug)
+    C = P.get("caption")
+    if not C:
+        print('caption: no "caption" block in project.json, skipped (see CLAUDE.md, after every video)')
+        return
+    cited = check_sources(pdir, P, C)
+    if "lines" in C:
+        return caption_v2(pdir, P, C, cited)
     brand = (ENGINE / "src" / "brand.ts").read_text(encoding="utf-8")
     sign = [re.search(rf"{k}: '([^']+)'", brand).group(1) for k in ("tagline", "slogan")]
     sign[0] = "نَفَقْ | NFQ: " + sign[0]
@@ -489,6 +528,51 @@ def caption(slug):
     (pdir / "publish").mkdir(exist_ok=True)
     (pdir / "publish" / "caption.md").write_text("\n".join(md), encoding="utf-8")
     print(f"caption: {len(cited)} sources -> {pdir / 'publish' / 'caption.md'}")
+
+
+def caption_v2(pdir, P, C, cited):
+    lines = [l.strip() for l in C["lines"]]
+    errs = []
+    if not 1 <= len(lines) <= 2:
+        errs.append("the caption is at most two lines")
+    if not lines[-1].rstrip().endswith(("؟", "?")):
+        errs.append("the caption ends on a discussion question")
+    if errs:
+        sys.exit("caption: " + "; ".join(errs) + " (founder's fixed prompt)")
+    brand = (ENGINE / "src" / "brand.ts").read_text(encoding="utf-8")
+    handle = re.search(r"handle: '([^']+)'", brand).group(1)
+    tags = C.get("hashtags", [])
+    post = "\n".join(lines)
+
+    def pinned(links):
+        out = [C.get("pinned_intro", "المصادر:")]
+        for s in C["sources"]:
+            out.append(f"• {s['name']}")
+            if links:
+                urls = s.get("url") or []
+                out += [f"  {u}" for u in ([urls] if isinstance(urls, str) else urls)]
+        if C.get("pinned_flags"):
+            out += [""] + C["pinned_flags"]
+        return "\n".join(out)
+    shorts = list(dict.fromkeys(s.get("short", s["name"]) for s in C["sources"]))
+    tiktok = "المصادر: " + "، ".join(shorts)
+    pins = {"youtube": pinned(True), "instagram": pinned(False), "tiktok": tiktok}
+    names = {"youtube": "YouTube (مع الروابط)", "instagram": "Instagram وReels (بلا روابط)", "tiktok": "TikTok (حدّ التعليق 150 حرفًا)"}
+    md = [f"# الكابشن والتعليق المثبت: {P['title']}", "",
+          f"> يُولَّد بالأمر `ahaf.py caption {P['slug']}` من كتلة `caption` في `project.json` ومن `research/sources.md` "
+          "(البرومت الثابت، المخرجات 4–6). لا يُنشر إلا باعتماد المؤسس.", "",
+          f"## كابشن النشر (لكل المنصات) · سطران · {len(post)} حرفًا", "", "```text", post, "```", "",
+          f"الوسوم (خانة الوسوم أو بعد سطر فارغ، اختيارية): `{' '.join(tags + (['#Shorts'] if P.get('kind') == 'short' else []))}`",
+          f"الحساب: `{handle}`", ""]
+    for k, t in pins.items():
+        n, lim = len(t), PINNED_LIMITS[k]
+        md += [f"## التعليق المثبت: {names[k]} · {n} حرفًا من {lim}", "", "```text", t, "```", ""]
+        print(f"caption: pinned {k} {n}/{lim} chars" + ("  OVER LIMIT" if n > lim else ""))
+    if C.get("flags"):
+        md += ["## تنبيهات الدقة (معلومات مختلف عليها أو غير مؤكدة)", ""] + [f"{i + 1}. {x}" for i, x in enumerate(C["flags"])] + [""]
+    (pdir / "publish").mkdir(exist_ok=True)
+    (pdir / "publish" / "caption.md").write_text("\n".join(md), encoding="utf-8")
+    print(f"caption: {len(lines)} lines, {len(cited)} sources, {len(C.get('flags', []))} flags -> {pdir / 'publish' / 'caption.md'}")
 
 
 def main():
