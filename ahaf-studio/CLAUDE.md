@@ -54,6 +54,9 @@ $PY tools/ahaf.py cover <slug>
   `project.json` (body, question, sources `[{id, name, url}]`, note, hashtags). `ahaf.py all` (or `caption`) writes
   `publish/caption.md`: YouTube with links (≤ 5000 chars) and TikTok/Reels/Instagram without links (≤ 2200). It
   refuses a scene source left uncited or a source missing from `research/sources.md`. Send it with the video.
+- From the next episode (founder, 2026-12-16): never write «رسم توضيحي», «إعادة بناء توضيحية» or similar labels, on
+  screen or in the caption `note`. The non-photographic drawn style already tells viewers it is not footage, so
+  never use photoreal imagery that could pass as real footage. Keep «تقريبي» only on maps and estimated numbers.
 - Every word on screen must be easy to read: no text over other text, no text over busy drawing (give it a plate
   or clear space), never under the captions band (y ≥ 1265) or outside the safe area. Check on the stills sheet.
 - Narration: calm, confident, mature documentary Fusha (rebrand, 2026-12-15; it replaced the earlier dialect

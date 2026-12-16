@@ -12,4 +12,4 @@
 | s05 | A chain of scenes in one tall composition: a crowded port with stacked containers, a warehouse with empty loading docks, a factory with idle conveyor, trucks waiting, and a shop with half-empty shelves and a worried shopper | S1 وS3: ازدحام الموانئ ونقص البضائع |
 
 الأسماء والعلامات: الهيكل الأخضر جزء من هوية السفينة الحقيقية وله حاجة وثائقية، فنعيد رسمه دون نسخ شعار الشركة حرفيًا ودون إيحاء برعاية.
-كل لوحة تُوسم على الشاشة «رسم توضيحي / إعادة بناء»، ولا تُقدَّم تسجيلًا حقيقيًا.
+لا تُكتب على اللوحات عبارة «رسم توضيحي» ولا «إعادة بناء» (توجيه المؤسس، 2026-12-16). الأسلوب المرسوم غير الفوتوغرافي يميّزها عن اللقطات الحقيقية.
