@@ -39,7 +39,7 @@ const EverGivenCover: React.FC<{logo?: string}> = ({logo}) => (
   </AbsoluteFill>
 );
 
-/** EP.002 cover: one focal point, the seventh derrick and its gas at dusk; the title's paradox as the headline. */
+/** EP.002 cover: one focal point, the seventh derrick and its gas at dusk; the founder's chosen title (2026-12-16), the geologist's sourced words, as the headline. */
 const DammamCover: React.FC<{logo?: string}> = ({logo}) => (
   <AbsoluteFill style={{background: '#1C1512'}}>
     <Svg>
@@ -49,8 +49,8 @@ const DammamCover: React.FC<{logo?: string}> = ({logo}) => (
     </Svg>
     <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,6,8,0.9) 0%, rgba(5,6,8,0.66) 28%, rgba(5,6,8,0) 50%)'}} />
     <div style={{position: 'absolute', top: 290, left: 70, right: 150, textAlign: 'center', direction: 'rtl'}}>
-      <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 70, color: '#ECEAE5'}}>ستُّ آبارٍ مخيّبة…</div>
-      <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 112, lineHeight: 1.2, color: C.glow, marginTop: 12}}>ثم بئرٌ غيّرت<br />مصير المملكة</div>
+      <div style={{fontFamily: FONT.display, fontWeight: 800, fontSize: 112, lineHeight: 1.2, color: C.glow, whiteSpace: 'nowrap'}}>«احفروا أعمق»…</div>
+      <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 68, lineHeight: 1.3, color: '#ECEAE5', marginTop: 14, whiteSpace: 'nowrap'}}>قرارٌ أنقذ البئر السابعة</div>
     </div>
     <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 64% at 50% 46%, rgba(0,0,0,0) 56%, rgba(3,4,6,0.5) 100%)'}} />
     <Badge logo={logo} />
