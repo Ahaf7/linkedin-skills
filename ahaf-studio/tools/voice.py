@@ -96,7 +96,7 @@ def _waqf_word(w: str) -> str:
         tail, w = w[-1] + tail, w[:-1]
     w = re.sub("([ً-ِْ])ّ", "ّ\\1", w)
     w = w.replace("ًا", "ا").replace("اً", "ا")
-    while w and w[-1] in "ًٌٍَُِْ":
+    while w and w[-1] in "ًٌٍَُِ":  # an explicit sukun stays: the writer asked for it
         w = w[:-1]
     return w + tail
 
@@ -116,7 +116,9 @@ def engine_text(phrase: str) -> str:
     out = phrase
     for written, spoken in lexicon().get("engine", {}).items():
         out = out.replace(written, spoken)
-    return waqf(out)
+    # founder rule: a ta marbuta written with sukun is read as ha, at a pause or inside a phrase
+    # ("تِسْعَةْ فاصِلَةْ سِتَّة", "عاصِفَةٍ تُرابِيَّةْ"); Audar otherwise may voice it as t with a vowel
+    return waqf(out).replace("ةْ", "هْ")
 
 
 def phrases(text: str, pause: dict):

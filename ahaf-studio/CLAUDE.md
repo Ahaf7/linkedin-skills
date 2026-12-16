@@ -35,17 +35,18 @@ $PY tools/ahaf.py cover <slug>
   outro, watermark and cover fall back to lettering; prep prints a warning.
 - Any engine edit changes the engine hash and re-renders every scene (~5 min at 1080p): batch engine fixes.
 
-## Style: High-Fidelity Stylized 2D (`docs/brand.md`)
-- People use `Figure` (real proportions, clothing, 3/4 face); never stick figures or generic symbols.
+## Style: Cinematic Semi-Realistic Documentary Illustration (founder, 2026-12-15; `docs/brand.md`)
+- Official style, verbatim (also the style line of every image prompt): "Cinematic Semi-Realistic Documentary Illustration, highly detailed digital artwork, graphic novel aesthetics, realistic proportions, accurate historical and architectural details, recognizable real-world subjects, refined outlines, sophisticated cel shading, natural textures, cinematic lighting, and professional editorial composition. Not photorealistic, not cartoonish, not exaggerated."
+- People: realistic proportions, period and work clothing, inside the illustrated plates. The `Figure` rig (EP.001 v1)
+  reads as cartoon: not for new videos. Never stick figures or generic symbols.
 - A real person, building, product or vehicle: find a visual reference first, extract its traits, redraw them
   in the channel style (no tracing, no copying of protected artwork). Real brand names and marks only where the
   story needs them, never implying sponsorship (founder policy). Record reference, license and what was taken in
   `docs/visual-references.md`; if no reference was reachable, say so there and do not claim a likeness.
-- Target fidelity is the founder's reference board (`docs/brand.md` §المستوى البصري المستهدف): detailed
-  ink-and-watercolor stores and people, shaded product vectors, painted real-person portraits, detailed isometric
-  cities. Flat simple vectors (EP.001 v1) are below it: use illustrated scene plates animated by the engine, with
-  NFQ vector overlays (numbers, maps, cards). Plates need an image model: local open model or paid service, each
-  only with the founder's approval.
+- Detail and likeness target: the founder's reference board (`docs/brand.md` §المستوى البصري المستهدف), rendered
+  in the official style above. Flat simple vectors (EP.001 v1) are below it: use illustrated scene plates animated by
+  the engine, with NFQ vector overlays (numbers, maps, cards). Plates need an image model: local open model or paid
+  service, each only with the founder's approval.
 - Before any full render, review the model sheet (Still `Sheet`) and one tiled sheet of key frames.
 
 ## Founder rules (2026-12-15)
@@ -56,7 +57,9 @@ $PY tools/ahaf.py cover <slug>
 - Every word on screen must be easy to read: no text over other text, no text over busy drawing (give it a plate
   or clear space), never under the captions band (y ≥ 1265) or outside the safe area. Check on the stills sheet.
 - Narration: calm, confident, mature documentary Fusha (rebrand, 2026-12-15; it replaced the earlier dialect
-  permission). No shouting, no horror delivery. Keep testing cheap ElevenLabs alternatives; buy nothing unapproved.
+  permission). No shouting, no horror delivery. Unhurried, reasoning delivery (founder): `tempo` 1.0 (never above
+  1.06), pauses ⏸ 0.28 / ⏸⏸ 0.6. To fit 90 s, cut words, never speed up: Audar speaks about 1.8 words/s, so a
+  90 s Short holds about 140 words before the slogan. Link beats as reasoning (فَـ، لكِنَّ، فَكَيْفَ؟، إِذَنْ). Keep testing cheap ElevenLabs alternatives; buy nothing unapproved.
 - Non-Arabic names of people and places are said in English: write them in Latin letters in the narration
   (Audar code-switches) and they show in Latin in the subtitles. Add them to the lexicon with an `asr_alias`.
 - Shorts may run 30–90 s. Closing: a takeaway or a story question (vary it), a short natural like/subscribe/

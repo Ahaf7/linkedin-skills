@@ -2,7 +2,7 @@
 
 اللوحة خلفية مرسومة 9:16 بلا أي نص. الأرقام والبطاقات والترجمة يضيفها المحرك فوقها.
 الأسلوب المشترك (يُلحق بكل وصف):
-`detailed hand-drawn documentary illustration, fine ink linework with watercolor washes, natural realistic colors, soft daylight, high detail, vertical 9:16 composition, no text, no captions, no watermark`
+`Cinematic Semi-Realistic Documentary Illustration, highly detailed digital artwork, graphic novel aesthetics, realistic proportions, accurate historical and architectural details, recognizable real-world subjects, refined outlines, sophisticated cel shading, natural textures, cinematic lighting, and professional editorial composition. Not photorealistic, not cartoonish, not exaggerated. Vertical 9:16 composition, no text, no captions, no watermark.`
 
 | المشهد | الوصف (بالإنجليزية لنموذج الصور) | المرجع الموثّق |
 |---|---|---|

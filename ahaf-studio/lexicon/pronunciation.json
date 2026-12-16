@@ -44,7 +44,11 @@
    "note": "English pronunciation, written in Latin letters in narration and subtitles (user rule 2026-12-15: non-Arabic names of people and places are said in English)"
   }
  ],
- "engine": {},
+ "engine": {
+  "ذلِك": "ذالِك",
+  "ذَلِك": "ذالِك",
+  "ذلك": "ذالك"
+ },
  "asr_alias": {
   "ملكوم": "مالكوم",
   "ملكم": "مالكوم",
