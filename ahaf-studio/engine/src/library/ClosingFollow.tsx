@@ -1,7 +1,8 @@
 // The merged outro of every video from EP.002 (founder's fixed prompt + amendment, 2026-12-16, docs/malath-prompt.md):
 // ONE sequence, no gap: the video's own closing question, then the slogan, then ONE request (usually follow).
 // Narration: <question> ⏸⏸ BRAND.endSloganNarration ⏸ BRAND.endFollowNarration. Cues: 0 and 1 the question (two
-// phrases), 2 the slogan, 3 the follow request. The question text comes from project.json onscreen[0] ("\n" = line).
+// phrases), then one cue per slogan phrase (each shows its line of BRAND.endSloganLines), the LAST cue the follow
+// request. The question text comes from project.json onscreen[0] ("\n" = line).
 // Phase 1: the official outro video plays unaltered (scaled to fit) with the question, then the slogan, under it.
 // On the reveal the official identity image (unmodified) takes the emblem's exact place and settles as the channel
 // badge; the slogan and the question slide up under it, the follow pill (with the handle) pops, a hand taps it,
@@ -26,12 +27,12 @@ const VW = 1760 * K, VH = 990 * K, VTOP = 150;
 // emblem inside the official outro (measured at 5.0 s on the 1760 framing) and inside the identity image
 const EM = {x: 540 + (534.5 - 540) * K, y: VTOP + (638.1 - 150) * K, d: 863.5 * K};
 const ID = {cx: 0.4936, cy: 0.4924, d: 0.983};
-const BADGE = {x: 540, y: 470, d: 360};
-// text rows, top to bottom in the order they are spoken: question, slogan, follow pill.
-// Phase 1 under the video -> phase 2 under the badge; all above the captions band (1265).
-const QUEST = {y1: 1010, y2: BADGE.y + BADGE.d / 2 + 30};
-const SLOGAN = {y1: 1172, y2: QUEST.y2 + 160};
-const PILL = {x: 540, y: SLOGAN.y2 + 150};
+const BADGE = {x: 540, y: 440, d: 320};
+// text rows, top to bottom in the order they are spoken: question, slogan (three lines), follow pill.
+// Phase 1 under the video -> phase 2 under the badge; inside the safe area (no subtitles in this scene).
+const QUEST = {y1: 1010, y2: BADGE.y + BADGE.d / 2 + 28};
+const SLOGAN = {y1: 1172, y2: QUEST.y2 + 156};
+const PILL = {x: 540, y: SLOGAN.y2 + 300};
 
 export const ClosingFollow: React.FC<SceneProps> = (p) => {
   const f = useCurrentFrame();
@@ -45,7 +46,10 @@ export const ClosingFollow: React.FC<SceneProps> = (p) => {
   const phase2 = k;
 
   const qLines = (p.onscreen?.[0]?.text ?? T.question).split('\n');
-  const q0 = at(p, 0), q1 = at(p, 1), sl = at(p, 2), fo = at(p, 3);
+  const last = Math.max(3, p.cues.length - 1);
+  const sLines = BRAND.endSloganLines;
+  const slAt = sLines.map((_, i) => at(p, Math.min(2 + i, last - 1)));
+  const q0 = at(p, 0), q1 = at(p, 1), fo = at(p, last);
   const pillIn = Math.max(mvB - 6, fo - 10);
   const tF = Math.max(fo + 16, pillIn + 14);
   const onF = f >= tF + 2;
@@ -94,11 +98,14 @@ export const ClosingFollow: React.FC<SceneProps> = (p) => {
         </div>
       )}
 
-      {/* beat 2: the slogan, under the question at every moment (the two rows move together and never cross) */}
+      {/* beat 2: the full slogan, line by line as spoken, under the question at every moment (the rows never cross) */}
       <div style={{position: 'absolute', top: interpolate(k, [0, 1], [SLOGAN.y1, SLOGAN.y2]), width: '100%', textAlign: 'center',
-        direction: 'rtl', fontFamily: FONT.arabic, fontWeight: 700, fontSize: 60, lineHeight: 1.25, color: C.glow,
-        textShadow: '0 2px 14px rgba(0,0,0,0.8)', opacity: fadeIn(f, sl - 2, 8),
-        translate: `0 ${tw(f, [sl - 2, sl + 8], [14, 0])}px`}}>{BRAND.endSlogan}</div>
+        direction: 'rtl', fontFamily: FONT.arabic, fontWeight: 700, lineHeight: 1.3, color: C.glow, textShadow: '0 2px 14px rgba(0,0,0,0.8)'}}>
+        {sLines.map((l, i) => (
+          <div key={i} style={{fontSize: i === 0 ? 58 : 50, opacity: fadeIn(f, slAt[i] - 2, 8),
+            translate: `0 ${tw(f, [slAt[i] - 2, slAt[i] + 8], [14, 0])}px`}}>{l}</div>
+        ))}
+      </div>
 
       {/* beat 1: the video's closing question (the comment invitation itself) */}
       <div style={{position: 'absolute', top: interpolate(k, [0, 1], [QUEST.y1, QUEST.y2]), left: SAFE.left, right: SAFE.right - 80,

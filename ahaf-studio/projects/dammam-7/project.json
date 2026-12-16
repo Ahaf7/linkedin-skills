@@ -554,12 +554,12 @@
      "cue": 0
     },
     {
-     "text": "لكلِّ قصةٍ رواية",
+     "text": "لكلِّ قصةٍ رواية، / وهنا ستجدُ رواياتٍ / شكّلتْ عالمَنا الحالي.",
      "cue": 2
     },
     {
      "text": "+ متابعة @nfqdoc ← ✓ تمّت المتابعة",
-     "cue": 3
+     "cue": 5
     }
    ],
    "sfx": [
@@ -578,13 +578,13 @@
     },
     {
      "name": "nfq_tap_d5",
-     "cue": 3,
+     "cue": 5,
      "off": 0.53,
      "db": -17
     },
     {
      "name": "nfq_chime",
-     "cue": 3,
+     "cue": 5,
      "off": 0.7,
      "db": -20
     }
@@ -599,7 +599,7 @@
    ],
    "id": "s09",
    "role": "closing",
-   "narration": "فَهَلْ كانَتِ البِئْرُ السّابِعَةُ حَظًّا… ⏸ أَمْ إِصْرارًا؟ ⏸⏸ لِكُلِّ قِصَّةٍ رِوايَة… ⏸ تابِعْ نَفَقْ.",
+   "narration": "فَهَلْ كانَتِ البِئْرُ السّابِعَةُ حَظًّا… ⏸ أَمْ إِصْرارًا؟ ⏸⏸ لِكُلِّ قِصَّةٍ رِوايَة، ⏸ وَهُنا سَتَجِدُ رِواياتٍ ⏸ شَكَّلَتْ عالَمَنا الحالِيّ. ⏸ تابِعْ نَفَقْ.",
    "visual": "closing-follow",
    "background": "brand",
    "animation": "the merged outro (founder's fixed prompt): the official outro plays unaltered with the closing question under it, then the slogan; the official identity image takes the emblem's place and settles as the badge; one request: the follow pill with the handle is tapped and turns to «تمّت المتابعة»",

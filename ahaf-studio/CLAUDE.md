@@ -54,14 +54,15 @@ Full text, verbatim, with the founder's last amendment (which wins where they di
 Each new video arrives with a five-line brief (topic, angle, facts or sources, audience, exception): save it as
 `projects/<slug>/brief.md`. Do not rewrite these rules back to the founder.
 - **Length:** target 50 s, 40–60 s including the outro, never over 60. Narration at most 130 words; with Audar's calm
-  pace (about 1.6 words/s with pauses) that means about 70 story words + the outro. Too much? Narrow to one angle;
+  pace (about 1.6 words/s with pauses) that means about 70 story words + the outro (about 13 s with the full slogan). Too much? Narrow to one angle;
   never speed up, never cram.
 - **Structure:** 0–3 s hook (shocking number, paradox or question; no definition, no history preamble) · 3–12 s the
   scene or decision it started from · 12–30 s how it happened, three facts at most · 30–45 s the effect we still live
   with today · 45–56 s the merged outro. One central idea; every sentence serves it; NFQ's angle (the small decision
   or forgotten thing that changed everything) early; link the past to today.
-- **Merged outro (visual `closing-follow`):** one sequence, no gap: the video's own closing question, then the slogan,
-  then ONE request, usually follow. Narration `<question>؟ ⏸⏸ BRAND.endSloganNarration ⏸ BRAND.endFollowNarration`
+- **Merged outro (visual `closing-follow`):** one sequence, no gap: the video's own closing question, then the FULL
+  official slogan («لكلِّ قصةٍ رواية، وهنا ستجدُ رواياتٍ شكّلتْ عالمَنا الحالي.», founder 2026-12-16 after EP.002 v1
+  used only its first half; same approved takes as EP.001), then ONE request, usually follow. Narration `<question>؟ ⏸⏸ BRAND.endSloganNarration ⏸ BRAND.endFollowNarration`
   (prep checks it), question text in `onscreen[0]` (`\n` between its two lines), no subtitles. Founder's example:
   «فهل كانت البئر السابعة حظًا أم إصرارًا؟ لكل قصةٍ رواية، تابع نَفَقْ.» Never stack like, comment, share and subscribe.
   Copy the scene from `projects/dammam-7` s09 (sfx included). `closing`, `cta-engage` and `outro` stay for EP.001.
