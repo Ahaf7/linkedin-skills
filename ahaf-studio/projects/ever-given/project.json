@@ -83,7 +83,15 @@
   },
   "tempo": 1.02,
   "tail": 0.18,
-  "register": "fusha"
+  "register": "fusha",
+  "timbre": {
+   "method": "psola",
+   "f0": 100,
+   "formant": 0.98,
+   "range": 0.95,
+   "warmth": 3,
+   "comp": true
+  }
  },
  "audio": {
   "lufs": -14,
@@ -485,9 +493,15 @@
      "off": 0,
      "len": "scene",
      "db": -27
+    },
+    {
+     "name": "nfq_breath",
+     "cue": 3,
+     "off": "end0.4",
+     "db": -24
     }
    ],
-   "transition": "cut",
+   "transition": "dip to black (0.5 s) after a short held pause, under a soft breath of air: the story ends, then the closing",
    "sources": [
     "S6",
     "S5"
@@ -495,88 +509,18 @@
    "assets": [
     "lanes-funnel",
     "balance"
-   ]
+   ],
+   "hold": 0.8,
+   "fade_out": 0.5
   },
   {
    "id": "s07",
-   "role": "cta",
-   "narration": "أَيُّ قِصَّةٍ تَوَدّونَ أَنْ نَرْوِيَها؟ ⏸ شارِكونا آراءَكُم في التَّعْليقات، ⏸ وَلا تَنْسَوُا الإِعْجابَ وَالاشْتِراك… ⏸ وَمُتابَعَةَ حِساباتِنا لِلمَزيد.",
-   "visual": "cta-engage",
-   "characters": [],
-   "background": "noir",
-   "animation": "the unified NFQ closing card (BRAND.cta): question 'which story would you like us to tell?'; a hand taps comment (lights up, typing bubble), like (changes colour with a burst), subscribe (the pill turns into a ringing bell) and follow (turns to followed)",
-   "camera": "static",
-   "onscreen": [
-    {
-     "text": "أيُّ قصةٍ تودّون أن نرويها؟",
-     "cue": 0
-    },
-    {
-     "text": "تعليق (يضيء عند الضغط · فقاعة كتابة)",
-     "cue": 1
-    },
-    {
-     "text": "إعجاب (يتغير لونه عند الضغط)",
-     "cue": 2
-    },
-    {
-     "text": "اشتراك ← جرس يرنّ · مشترك",
-     "cue": 2
-    },
-    {
-     "text": "تابعوا حساباتنا للمزيد · نَفَقْ NFQ · متابعة ← تمّت المتابعة",
-     "cue": 3
-    }
-   ],
-   "sfx": [
-    {
-     "name": "pop",
-     "cue": 0,
-     "off": 0.3
-    },
-    {
-     "name": "tick",
-     "cue": 1,
-     "off": 1.33
-    },
-    {
-     "name": "pop",
-     "cue": 2,
-     "off": 0.73
-    },
-    {
-     "name": "tick",
-     "cue": 2,
-     "off": 1.53
-    },
-    {
-     "name": "ding",
-     "cue": 2,
-     "off": 1.97,
-     "db": -24
-    },
-    {
-     "name": "tick",
-     "cue": 3,
-     "off": 0.53
-    }
-   ],
-   "transition": "cut",
-   "sources": [],
-   "assets": [
-    "engage-card",
-    "hand",
-    "bell"
-   ]
-  },
-  {
-   "id": "s08",
-   "role": "outro",
-   "narration": "لِكُلِّ قِصَّةٍ رِوايَة، ⏸ وَهُنا سَتَجِدُ رِواياتٍ ⏸ شَكَّلَتْ عالَمَنا الحالِيّ.",
-   "visual": "outro",
+   "role": "closing",
+   "narration": "لِكُلِّ قِصَّةٍ رِوايَة، ⏸ وَهُنا سَتَجِدُ رِواياتٍ ⏸ شَكَّلَتْ عالَمَنا الحالِيّ. ⏸⏸ أَيُّ قِصَّةٍ تَوَدّونَ أَنْ نَرْوِيَها؟ ⏸ شارِكونا آراءَكُم في التَّعْليقات، ⏸ وَلا تَنْسَوُا الإِعْجابَ وَالاشْتِراك… ⏸ وَمُتابَعَةَ حِساباتِنا لِلمَزيد.",
+   "visual": "closing",
    "characters": [],
    "background": "brand",
-   "animation": "Official NFQ outro video, unaltered (vertical framing, emblem uncropped); official slogan line by line under it; NFQ outro soundtrack with the sonic logo on the emblem reveal",
+   "animation": "ONE closing (founder 2026-12-16): the official NFQ outro video plays unaltered with the official slogan line by line; on the reveal the official identity image (unmodified) takes the emblem's exact place and settles to the top as the channel badge; then the unified question and the interactive request around it: a hand taps comment (lights up, typing bubble), like (changes colour with a burst), subscribe (the pill turns into a ringing bell) and follow (the pill under the emblem turns to followed and the emblem's ring lights up)",
    "camera": "static",
    "onscreen": [
     {
@@ -586,23 +530,91 @@
     {
      "text": "لكلِّ قصةٍ رواية، وهنا ستجدُ رواياتٍ شكّلتْ عالمَنا الحالي.",
      "cue": 0
+    },
+    {
+     "text": "أيُّ قصةٍ تودّون أن نرويها؟",
+     "cue": 3
+    },
+    {
+     "text": "تعليق (يضيء عند الضغط · فقاعة كتابة)",
+     "cue": 4
+    },
+    {
+     "text": "إعجاب (يتغير لونه عند الضغط)",
+     "cue": 5
+    },
+    {
+     "text": "اشتراك ← جرس يرنّ · مشترك",
+     "cue": 5
+    },
+    {
+     "text": "+ متابعة ← ✓ تمّت المتابعة (تحت شعار القناة)",
+     "cue": 6
     }
    ],
+   "lead": 0.5,
+   "hold": 1.2,
+   "fade_out": 0.6,
    "sfx": [
     {
-     "name": "nfq_outro",
+     "name": "nfq_closing_bed",
      "anchor": "scene",
      "off": 0,
-     "db": -10
+     "len": "exact",
+     "db": -22
+    },
+    {
+     "name": "nfq_glint",
+     "anchor": "scene",
+     "off": 3.75,
+     "db": -14
+    },
+    {
+     "name": "nfq_tap_d5",
+     "cue": 3,
+     "off": 0.1,
+     "db": -20
+    },
+    {
+     "name": "nfq_tap_fs5",
+     "cue": 4,
+     "off": 1.33,
+     "db": -17
+    },
+    {
+     "name": "nfq_tap_a5",
+     "cue": 5,
+     "off": 0.73,
+     "db": -17
+    },
+    {
+     "name": "nfq_tap_d6",
+     "cue": 5,
+     "off": 1.53,
+     "db": -18
+    },
+    {
+     "name": "nfq_chime",
+     "cue": 5,
+     "off": 1.97,
+     "db": -18
+    },
+    {
+     "name": "nfq_tap_d5",
+     "cue": 6,
+     "off": 0.53,
+     "db": -17
     }
    ],
    "transition": "none",
    "sources": [],
    "assets": [
     "logo-ahaf",
-    "ahaf-signature"
-   ],
-   "hold": 0.42
+    "ahaf-signature",
+    "engage-card",
+    "hand",
+    "bell"
+   ]
   }
  ]
 }

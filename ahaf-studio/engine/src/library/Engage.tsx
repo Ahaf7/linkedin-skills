@@ -19,15 +19,15 @@ const ROW = 730; // button row centre (card 610–910, labels end ~860, follow l
 const LIKE = {x: 800, y: ROW}, COMMENT = {x: 620, y: ROW}, SUB = {x: 350, y: ROW}, FOLLOW = {x: 540, y: 1060};
 
 /** Pressed buttons sink for a moment: 1 → 0.9 → 1 around the tap frame. */
-const press = (f: number, t: number) => keys(f, [[t - 2, 1], [t + 2, 0.9], [t + 8, 1.04], [t + 12, 1]]);
+export const press = (f: number, t: number) => keys(f, [[t - 2, 1], [t + 2, 0.9], [t + 8, 1.04], [t + 12, 1]]);
 
-const Ripple: React.FC<{f: number; t: number; x: number; y: number; color?: string}> = ({f, t, x, y, color = B.parchment}) =>
+export const Ripple: React.FC<{f: number; t: number; x: number; y: number; color?: string}> = ({f, t, x, y, color = B.parchment}) =>
   f >= t && f < t + 16 ? (
     <circle cx={x} cy={y} r={tw(f, [t, t + 16], [20, 110], easeOut)} fill="none" stroke={color} strokeWidth={tw(f, [t, t + 16], [8, 1])}
       opacity={tw(f, [t, t + 16], [0.7, 0])} />
   ) : null;
 
-const Burst: React.FC<{f: number; t: number; x: number; y: number; color: string}> = ({f, t, x, y, color}) => {
+export const Burst: React.FC<{f: number; t: number; x: number; y: number; color: string}> = ({f, t, x, y, color}) => {
   if (f < t || f > t + 18) return null;
   const k = tw(f, [t, t + 18], [0, 1], easeOut);
   return (
@@ -41,14 +41,14 @@ const Burst: React.FC<{f: number; t: number; x: number; y: number; color: string
   );
 };
 
-const ThumbIcon: React.FC<{color: string}> = ({color}) => (
+export const ThumbIcon: React.FC<{color: string}> = ({color}) => (
   <path d="M -30 -4 h 14 v 38 h -14 z M -10 -4 l 15 -30 c 9 -2 14 5 11 14 l -4 12 h 24 c 7 0 11 7 9 13 l -9 24 c -2 4 -6 7 -11 7 h -35 z"
     fill={color} />
 );
-const BubbleIcon: React.FC<{color: string}> = ({color}) => (
+export const BubbleIcon: React.FC<{color: string}> = ({color}) => (
   <path d="M -34 -28 h 68 a 9 9 0 0 1 9 9 v 36 a 9 9 0 0 1 -9 9 h -36 l -20 17 v -17 h -12 a 9 9 0 0 1 -9 -9 v -36 a 9 9 0 0 1 9 -9 z" fill={color} />
 );
-const BellIcon: React.FC<{color: string}> = ({color}) => (
+export const BellIcon: React.FC<{color: string}> = ({color}) => (
   <g fill={color}>
     <path d="M 0 -38 c 20 0 31 15 31 33 v 19 l 9 11 h -80 l 9 -11 v -19 c 0 -18 11 -33 31 -33 z" />
     <circle cx={0} cy={-40} r={6} />
@@ -57,7 +57,7 @@ const BellIcon: React.FC<{color: string}> = ({color}) => (
 );
 
 /** Pointing hand, fingertip at (0,0). Generic drawn hand in the channel palette. */
-const Hand: React.FC<{x: number; y: number; s: number; o: number}> = ({x, y, s, o}) => {
+export const Hand: React.FC<{x: number; y: number; s: number; o: number}> = ({x, y, s, o}) => {
   const skin = '#E8C9A6', line = C.ink;
   const body = (fill: string, stroke: string, sw: number) => (
     <g fill={fill} stroke={stroke} strokeWidth={sw} strokeLinejoin="round">

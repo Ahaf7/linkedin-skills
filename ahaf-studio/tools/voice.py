@@ -3,6 +3,7 @@
     $PY tools/voice.py setup                         # model + codec into .cache (once per container)
     $PY tools/voice.py audition <slug>               # first two scenes in every narrator voice -> out/audition/
     $PY tools/voice.py build <slug> [--scene s03]    # narration per scene -> projects/<slug>/audio/vo/*.wav + timeline.json
+    $PY tools/voice.py check <slug>                  # Whisper reads the final (deepened) scene audio back, cue by cue
 
 $PY is the venv made by setup.sh (torch, llama-cpp-python, neucodec, faster-whisper).
 
@@ -13,6 +14,7 @@ person is cloned); library/voices/audar.json holds the narrator references made 
 How it keeps cost low: every take is cached by its exact inputs, every scene by its text + voice, so editing one
 scene regenerates only that scene. Each phrase (split at the pause marks) gets N takes; Whisper reads every take
 back and the best word match wins. Pronunciation fixes live in lexicon/pronunciation.json (engine spelling only).
+The project's voice.timbre (f0, formant, range, warmth, comp) deepens the assembled scene; `check` reads it back.
 """
 from __future__ import annotations
 
@@ -89,6 +91,32 @@ def atempo(x, tempo):
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(a), "-af", f"atempo={tempo}", "-ar", str(SR), str(b)],
                        check=True)
         return read_mono(b)[0]
+
+
+def deepen(x, t):
+    """Deep documentary timbre (founder, 2026-12-16: «أعمق صوت روائي وثائقي»), applied to the assembled scene so the
+    approved takes and their pronunciation fixes stay as they are. PSOLA (Praat "Change gender") moves only the
+    voiced periods: ح خ ق and the other unvoiced consonants are kept, where a phase-vocoder shift (rubberband)
+    blurred them (تزدحم heard as تزداهم, متأخرة as متأشرة). `t` = project voice.timbre: f0 (new median Hz),
+    formant (ratio, < 1 = slightly larger voice), range (intonation range factor), warmth (dB low shelf at 160 Hz),
+    comp (gentle 2.5:1 broadcast compression). Duration and cue times are unchanged."""
+    if not t:
+        return x
+    import parselmouth
+    from parselmouth.praat import call
+    snd = parselmouth.Sound(x.astype(np.float64), sampling_frequency=SR)
+    y = call(snd, "Change gender", 75, 400, float(t.get("formant", 1.0)), float(t.get("f0", 0)),
+             float(t.get("range", 1.0)), 1.0).values[0].astype(np.float32)
+    y = y[: len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))
+    af = ([f"lowshelf=f=160:g={float(t['warmth'])}:w=0.7"] if t.get("warmth") else []) + \
+        (["acompressor=threshold=0.1:ratio=2.5:attack=8:release=140:makeup=1.6"] if t.get("comp") else [])
+    if af:
+        with tempfile.TemporaryDirectory() as d:
+            a, b = Path(d) / "a.wav", Path(d) / "b.wav"
+            write_mono(a, y)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(a), "-af", ",".join(af), "-ar", str(SR), str(b)], check=True)
+            y = read_mono(b)[0][: len(x)]
+    return (y * min(1.0, 0.95 / (float(np.abs(y).max()) + 1e-9))).astype(np.float32)
 
 
 def _waqf_word(w: str) -> str:
@@ -342,8 +370,9 @@ def scene_audio(sc, cfg, out_dir):
     pause = cfg.get("pause", {"⏸": 0.26, "⏸⏸": 0.7})
     pins = sc.get("pick") or []
     tempo, tail = float(cfg.get("tempo", 1.0)), float(cfg.get("tail", 0.3))
+    timbre = cfg.get("timbre") or {}
     key = json.dumps([GGUF, sc.get("voice", cfg["voice"]), sc["narration"], cfg.get("takes", 3), pause, pins,
-                      lexicon(), SAMPLING, GOOD, tempo, tail, TAKE_RULES], ensure_ascii=False)
+                      lexicon(), SAMPLING, GOOD, tempo, tail, TAKE_RULES] + ([timbre] if timbre else []), ensure_ascii=False)
     h = hashlib.sha1(key.encode()).hexdigest()[:12]
     wav, meta_p = out_dir / f"{sc['id']}.wav", out_dir / f"{sc['id']}.json"
     if wav.exists() and meta_p.exists() and json.loads(meta_p.read_text()).get("hash") == h:
@@ -367,6 +396,7 @@ def scene_audio(sc, cfg, out_dir):
     if abs(tempo - 1.0) > 1e-3:                         # pitch-preserving speed-up; cue times scale with it
         raw = atempo(raw, tempo)
         cues = [{**c, "start": round(c["start"] / tempo, 3), "end": round(c["end"] / tempo, 3)} for c in cues]
+    raw = deepen(raw, timbre)
     write_mono(wav, raw)
     meta = {"id": sc["id"], "hash": h, "dur": round(len(raw) / SR, 3), "cues": cues, "picks": picks}
     meta_p.write_text(json.dumps(meta, ensure_ascii=False, indent=1))
@@ -394,6 +424,24 @@ def build(slug, only=None):
         {"voice": P["voice"], "engine": f"{REPO} ({GGUF})", "scenes": metas, "total": round(total, 2)},
         ensure_ascii=False, indent=1))
     print(f"total narration {total:.1f}s")
+
+
+def check(slug):
+    """Read the FINAL scene audio back (after timbre) cue by cue: flags any phrase Whisper no longer hears well."""
+    pdir = STUDIO / "projects" / slug
+    low, n = [], 0
+    for meta_p in sorted((pdir / "audio" / "vo").glob("s*.json")):
+        m = json.loads(meta_p.read_text())
+        x, sr = read_mono(meta_p.with_suffix(".wav"))
+        for c in m["cues"]:
+            hyp = transcribe(x[max(0, int((c["start"] - .15) * sr)):int((c["end"] + .15) * sr)], sr)  # margin: edges cut words
+            score = word_match(c["text"], hyp)
+            n += 1
+            if score < GOOD:
+                low.append((m["id"], c["text"], hyp, round(score, 2)))
+    for r in low:
+        print("CHECK", *r)
+    print(f"check: {n - len(low)}/{n} phrases read back at >= {GOOD}")
 
 
 def audition(slug):
@@ -437,6 +485,8 @@ if __name__ == "__main__":
         setup()
     elif a[0] == "audition":
         audition(a[1])
+    elif a[0] == "check":
+        check(a[1])
     elif a[0] == "build":
         only = [a[i + 1] for i, x in enumerate(a) if x == "--scene"]
         build(a[1], only or None)

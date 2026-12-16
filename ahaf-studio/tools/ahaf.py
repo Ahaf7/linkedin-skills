@@ -70,16 +70,21 @@ def write_wav(p, x):
 def brand_cta():
     """The one closing request of every video (founder, 2026-12-16), from engine/src/brand.ts."""
     brand = (ENGINE / "src" / "brand.ts").read_text(encoding="utf-8")
-    return {k: re.search(rf"{k}: '([^']+)'", brand).group(1) for k in ("narration", "captionAsk")}
+    return {k: re.search(rf"{k}: '([^']+)'", brand).group(1) for k in ("narration", "captionAsk", "sloganNarration")}
+
+
+CLOSING = ("closing", "outro")  # brand closings: no watermark, no default captions, designed fades to black
 
 
 def prep(slug):
     pdir, P = proj(slug)
     fps = P["format"]["fps"]
-    cta = brand_cta()["narration"]
+    b = brand_cta()
+    want = {"cta-engage": b["narration"], "closing": f"{b['sloganNarration']} ⏸⏸ {b['narration']}"}
     for s in P["scenes"]:
-        if s["visual"] == "cta-engage" and s["narration"] != cta:
-            print(f"prep: WARNING {s['id']} narration differs from the unified CTA in brand.ts (founder rule): {cta}")
+        if s["visual"] in want and s["narration"] != want[s["visual"]]:
+            print(f"prep: WARNING {s['id']} narration differs from the unified closing in brand.ts (founder rule): "
+                  f"{want[s['visual']]}")
     vo = {}
     for s in P["scenes"]:
         f = pdir / "audio" / "vo" / f"{s['id']}.json"
@@ -88,16 +93,23 @@ def prep(slug):
         else:                                        # layout work before the voice exists: 5 s, even cue spread
             print(f"prep: no narration for {s['id']} yet, using a 5 s placeholder")
             vo[s["id"]] = {"dur": 5.0, "cues": []}
+    slogan_n = b["sloganNarration"].count("⏸") + 1   # phrases of the spoken slogan
     t, scenes = 0.0, []
     for i, s in enumerate(P["scenes"]):
         m = vo[s["id"]]
-        start, end = t, t + m["dur"] + float(s.get("hold", 0))
+        lead = float(s.get("lead", 0))               # silence before the narration (s)
+        start, end = t, t + lead + m["dur"] + float(s.get("hold", 0))
         a, b = round(start * fps), round(end * fps)
         scenes.append({
             "id": s["id"], "visual": s["visual"], "from": a, "dur": b - a, "start_s": round(a / fps, 3),
-            "cues": [{"text": c["text"], "start": round(c["start"] * fps), "end": round(c["end"] * fps)} for c in m["cues"]],
-            "onscreen": s.get("onscreen", []), "captions": s.get("captions", s["visual"] != "outro"),
-            "watermark": i > 0 and s["visual"] != "outro", "darkMark": s["visual"] in DARK_MARK,
+            "lead": round(lead * fps),
+            "cues": [{"text": c["text"], "start": round((c["start"] + lead) * fps), "end": round((c["end"] + lead) * fps)}
+                     for c in m["cues"]],
+            "onscreen": s.get("onscreen", []), "captions": s.get("captions", s["visual"] not in CLOSING or s["visual"] == "closing"),
+            # the closing subtitles only the request: the slogan is already written on screen under the outro
+            "captionsFrom": s.get("captions_from", slogan_n if s["visual"] == "closing" else 0),
+            "watermark": i > 0 and s["visual"] not in CLOSING, "darkMark": s["visual"] in DARK_MARK,
+            "fadeOut": round(float(s.get("fade_out", 0)) * fps),  # dip to black over the scene's last frames
         })
         t = end
     total = round(t * fps)
@@ -243,7 +255,7 @@ def mix(slug):
         t0, sdur = s["from"] / fps, s["dur"] / fps
         v, sr = read_wav(pdir / "audio" / "vo" / f"{s['id']}.wav")
         assert sr == SR, sr
-        place(voice, v, t0)
+        place(voice, v, t0 + s.get("lead", 0) / fps)
         for e in ps.get("sfx", []):
             cue = s["cues"][min(e.get("cue", 0), len(s["cues"]) - 1)]
             off = e.get("off", 0)
@@ -257,22 +269,30 @@ def mix(slug):
             if e.get("len") == "scene":
                 a, _ = sfx.make(e["name"])
                 place(fx, fit(a, int(sdur * SR)), t0, db)
+            elif e.get("len") == "exact":                 # generated to length (e.g. the closing bed): from `at` to the scene end
+                a, _ = sfx.make(e["name"], sdur - at)
+                place(fx, a, t0 + at, db)
             else:
                 a, meta = sfx.make(e["name"])
                 place(fx, a, t0 + at - meta.get("peak", 0), db)
     bed_db = acfg.get("bed_db", -32)
     if acfg.get("bed"):
         a, _ = sfx.make(acfg["bed"] if acfg["bed"] in sfx.SOUNDS else "sea_far")
-        place(fx, fit(a, n, 1.5), 0, bed_db)
+        # the story bed stops before the closing (it has its own light bed): it fades out over the gap
+        stop = next((s["from"] / fps for s in data["scenes"] if s["visual"] == "closing"), None)
+        nb = n if stop is None else int(stop * SR)
+        place(fx, fit(a, nb, 1.5), 0, bed_db)
     env = np.abs(voice).max(1)                       # duck SFX/bed 4 dB under the voice (smoothed)
     k = int(0.25 * SR)
     env = np.convolve((env > 0.02).astype(np.float32), np.ones(k) / k, "same")
-    out = voice + fx * (1 - 0.37 * np.clip(env, 0, 1))[:, None]
+    fx = fx * (1 - 0.37 * np.clip(env, 0, 1))[:, None]
+    out = voice + fx
     odir = pdir / "out"
     odir.mkdir(exist_ok=True)
     raw = odir / "mix_raw.wav"
     write_wav(raw, out)
     write_wav(odir / "voice.wav", voice)            # narration-only stem on the video timeline (for re-edits)
+    write_wav(odir / "fx.wav", fx)                  # effects + beds stem, ducked, same scale as voice.wav (level checks)
     lufs, tp = acfg.get("lufs", -14), acfg.get("tp", -1.5)
     tp -= 0.5  # margin: AAC encoding adds about +0.5 dB of true peak
     first = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(raw), "-af", f"loudnorm=I={lufs}:TP={tp}:LRA=11:print_format=json",
@@ -342,12 +362,22 @@ def qc(slug, preview=False):
     bd = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mp4), "-vf", "blackdetect=d=0.4:pix_th=0.06", "-an", "-f", "null", "-"],
                         capture_output=True, text=True).stderr
     blacks = re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", bd)
-    # the official NFQ outro fades in from and out to black by design: those fades are not gaps
+    # the official NFQ outro fades in from and out to black by design, and a scene's `fade_out` dips to black on
+    # purpose (the pause before the closing): those designed fades are not gaps
     rj = ENGINE / "public" / "projects" / slug / "render.json"
     if rj.exists():
         R = json.loads(rj.read_text())
-        spans = [(s["from"] / R["fps"], (s["from"] + s["dur"]) / R["fps"]) for s in R["scenes"] if s["visual"] == "outro"]
-        blacks = [b for b in blacks if not any(a - 0.1 <= float(b[0]) and float(b[1]) <= e + 0.1 for a, e in spans)]
+        fr = R["fps"]
+        spans = sorted([(s["from"] / fr, (s["from"] + s["dur"]) / fr) for s in R["scenes"] if s["visual"] in CLOSING] +
+                       [((s["from"] + s["dur"] - s["fadeOut"]) / fr, (s["from"] + s["dur"]) / fr)
+                        for s in R["scenes"] if s.get("fadeOut")])
+        merged = []
+        for a_, e_ in spans:
+            if merged and a_ <= merged[-1][1] + 0.05:
+                merged[-1][1] = max(merged[-1][1], e_)
+            else:
+                merged.append([a_, e_])
+        blacks = [b for b in blacks if not any(a_ - 0.1 <= float(b[0]) and float(b[1]) <= e_ + 0.1 for a_, e_ in merged)]
     sd = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mp4), "-af", "silencedetect=n=-45dB:d=1.2", "-vn", "-f", "null", "-"],
                         capture_output=True, text=True).stderr
     silences = re.findall(r"silence_start: ([\d.]+)", sd)
@@ -358,7 +388,7 @@ def qc(slug, preview=False):
         "fps": v["r_frame_rate"] == f"{FPS}/1",
         "video codec h264": v["codec_name"] == "h264", "pixel format yuv420p": v.get("pix_fmt") == "yuv420p",
         "audio codec aac": a["codec_name"] == "aac", "audio 48 kHz": a["sample_rate"] == "48000",
-        "duration 30-90 s": 30 <= dur <= 90,
+        "duration 30-115 s": 30 <= dur <= 115,
         "loudness -14 +-1 LUFS": abs(I - P["audio"]["lufs"]) <= 1.0, "true peak <= -1.0 dBTP": TP <= -1.0,
         "no black gaps": not blacks, "no silences > 1.2 s": not silences,
     }
@@ -428,6 +458,9 @@ def caption(slug):
     brand = (ENGINE / "src" / "brand.ts").read_text(encoding="utf-8")
     sign = [re.search(rf"{k}: '([^']+)'", brand).group(1) for k in ("tagline", "slogan")]
     sign[0] = "نَفَقْ | NFQ: " + sign[0]
+    handle = re.search(r"handle: '([^']+)'", brand)
+    if handle:                                      # the channel's account name on every platform (founder, 2026-12-16)
+        sign.append(f"حساباتنا: {handle.group(1)}")
 
     def build(links, tags):
         out = list(C["body"]) + ([" ", C["question"]] if C.get("question") else []) + [" ", brand_cta()["captionAsk"]]

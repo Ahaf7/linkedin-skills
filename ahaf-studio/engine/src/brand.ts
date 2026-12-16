@@ -4,11 +4,15 @@
 // git-ignored (public repo) and rebuilt by tools/brandkit.py from the two untouched originals.
 export const BRAND = {
   name: {ar: 'نَفَقْ', arPlain: 'نفق', en: 'NFQ', full: 'نَفَقْ | NFQ'},
+  handle: '@nfqdoc', // the channel's account name on every platform (founder, 2026-12-16: «الحسابات: Nfqdoc»)
   slogan: 'لكلِّ قصةٍ رواية، وهنا ستجدُ رواياتٍ شكّلتْ عالمَنا الحالي.',
   sloganLines: ['لكلِّ قصةٍ رواية،', 'وهنا ستجدُ رواياتٍ', 'شكّلتْ عالمَنا الحالي.'],
+  // the slogan as spoken (vowelled, ⏸ pauses): the first half of the one closing (visual closing)
+  sloganNarration: 'لِكُلِّ قِصَّةٍ رِوايَة، ⏸ وَهُنا سَتَجِدُ رِواياتٍ ⏸ شَكَّلَتْ عالَمَنا الحالِيّ.',
   tagline: 'من ظلام السؤال إلى نور المعرفة.',
   signature: 'بطريقة نَفَقْ', // optional narrative signature, only where it fits
-  // the one closing request of every video (founder, 2026-12-16): same words, same interactive card (visual cta-engage)
+  // the one closing request of every video (founder, 2026-12-16): same words, same interactive card. Since
+  // 2026-12-16 (v5) it lives inside the one closing (visual closing): official outro + slogan, then this request
   cta: {
     narration: 'أَيُّ قِصَّةٍ تَوَدّونَ أَنْ نَرْوِيَها؟ ⏸ شارِكونا آراءَكُم في التَّعْليقات، ⏸ وَلا تَنْسَوُا الإِعْجابَ وَالاشْتِراك… ⏸ وَمُتابَعَةَ حِساباتِنا لِلمَزيد.',
     question: 'أيُّ قصةٍ تودّون أن نرويها؟',

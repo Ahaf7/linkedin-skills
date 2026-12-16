@@ -1,6 +1,6 @@
 // The whole Short (for Studio preview) and a single scene (for per-scene rendering).
 import React from 'react';
-import {AbsoluteFill, Sequence, staticFile} from 'remotion';
+import {AbsoluteFill, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {Audio} from '@remotion/media';
 import {Captions, Cue, Grade, Watermark} from './library/Stage';
 import {ObjectReveal, CrowdLabor, CharacterMemory, LiftIdea} from './scenes/Story1';
@@ -8,6 +8,7 @@ import {Blueprint, MapRoute, BarCompare, DocumentGlobal} from './scenes/Story2';
 import {SizeCompare, GlobeNetwork, Cta, Outro} from './scenes/Story3';
 import {CanalHook, ShipGrowth, ChokepointMap, CanalGrounding, SupplyDomino, ParadoxFunnel, CtaQuestion} from './scenes/Ep001';
 import {EngageCta} from './library/Engage';
+import {Closing} from './library/Closing';
 import type {SceneProps} from './scenes/types';
 
 /** visual type (project.json) -> scene component. New visual types are added here once and reused. */
@@ -32,11 +33,14 @@ export const REGISTRY: Record<string, React.FC<SceneProps>> = {
   'cta-question': CtaQuestion,
   'cta-engage': EngageCta,
   outro: Outro,
+  closing: Closing,
 };
 
 export type RenderScene = {
   id: string; visual: string; from: number; dur: number; cues: Cue[];
   onscreen?: {text: string; cue?: number}[]; captions: boolean; watermark: boolean; darkMark?: boolean;
+  captionsFrom?: number; // first cue to subtitle (the closing: the request only)
+  fadeOut?: number; // frames: dip to black at the scene end (the pause before the closing)
 };
 export type Brand = {logo?: string; outro?: string}; // paths in public/ (git-ignored brand files; absent on a fresh clone)
 export type RenderData = {slug: string; fps: number; width: number; height: number; total: number; audio?: string; brand?: Brand; scenes: RenderScene[]};
@@ -46,13 +50,20 @@ export const SceneView: React.FC<{s: RenderScene; brand?: Brand}> = ({s, brand})
   if (!Comp) throw new Error(`Unknown visual type "${s.visual}" in scene ${s.id}`);
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <Grade dur={s.dur} drift={s.visual !== 'outro'}>
+      <Grade dur={s.dur} drift={s.visual !== 'outro' && s.visual !== 'closing'}>
         <Comp cues={s.cues} dur={s.dur} onscreen={s.onscreen} brand={brand} />
       </Grade>
       {s.watermark && <Watermark dark={s.darkMark} logo={brand?.logo} />}
-      {s.captions && <Captions cues={s.cues} />}
+      {s.captions && <Captions cues={s.cues.slice(s.captionsFrom ?? 0)} />}
+      {s.fadeOut ? <FadeOut dur={s.dur} n={s.fadeOut} /> : null}
     </AbsoluteFill>
   );
+};
+
+const FadeOut: React.FC<{dur: number; n: number}> = ({dur, n}) => {
+  const f = useCurrentFrame();
+  const o = interpolate(f, [dur - n, dur - 1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  return o > 0 ? <AbsoluteFill style={{background: '#000', opacity: o}} /> : null;
 };
 
 export const Short: React.FC<{slug: string; data?: RenderData}> = ({data}) => {

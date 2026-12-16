@@ -61,20 +61,31 @@ $PY tools/ahaf.py cover <slug>
   or clear space), never under the captions band (y ≥ 1265) or outside the safe area. Check on the stills sheet.
 - Narration: calm, confident, mature documentary Fusha (rebrand, 2026-12-15; it replaced the earlier dialect
   permission). No shouting, no horror delivery. Unhurried, reasoning delivery (founder): `tempo` 1.0 (never above
-  1.06), pauses ⏸ 0.28 / ⏸⏸ 0.6. To fit 90 s, cut words, never speed up: Audar speaks about 1.8 words/s, so a
-  90 s Short holds about 140 words before the slogan. Ta marbuta written with sukun (ةْ) is sakin: no audible h,
-  no t (founder, 2026-12-16); `voice.py` handles the spelling and keeps the take with a breath-free ending. Link beats as reasoning (فَـ، لكِنَّ، فَكَيْفَ؟، إِذَنْ). Keep testing cheap ElevenLabs alternatives; buy nothing unapproved.
+  1.06), pauses ⏸ 0.28 / ⏸⏸ 0.6. To fit the length, cut words, never speed up: Audar speaks about 1.8 words/s, so a
+  95 s Short holds about 140 words before the closing. Deep documentary voice (founder, 2026-12-16: «أعمق صوت روائي
+  وثائقي»): project `voice.timbre` `{"method": "psola", "f0": 100, "formant": 0.98, "range": 0.95, "warmth": 3,
+  "comp": true}` deepens narrator_m1 (median ~139 → ~100 Hz) after take selection; PSOLA keeps ح خ ق clear (a
+  phase-vocoder shift blurred them). After `voice.py build`, run `voice.py check <slug>`: every phrase must read
+  back. Ta marbuta written with sukun (ةْ) is sakin: no audible h, no t (founder, 2026-12-16); `voice.py` handles
+  the spelling and keeps the take with a breath-free ending. Link beats as reasoning (فَـ، لكِنَّ، فَكَيْفَ؟، إِذَنْ).
+  Keep testing cheap ElevenLabs alternatives; buy nothing unapproved.
 - Non-Arabic names of people and places are said in English: write them in Latin letters in the narration
   (Audar code-switches) and they show in Latin in the subtitles. Add them to the lexicon with an `asr_alias`.
-- Shorts may run 30–90 s. Closing: a takeaway from the story (vary it), then the ONE unified request, word for word
-  in every video (founder, 2026-12-16): the s07-style scene `visual: cta-engage` with `narration` = `BRAND.cta.narration`
-  in `engine/src/brand.ts` (prep warns if it differs). Its card is interactive: a hand taps comment (lights up),
-  like (changes colour), subscribe (turns into a ringing bell) and follow. No second question or extra ask. Then
-  the official slogan over the official NFQ outro (`visual: outro`, scene 6.0 s,
-  sfx `{"name": "nfq_outro", "anchor": "scene", "off": 0, "db": -10}`). «بطريقة نَفَقْ» only where it fits;
-  «بطريقة AHAF» is retired.
+- Shorts may run 30–115 s (founder, 2026-12-16). The story ends on a takeaway (vary it); that scene gets
+  `"hold": 0.8, "fade_out": 0.5` and sfx `{"name": "nfq_breath", "cue": <last>, "off": "end0.4", "db": -24}`: a short
+  held pause, a dip to black under a soft breath, so the closing is never glued to the story.
+- ONE closing, never two (founder, 2026-12-16): the last scene is `visual: closing`, `narration` =
+  `BRAND.sloganNarration` + ` ⏸⏸ ` + `BRAND.cta.narration` (prep warns if it differs), `"lead": 0.5, "hold": 1.2,
+  "fade_out": 0.6`. The official outro plays unaltered with the slogan; on the reveal the official identity image
+  (unmodified) takes the emblem's exact place and settles as the channel badge; then the question and the
+  interactive request around it (comment lights up, like changes colour, subscribe turns into a ringing bell,
+  follow pill with the handle `BRAND.handle` turns to «تمّت المتابعة»). Subtitles cover the request only. Sound:
+  the light closing set (`docs/sound.md`), copy the sfx block of `projects/ever-given` s07. `cta-engage` and
+  `outro` stay for old projects only. «بطريقة نَفَقْ» only where it fits; «بطريقة AHAF» is retired.
+- Accounts: `@nfqdoc` on every platform (`BRAND.handle`); the caption ends with it.
 - Thumbnails: one visual idea, one focal point, small emblem badge; never cram every identity symbol.
 
 ## Checks before delivery
-`ahaf.py qc` must PASS (1080x1920, 30 fps, H.264/AAC, 30–90 s, −14 LUFS, TP ≤ −1 dBTP, no black gaps or
-long silences). Every number on screen must be in the project's claim–evidence matrix.
+`ahaf.py qc` must PASS (1080x1920, 30 fps, H.264/AAC, 30–115 s, −14 LUFS, TP ≤ −1 dBTP, no black gaps or
+long silences; designed fades, `fade_out` and the closing, are exempt). Every number on screen must be in the
+project's claim–evidence matrix.

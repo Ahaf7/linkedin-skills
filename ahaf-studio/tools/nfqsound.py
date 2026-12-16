@@ -5,7 +5,12 @@ No samples, no recordings, no third-party audio, so no licence to clear: the cha
                  darkness -> light) and a short glassy air that opens like light at a tunnel's end.
   nfq_outro      the 6.0 s soundtrack locked to the official outro video (engine/public/brand/nfq-outro-v2-4k.mov,
                  which ships without audio). Cue times below come from a frame analysis of that video
-                 (docs/sound.md): change them only if the video changes.
+                 (docs/sound.md): change them only if the video changes. Since v5 (2026-12-16) Shorts use the
+                 lighter closing set below; nfq_outro stays for the standalone outro files.
+  closing set    the ONE closing of every Short (founder, 2026-12-16: lighter, simpler, fits the interactions and
+                 the identity): nfq_closing_bed (warm D pad, made to length), nfq_glint (soft D4 -> A4 bronze strikes
+                 on the emblem reveal), nfq_tap_d5 / fs5 / a5 / d6 (soft bronze taps for the buttons), nfq_chime
+                 (D6 -> A6, the bell) and nfq_breath (the pause between the story and the closing).
 
   python tools/nfqsound.py build [outdir]    stems, soundtrack, sonic logo, LICENSES.md (default: engine/public/brand/sound/)
 """
@@ -262,7 +267,103 @@ def nfq_underscore(dur=24.0, seed=81):
     return normalize(stereo(band(l, 40, 1500), band(r, 40, 1500)), -3), {"peak": 0.0, "loop": True}
 
 
-SOUNDS = {"nfq_signature": nfq_signature, "nfq_outro": nfq_outro, "nfq_underscore": nfq_underscore}
+# ------------------------------------------------------------------ the one closing (founder, 2026-12-16)
+# Lighter and simpler than nfq_outro: no hit, no sub, no tunnel steps. One warm D pad under the whole closing, a
+# soft bronze glint on the emblem reveal, and the engagement taps and the bell from the same bronze family, all in
+# D (D-A, the identity's dark-to-light fifth), so the outro, the question and the taps sound like one piece.
+NOTE = dict(d4=293.66, a4=440.0, d5=587.33, fs5=739.99, a5=880.0, d6=1174.66, a6=1760.0)
+
+
+def room(x, rt=0.9, seed=86):
+    """Small warm room (not the tunnel): short diffuse tail that keeps the bronze soft."""
+    return tunnel_verb(x, rt, 4200, pre=0.012, seed=seed)
+
+
+def nfq_closing_bed(dur=18.0, seed=82):
+    """Warm, light pad under the closing: D3, A3, D4 and E4 (open, hopeful), slow breathing, a little air.
+    Fades in over 1.2 s and out over the last 1.8 s. Sits under the narrator, never a melody."""
+    n, rng = _n(dur), _rng(seed)
+    t = _t(n)
+    chords = ((146.83, 0.55), (220.0, 0.42), (293.66, 0.3), (329.63, 0.16))
+    l = np.zeros(n, np.float32)
+    r = np.zeros(n, np.float32)
+    for f0, a in chords:
+        for det, side in ((-0.6, l), (0.6, r), (0.0, l), (0.0, r)):
+            side += a * np.sin(2 * np.pi * (f0 + det) * t + rng.uniform(0, 6.3)) * 0.5
+    breathe = g.lfo(n, [0.09, 0.13], rng, 0.25)
+    air = band(noise(n, "pink", rng), 2500, 8000) * 0.035
+    e = np.clip(t / 1.2, 0, 1) ** 1.6 * np.clip((dur - t) / 1.8, 0, 1) ** 1.3
+    L = band((l * breathe + air) * e, 60, 2600)
+    R = band((r * breathe + band(noise(n, "pink", rng), 2500, 8000) * 0.035) * e, 60, 2600)
+    return normalize(stereo(L, R), -3), {"peak": 0.0}
+
+
+def nfq_glint(seed=83):
+    """Light sonic logo for the emblem reveal: two soft bronze strikes rising a fifth (D4 then A4) with a faint
+    glassy air, in a small room. The identity's dark-to-light fifth, without the heavy hit."""
+    n = _n(2.2)
+    out = np.zeros((n, 2), np.float32)
+    _place(out, stereo(bowl(NOTE["d4"], 2.0, seed, 0.8), pan=-0.1), 0.0, 0.6)
+    _place(out, stereo(bowl(NOTE["a4"], 1.8, seed + 1, 0.9), pan=0.1), 0.24, 0.55)
+    _place(out, shimmer(1.0, seed + 2), 0.26, 0.06)
+    out = out + room(out) * 0.3
+    k = _n(0.4)
+    out[-k:] *= np.linspace(1, 0, k)[:, None] ** 1.5
+    return normalize(out, -3), {"peak": 0.0}
+
+
+def _tap(f0, seed):
+    """Engagement tap: a tiny soft bronze tink (two partials, 90 ms) with a felt touch, never a click or a game blip."""
+    n, rng = _n(0.5), _rng(seed)
+    t = _t(n)
+    tone = (np.sin(2 * np.pi * f0 * t) + 0.35 * np.sin(2 * np.pi * f0 * 2.76 * t) * np.exp(-t / 0.03)) * np.exp(-t / 0.09)
+    touch = band(noise(n, "pink", rng), 400, 3000) * np.exp(-t / 0.006) * 0.25
+    x = stereo(((tone + touch) * np.minimum(1, t / 0.002)).astype(np.float32))
+    return normalize(x + room(x, 0.5, seed) * 0.18, -3), {"peak": 0.0}
+
+
+def nfq_tap_d5():
+    return _tap(NOTE["d5"], 84)
+
+
+def nfq_tap_fs5():
+    return _tap(NOTE["fs5"], 85)
+
+
+def nfq_tap_a5():
+    return _tap(NOTE["a5"], 87)
+
+
+def nfq_tap_d6():
+    return _tap(NOTE["d6"], 88)
+
+
+def nfq_chime(seed=89):
+    """The subscribe button turning into a bell: a light two-note bronze chime, D6 then A6."""
+    n = _n(1.6)
+    out = np.zeros((n, 2), np.float32)
+    _place(out, stereo(bowl(NOTE["d6"], 1.4, seed, 0.6), pan=-0.08), 0.0, 0.5)
+    _place(out, stereo(bowl(NOTE["a6"], 1.2, seed + 1, 0.5), pan=0.08), 0.11, 0.42)
+    out = out + room(out, 0.7) * 0.25
+    k = _n(0.3)
+    out[-k:] *= np.linspace(1, 0, k)[:, None]
+    return normalize(out, -3), {"peak": 0.0}
+
+
+def nfq_breath(seed=90):
+    """The pause between the story and the closing: a soft breath of warm air that rises and settles (1.2 s)."""
+    n, rng = _n(1.2), _rng(seed)
+    t = _t(n)
+    e = np.sin(np.pi * np.clip(t / 1.2, 0, 1)) ** 2
+    x = band(noise(n, "pink", rng), 250, 2800) * e
+    y = band(noise(n, "pink", rng), 250, 2800) * e
+    return normalize(stereo(x, y), -3), {"peak": 0.0}
+
+
+SOUNDS = {"nfq_signature": nfq_signature, "nfq_outro": nfq_outro, "nfq_underscore": nfq_underscore,
+          "nfq_closing_bed": nfq_closing_bed, "nfq_glint": nfq_glint, "nfq_tap_d5": nfq_tap_d5,
+          "nfq_tap_fs5": nfq_tap_fs5, "nfq_tap_a5": nfq_tap_a5, "nfq_tap_d6": nfq_tap_d6, "nfq_chime": nfq_chime,
+          "nfq_breath": nfq_breath}
 
 LICENSES = """# NFQ sound identity: licences
 
@@ -291,6 +392,15 @@ def build(outdir: Path):
     full, _ = nfq_outro()
     sf.write(outdir / "nfq_outro_soundtrack.wav", full, SR, subtype="PCM_24")
     rows.append(("nfq_outro_soundtrack.wav", "full outro soundtrack, 6.0 s, locked to nfq-outro-v2-4k.mov"))
+    (outdir / "closing").mkdir(exist_ok=True)
+    for k, d in (("nfq_closing_bed", "closing bed, warm D pad (18 s here; made to length in Shorts)"),
+                 ("nfq_glint", "light sonic logo for the closing's emblem reveal, 2.2 s"),
+                 ("nfq_tap_d5", "button tap, D5"), ("nfq_tap_fs5", "button tap, F#5"), ("nfq_tap_a5", "button tap, A5"),
+                 ("nfq_tap_d6", "button tap, D6"), ("nfq_chime", "subscribe bell chime, D6 -> A6, 1.6 s"),
+                 ("nfq_breath", "soft breath of air for the pause before the closing, 1.2 s")):
+        a, _ = SOUNDS[k]()
+        sf.write(outdir / "closing" / f"{k}.wav", a, SR, subtype="PCM_24")
+        rows.append((f"closing/{k}.wav", d))
     txt = LICENSES + "".join(f"| `{f}` | {d} | generated (tools/nfqsound.py) | owned by the channel |\n" for f, d in rows)
     (outdir / "LICENSES.md").write_text(txt, encoding="utf-8")
     return [outdir / r[0] for r in rows]
