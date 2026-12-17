@@ -49,6 +49,24 @@ $PY tools/ahaf.py cover <slug>
   service, each only with the founder's approval.
 - Before any full render, review the model sheet (Still `Sheet`) and one tiled sheet of key frames.
 
+## Cinematic 3D production (founder's directive, 2026-12-17): `docs/3d-system.md`
+Full text verbatim, environment audit, architecture and standards there. **Status: test stage.** Re-make no episode and
+change no core pipeline behaviour until the founder approves the test shot and the comparison
+(`projects/ever-given-3d/comparison.md`); then adopt it step by step for new episodes.
+- Stack (measured, no GPU here): Blender 5.3 as a Python module (`bpy`, `bash three-d/setup.sh`, venv
+  `/home/user/nfq3d-venv`), Cycles on the CPU, 16 spp + OpenImageDenoise (~27 s per 1080x1920 frame, 7 s per 50% still).
+  Eevee only crawls on llvmpipe here. Remotion keeps the timeline, Arabic text, captions, data and sound.
+- A 3D shot = `three-d/scenes/<shot>.py` (`build(scene, ctx)`) built from the library `three-d/nfq3d/` (materials, haze,
+  sun/sky, camera orbit, canal, container ship...). Grow the library; never rebuild what exists. Project scene:
+  `"plate3d": {"script": "<shot>"}` and a visual that draws `<Plate src={p.plate} />` plus overlays (`scenes/Plate3D.tsx`).
+- Order: voice first (cue frames drive the shot) -> `three-d/render.py <slug> <scene> --still ...` (check look, framing,
+  text backdrops) -> the plate (cached by key, resumes) -> `ahaf.py prep/render/...` as usual.
+- Real dimensions in metres from sources; anything not checked against a picture goes to `docs/visual-references.md`
+  and is never presented as a match. Procedural materials only (Poly Haven, AmbientCG, Mixamo, OSM are unreachable from
+  this environment); no logos on containers or hulls.
+- Maps (directive §05): country and place names INSIDE maps in English; all narrative and explanatory text in Arabic,
+  foreign names in it written in Arabic. Foreign names spoken in their own language where possible, else English.
+
 ## Founder's standing standards (2026-12-16, after EP.002 v2): they win over everything below
 Full text, verbatim, and how each item is applied: `docs/standards.md`. Apply them to every video without being asked.
 - **Outro `closing-short`, at most 5 s with the pause before it.** The story ends on its own last beat (usually the
@@ -60,7 +78,7 @@ Full text, verbatim, and how each item is applied: `docs/standards.md`. Apply th
   No hand, no button shape, no bell, no red. The slogan is in NO outro: official project definition only.
   The 6 s official outro video does not fit the limit: not used in Shorts, never trimmed or edited.
 - **Names: spoken in English, written in Arabic. Never Latin in subtitles, screen text or caption** (founder, four
-  times). A foreign person, company or place, the first time: `NamePlate` (Arabic big, original English small
+  times; one exception since 2026-12-17: place names inside maps are in English, `docs/3d-system.md`). A foreign person, company or place, the first time: `NamePlate` (Arabic big, original English small
   under it, optional role): the only Latin a viewer sees. Arabic names in Arabic only. Foreign names spoken in English
   (lexicon respelling when the voice drops a syllable), verified with `voice.py check` before delivery. Terms with an accepted Arabic word are
   translated.

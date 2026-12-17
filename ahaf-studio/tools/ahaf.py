@@ -120,6 +120,21 @@ def subtitle_ar(text, smap):
     return text
 
 
+def plate_path(slug, s):
+    """public/-relative path of a scene's rendered 3D plate; warns when the scene wants one and it is missing."""
+    if "plate3d" not in s:
+        return None
+    rel = f"projects/{slug}/plates/{s['id']}.mp4"
+    if not (ENGINE / "public" / rel).exists():
+        prev = f"projects/{slug}/plates/{s['id']}_preview.mp4"
+        if (ENGINE / "public" / prev).exists():
+            print(f"prep: {s['id']}: using the 3D preview plate (render the final with three-d/render.py)")
+            return prev
+        print(f"prep: WARNING {s['id']}: no 3D plate yet; run three-d/render.py {slug} {s['id']}")
+        return None
+    return rel
+
+
 def prep(slug):
     pdir, P = proj(slug)
     fps = P["format"]["fps"]
@@ -164,6 +179,8 @@ def prep(slug):
             "captionsFrom": s.get("captions_from", slogan_n if s["visual"] == "closing" else 0),
             # subtitles sit on the picture with no box (founder 2026-12-16): "dark" ink over bright sand or sky
             "captionTone": s.get("caption_tone", "light"),
+            # 3D plate rendered by three-d/render.py into public/ (founder's 3D directive, 2026-12-17)
+            "plate": plate_path(slug, s),
             "captionY": s.get("caption_y"),  # lower the subtitles (up to 1380) where the 1265 band crosses a drawing
             "watermark": i > 0 and s["visual"] not in CLOSING, "darkMark": s["visual"] in DARK_MARK,
             "fadeOut": round(float(s.get("fade_out", 0)) * fps),  # dip to black over the scene's last frames

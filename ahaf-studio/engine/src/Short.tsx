@@ -8,6 +8,7 @@ import {Blueprint, MapRoute, BarCompare, DocumentGlobal} from './scenes/Story2';
 import {SizeCompare, GlobeNetwork, Cta, Outro} from './scenes/Story3';
 import {CanalHook, ShipGrowth, ChokepointMap, CanalGrounding, SupplyDomino, ParadoxFunnel, CtaQuestion} from './scenes/Ep001';
 import {D7Hook, D7Map, D7Layers, D7Office, D7Guide, D7GuideClose, D7Geologist, D7Strike, D7Valve, D7Legacy, D7Question} from './scenes/Ep002';
+import {EgGrounding3D} from './scenes/Plate3D';
 import {ClosingFollow} from './library/ClosingFollow';
 import {ClosingShort} from './library/ClosingShort';
 import {EngageCta} from './library/Engage';
@@ -31,6 +32,7 @@ export const REGISTRY: Record<string, React.FC<SceneProps>> = {
   'ship-growth': ShipGrowth,
   'chokepoint-map': ChokepointMap,
   'canal-grounding': CanalGrounding,
+  'eg-grounding-3d': EgGrounding3D, // 3D test shot (founder's 3D directive §12)
   'supply-domino': SupplyDomino,
   'paradox-funnel': ParadoxFunnel,
   'cta-question': CtaQuestion,
@@ -59,6 +61,7 @@ export type RenderScene = {
   captionY?: number; // subtitle top (project.json caption_y) where the default band crosses a drawing
   captionTone?: 'light' | 'dark' | ('light' | 'dark')[]; // subtitle ink for the scene's backdrop (project.json caption_tone)
   fadeOut?: number; // frames: dip to black at the scene end (the pause before the closing)
+  plate?: string; // 3D plate video in public/ (Blender, three-d/render.py); its own camera moves, so no 2D drift
 };
 export type Brand = {logo?: string; outro?: string}; // paths in public/ (git-ignored brand files; absent on a fresh clone)
 export type RenderData = {slug: string; fps: number; width: number; height: number; total: number; audio?: string; brand?: Brand; scenes: RenderScene[]};
@@ -68,8 +71,8 @@ export const SceneView: React.FC<{s: RenderScene; brand?: Brand}> = ({s, brand})
   if (!Comp) throw new Error(`Unknown visual type "${s.visual}" in scene ${s.id}`);
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <Grade dur={s.dur} drift={!['outro', 'closing', 'closing-follow', 'closing-short'].includes(s.visual)}>
-        <Comp cues={s.cues} dur={s.dur} onscreen={s.onscreen} brand={brand} />
+      <Grade dur={s.dur} drift={!s.plate && !['outro', 'closing', 'closing-follow', 'closing-short'].includes(s.visual)}>
+        <Comp cues={s.cues} dur={s.dur} onscreen={s.onscreen} brand={brand} plate={s.plate} />
       </Grade>
       {s.watermark && <Watermark dark={s.darkMark} logo={brand?.logo} />}
       {s.captions && <Captions cues={s.cues.slice(s.captionsFrom ?? 0)} tone={s.captionTone} y={s.captionY ?? undefined} />}

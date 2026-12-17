@@ -1,0 +1,85 @@
+{
+ "slug": "ever-given-3d",
+ "kind": "test",
+ "episode": "EP.001 · 3D test",
+ "format": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30
+ },
+ "title": "اختبار المنظومة ثلاثية الأبعاد: جنوح Ever Given (المقطع الأول من s04)",
+ "note": "Founder's 3D directive (2026-12-17) §12.3: one short test shot from EP.001, same approved narration takes as EP.001 s04 (first three phrases), compared with the 2D version before any episode is re-made. Not for publishing.",
+ "voice": {
+  "engine": "audar-flash",
+  "voice": "narrator_m1",
+  "takes": 3,
+  "pause": {
+   "⏸": 0.28,
+   "⏸⏸": 0.6
+  },
+  "tempo": 1.02,
+  "tail": 0.18,
+  "register": "fusha"
+ },
+ "audio": {
+  "lufs": -14,
+  "tp": -1.5,
+  "bed": "nfq_underscore",
+  "bed_db": -31,
+  "sfx_db": -20
+ },
+ "qc": {
+  "min_s": 5,
+  "max_s": 15,
+  "note": "3D test shot, not an episode (founder's 3D directive §12)"
+ },
+ "scenes": [
+  {
+   "id": "s04a",
+   "role": "turning-point",
+   "narration": "مارِس، أَلْفَيْنِ وَواحِدٍ وَعِشْرين… ⏸ وَسَطَ عاصِفَةٍ تُرابِيَّةْ، ⏸ جَنَحَتْ Ever Given بِعَرْضِ القَناةِ فَسَدَّتْها.",
+   "visual": "eg-grounding-3d",
+   "hold": 0.6,
+   "fade_out": 0.4,
+   "plate3d": {
+    "script": "ever_given_grounding"
+   },
+   "caption_tone": "light",
+   "onscreen": [
+    {
+     "text": "23 مارس 2021",
+     "cue": 0
+    },
+    {
+     "text": "حسب هيئة قناة السويس: رياح قوية وعاصفة ترابية · وتناولت التحليلات عوامل أخرى",
+     "cue": 1
+    }
+   ],
+   "sfx": [
+    {
+     "name": "wind",
+     "cue": 0,
+     "off": 0,
+     "len": "scene"
+    },
+    {
+     "name": "wind_gust",
+     "cue": 1,
+     "off": 0
+    },
+    {
+     "name": "horn",
+     "cue": 2,
+     "off": 0.3
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S7",
+    "S1",
+    "S4",
+    "S5"
+   ]
+  }
+ ]
+}
