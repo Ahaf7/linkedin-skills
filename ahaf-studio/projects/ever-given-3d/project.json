@@ -44,7 +44,8 @@
    "plate3d": {
     "script": "ever_given_grounding"
    },
-   "caption_tone": "light",
+   "caption_tone": "dark",
+   "caption_y": 440,
    "onscreen": [
     {
      "text": "23 مارس 2021",

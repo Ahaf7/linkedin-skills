@@ -98,8 +98,10 @@ def main():
         print(f"frame {f + 1}/{ctx['frames']}: {times[-1]:.1f}s", flush=True)
     mp4 = pub / (f"{a.scene}.mp4" if quality == "final" else f"{a.scene}_preview.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(ctx["fps"]), "-i", str(fdir / "f%04d.png"),
-                    "-c:v", "libx264", "-preset", "slow", "-crf", "12", "-pix_fmt", "yuv420p", "-colorspace", "bt709",
-                    "-color_primaries", "bt709", "-color_trc", "bt709", str(mp4)], check=True)
+                    # sRGB PNG -> BT.709 limited range: convert with the 709 matrix the tags announce (not the 601 default)
+                    "-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=lanczos,format=yuv420p",
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "12", "-colorspace", "bt709",
+                    "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", str(mp4)], check=True)
     stats = {"scene": a.scene, "script": script, "quality": quality, "frames": ctx["frames"], "key": key,
              "build_s": round(build_s, 1), "rendered_now": len(times), "render_s": round(sum(times), 1),
              "per_frame_s": round(sum(times) / max(1, len(times)), 2),

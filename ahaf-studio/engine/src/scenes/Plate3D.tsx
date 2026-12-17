@@ -43,8 +43,9 @@ export const EgGrounding3D: React.FC<SceneProps> = (p) => {
   const f = useCurrentFrame();
   const c1 = at(p, 1);
   const storm = keys(f, [[0, 0.12], [c1 - 4, 0.2], [c1 + 14, 0.75], [p.dur, 0.6]]);
-  const dateO = fadeIn(f, 2, 10) * fadeOut(f, c1 + 50, 14);
-  const noteO = fadeIn(f, c1 + 2, 10) * fadeOut(f, p.dur - 24, 12);
+  // the date leaves before the note arrives: never two texts in the same block at once
+  const dateO = fadeIn(f, 2, 10) * fadeOut(f, c1 - 10, 12);
+  const noteO = fadeIn(f, c1 + 4, 12) * fadeOut(f, p.dur - 24, 12);
   // the top-right of every frame is sand (measured on the stills): dark ink, right-aligned under the safe margin
   const block: React.CSSProperties = {position: 'absolute', right: SAFE.right - 40, width: 520, textAlign: 'right', direction: 'rtl'};
   return (
