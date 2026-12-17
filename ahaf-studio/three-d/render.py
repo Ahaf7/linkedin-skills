@@ -107,7 +107,8 @@ def main():
              "per_frame_s": round(sum(times) / max(1, len(times)), 2),
              "objects": len(bpy.data.objects), "containers": int(bpy.data.objects["evergiven"].get("containers", 0))
              if "evergiven" in bpy.data.objects else None}
-    (build_dir / f"{a.scene}_{quality}.stats.json").write_text(json.dumps(stats, indent=1))
+    if times:  # a re-encode of cached frames keeps the timings of the run that rendered them
+        (build_dir / f"{a.scene}_{quality}.stats.json").write_text(json.dumps(stats, indent=1))
     print(f"plate: {mp4}  {stats}")
 
 
