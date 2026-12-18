@@ -49,10 +49,33 @@ $PY tools/ahaf.py cover <slug>
   service, each only with the founder's approval.
 - Before any full render, review the model sheet (Still `Sheet`) and one tiled sheet of key frames.
 
+## Founder's hybrid visual directive (2026-12-18): `docs/hybrid-style.md`, it wins over everything below
+Full text verbatim and what changed there. Golden rule: Story first, clarity second, visual impact third, production
+efficiency always. Every scene earns its place; every extra cost must buy something the viewer feels.
+- **Style:** Cinematic Hybrid Documentary Animation: about 65% cinematic 2D motion graphics (maps, numbers, timelines,
+  documents, concepts), 25% 2.5D parallax (places, people, historical scenes), 10% selective 3D (only when 2D/2.5D
+  cannot carry the same meaning; ask the four questions of §4; pick the lighter technique on your own). One visual
+  world across techniques: same grade, light, grain, type, camera curves, sound. Smart transitions (map-to-scene,
+  scene-to-diagram, match cut).
+- **Readability first:** on-screen text sits in a dark contrasting band (`BAND` in `theme.ts`, ivory ink, no shadow on
+  letters), large on a phone, away from edges and platform buttons. Subtitles use it already; titles, numbers and
+  labels move to it from the next video.
+- **Render cap:** a whole episode renders in 2 h at most on this machine (3D Cycles 26.6 s/frame, Eevee slower here,
+  2D 0.07 s/frame). Over it: swap the heaviest shots for a lighter style without asking, and say so in the report.
+- **Before each episode:** the scene plan (§9): a `plan` block per scene (goal, technique, why, transition, lighter way);
+  `ahaf.py docs` writes it into `storyboard.md` with the estimated render cost and the cap check. **After:** a short
+  report: where 3D was used and why, actual render time, shots replaced for the cap.
+- **Licences:** every asset, model, texture and music licensed for commercial use or our own, logged with source and
+  licence in `projects/<slug>/assets.md`.
+- **Length** 45-60 s with the outro, about 100-130 narration words. **Outro 5-6 s**, fixed order: a discussion question
+  on the topic, then the logo (official identity, tunnel inside the fa), then ONE follow request; a short gap before it.
+  (Engine change pending for the next video: `docs/hybrid-style.md` §2.)
+- **Names:** on screen in Arabic, the English in parentheses at the first appearance only, spoken correctly. **Maps:**
+  place names in Arabic, unless the map is an original document shown as it is.
+
 ## Cinematic 3D production (founder's directive, 2026-12-17): `docs/3d-system.md`
-Full text verbatim, environment audit, architecture and standards there. **Status: test stage.** Re-make no episode and
-change no core pipeline behaviour until the founder approves the test shot and the comparison
-(`projects/ever-given-3d/comparison.md`); then adopt it step by step for new episodes.
+Tools, environment audit and 3D shot standards there. **Superseded in scope by the hybrid directive (above): 3D is
+selective, not every scene.** Test shot and measured comparison: `projects/ever-given-3d/comparison.md`.
 - Stack (measured, no GPU here): Blender 5.3 as a Python module (`bpy`, `bash three-d/setup.sh`, venv
   `/home/user/nfq3d-venv`), Cycles on the CPU, 16 spp + OpenImageDenoise (~27 s per 1080x1920 frame, 7 s per 50% still).
   Eevee only crawls on llvmpipe here. Remotion keeps the timeline, Arabic text, captions, data and sound.
@@ -64,8 +87,8 @@ change no core pipeline behaviour until the founder approves the test shot and t
 - Real dimensions in metres from sources; anything not checked against a picture goes to `docs/visual-references.md`
   and is never presented as a match. Procedural materials only (Poly Haven, AmbientCG, Mixamo, OSM are unreachable from
   this environment); no logos on containers or hulls.
-- Maps (directive §05): country and place names INSIDE maps in English; all narrative and explanatory text in Arabic,
-  foreign names in it written in Arabic. Foreign names spoken in their own language where possible, else English.
+- Maps: place names in Arabic (hybrid directive; the 3D directive's English map labels are withdrawn). Foreign names
+  spoken in their own language where possible, else English.
 
 ## Founder's standing standards (2026-12-16, after EP.002 v2): they win over everything below
 Full text, verbatim, and how each item is applied: `docs/standards.md`. Apply them to every video without being asked.
@@ -78,7 +101,7 @@ Full text, verbatim, and how each item is applied: `docs/standards.md`. Apply th
   No hand, no button shape, no bell, no red. The slogan is in NO outro: official project definition only.
   The 6 s official outro video does not fit the limit: not used in Shorts, never trimmed or edited.
 - **Names: spoken in English, written in Arabic. Never Latin in subtitles, screen text or caption** (founder, four
-  times; one exception since 2026-12-17: place names inside maps are in English, `docs/3d-system.md`). A foreign person, company or place, the first time: `NamePlate` (Arabic big, original English small
+  times; since 2026-12-18 the English follows in parentheses at the first appearance only, `docs/hybrid-style.md`). A foreign person, company or place, the first time: `NamePlate` (Arabic big, original English small
   under it, optional role): the only Latin a viewer sees. Arabic names in Arabic only. Foreign names spoken in English
   (lexicon respelling when the voice drops a syllable), verified with `voice.py check` before delivery. Terms with an accepted Arabic word are
   translated.
@@ -93,7 +116,7 @@ Full text, verbatim, with the founder's last amendment: `docs/malath-prompt.md`.
 `docs/standards.md` (the outro), the standards win.
 Each new video arrives with a five-line brief (topic, angle, facts or sources, audience, exception): save it as
 `projects/<slug>/brief.md`. Do not rewrite these rules back to the founder.
-- **Length:** target 50 s, 40–60 s including the outro, never over 60. Narration at most 130 words; with Audar's calm
+- **Length:** target 50 s, 45–60 s including the outro (hybrid directive, was 40–60), never over 60. Narration at most 130 words; with Audar's calm
   pace (about 1.6 words/s with pauses) that means about 80 story words + the short outro (5 words, about 4 s).
   Too much? Narrow to one angle; never speed up, never cram.
 - **Structure:** 0–3 s hook (shocking number, paradox or question; no definition, no history preamble) · 3–12 s the
@@ -134,7 +157,8 @@ Each new video arrives with a five-line brief (topic, angle, facts or sources, a
 - Every word on screen must be easy to read: no text over other text, no text over busy drawing (move it to clear
   space), never under the captions band (y ≥ 1265) or outside the safe area. Check on the stills sheet.
 - Text style (founder, 2026-12-16; `docs/brand.md` §الخط والنصوص): one Arabic font, Almarai (bold, wide, soft), for
-  subtitles, titles, labels and outro. NO black shadows, NO dark boxes or plates behind words: text sits on the
+  subtitles, titles, labels and outro. NO black shadows on letters. **SUPERSEDED 2026-12-18 (hybrid directive): text now
+  sits in the dark band `BAND`; the rest of this item is for projects made before it:** text sits on the
   picture and takes the ink of its backdrop (light on dark ground/sea/night; `C.umber` / deep bronze on bright sky,
   sand, map land). Subtitles: `caption_tone` per scene (or per line) and `caption_y` (≤ 1380) where the band crosses a
   drawing. `NamePlate tone="dark"` over sky. Measure the backdrop under each text on the stills before the render.
@@ -158,7 +182,7 @@ Each new video arrives with a five-line brief (topic, angle, facts or sources, a
   on-screen text and the post caption. The one Latin line allowed is the small original under the Arabic name in a
   `NamePlate` at first presentation (standards §3). Add each name to the lexicon: `subtitle` (full and short forms),
   `screen_ar`, `asr_alias`.
-- Length: §Founder's fixed prompt (40–60 s; EP.001 keeps its 30–115 s exception in its `project.json` "qc"). The
+- Length: §Founder's fixed prompt (45–60 s; EP.001 keeps its 30–115 s exception in its `project.json` "qc"). The
   story's last scene gets
   `"hold": 0.6, "fade_out": 0.5` and sfx `{"name": "nfq_breath", "cue": <last>, "off": "end0.4", "db": -24}`: a held
   pause of 0.4-0.7 s (founder standards), a dip to black under a soft breath, so the outro is never glued to the story.
@@ -174,7 +198,7 @@ Each new video arrives with a five-line brief (topic, angle, facts or sources, a
 - Thumbnails: one visual idea, one focal point, small emblem badge; never cram every identity symbol.
 
 ## Checks before delivery
-`ahaf.py qc` must PASS (1080x1920, 30 fps, H.264/AAC, 40–60 s or the project's recorded "qc" exception, −14 LUFS, TP ≤ −1 dBTP, no black gaps or
+`ahaf.py qc` must PASS (1080x1920, 30 fps, H.264/AAC, 45–60 s or the project's recorded "qc" exception, −14 LUFS, TP ≤ −1 dBTP, no black gaps or
 long silences; designed fades, `fade_out` and the closing, are exempt; with `closing-short`: story-end pause 0.4–0.7 s
 and pause + outro ≤ 5 s). Then the founder's quality list in `docs/checklist.md`, answered in the production report. Every number on screen must be in the
 project's claim–evidence matrix.

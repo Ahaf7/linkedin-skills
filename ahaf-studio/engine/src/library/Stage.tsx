@@ -1,7 +1,7 @@
 // Stage pieces: camera, backgrounds, water, documentary typography, captions, watermark.
 import React from 'react';
 import {AbsoluteFill, Img, random, staticFile, useCurrentFrame} from 'remotion';
-import {C, FONT, SAFE} from '../theme';
+import {BAND, C, FONT, SAFE} from '../theme';
 import {fadeIn, tw} from '../lib/anim';
 
 export const W = 1080, H = 1920;
@@ -126,13 +126,14 @@ export const Captions: React.FC<{cues: Cue[]; y?: number; tone?: 'light' | 'dark
   const f = useCurrentFrame();
   const cur = cues.find((c) => f >= c.start - 2 && f < c.end + 6);
   if (!cur) return null;
-  const ink = Array.isArray(tone) ? tone[Math.min(cues.indexOf(cur), tone.length - 1)] : tone;
+  void tone;
   const o = Math.min(fadeIn(f, cur.start - 2, 4), 1 - tw(f, [cur.end + 2, cur.end + 6], [0, 1]));
   return (
     <div style={{position: 'absolute', left: SAFE.left, right: SAFE.right, top: y, display: 'flex', justifyContent: 'center', opacity: o}}>
       <div style={{
-        direction: 'rtl', textAlign: 'center', fontFamily: FONT.arabic, fontWeight: 800, fontSize: 62, lineHeight: 1.5,
-        color: ink === 'dark' ? C.umber : '#FFF8EA', padding: '10px 30px 16px', maxWidth: 900,
+        // hybrid directive (2026-12-18): always in the dark band, ivory ink; `tone` is kept for old project files only
+        ...BAND, direction: 'rtl', textAlign: 'center', fontFamily: FONT.arabic, fontWeight: 800, fontSize: 60, lineHeight: 1.45,
+        padding: '8px 34px 14px', maxWidth: 900,
         textWrap: 'balance',
       } as React.CSSProperties}>{latinRuns(cur.text)}</div>
     </div>

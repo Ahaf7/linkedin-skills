@@ -462,10 +462,13 @@ def qc(slug, preview=False):
     silences = re.findall(r"silence_start: ([\d.]+)", sd)
     W, H, FPS = P["format"]["width"], P["format"]["height"], P["format"]["fps"]
     exp_w, exp_h = (W // 2, H // 2) if preview else (W, H)
-    # founder's fixed prompt (2026-12-16): 40-60 s including the outro, target 50. A project approved under an
-    # earlier rule records its exception in project.json "qc" (min_s, max_s, note)
+    # founder's hybrid directive (2026-12-18): 45-60 s including the outro, 100-130 narration words (was 40-60 s).
+    # A project approved under an earlier rule records its exception in project.json "qc" (min_s, max_s, note)
     q = P.get("qc", {})
-    lo, hi = q.get("min_s", 40), q.get("max_s", 60)
+    lo, hi = q.get("min_s", 45), q.get("max_s", 60)
+    words = sum(nwords(s["narration"]) for s in P["scenes"])
+    if not q and not 100 <= words <= 130:
+        print(f"qc: WARNING narration has {words} words (founder: about 100-130)")
     checks = {
         "size": (int(v["width"]), int(v["height"])) == (exp_w, exp_h),
         "fps": v["r_frame_rate"] == f"{FPS}/1",
@@ -533,8 +536,45 @@ def docs(slug):
         fx = ", ".join(e["name"] for e in s.get("sfx", [])) or "—"
         sb.append(f"| {s['id']} `{s['visual']}` | {tm(r['from'])}–{tm(r['from'] + r['dur'])} | {r['dur'] / fps:.1f} ث | {s.get('animation', '')} "
                   f"| {txt} | {s.get('camera') or '—'} | {fx} | {', '.join(s.get('sources', [])) or '—'} |")
+    sb += [""] + scene_plan(pdir, P, sc, fps)
     (pdir / "storyboard.md").write_text("\n".join(sb) + "\n", encoding="utf-8")
     print(f"docs: {pdir / 'script.md'} ({dur:.1f} s, {words} words), {pdir / 'storyboard.md'}")
+
+
+# measured on this machine (4 CPU cores, no GPU), docs/hybrid-style.md: seconds per 1080x1920 frame
+RATE_S = {"2D": 0.075, "2.5D": 0.1, "3D": 26.6}
+RENDER_CAP_S = 2 * 3600  # founder's hybrid directive: a whole episode renders in 2 h at most, else lighter shots
+
+
+def scene_plan(pdir, P, sc, fps):
+    """The founder's scene plan (hybrid directive §9): per scene its goal, technique (2D / 2.5D / 3D) and why, camera,
+    elements, sound, transition, estimated render cost and a lighter way; then the 2 h render cap. A scene's `plan`
+    block in project.json holds the words; technique defaults to 3D for a `plate3d` scene, else 2D."""
+    rows = ["## مخطط المشاهد (توجيه الأسلوب الهجين §9)", "",
+            "| المشهد | المدة | الهدف السردي | التقنية | سبب الاختيار | الكاميرا | العناصر | المؤثرات | الانتقال | التكلفة التقديرية | بديل أخف |",
+            "|---|---|---|---|---|---|---|---|---|---|---|"]
+    total, share = 0.0, {}
+    for s in P["scenes"]:
+        pl, r = s.get("plan", {}), sc[s["id"]]
+        tech = pl.get("technique") or ("3D" if "plate3d" in s else "2D")
+        stats = pdir / ".build" / "plates" / f"{s['id']}_final.stats.json"
+        rate = RATE_S.get(tech, RATE_S["2D"])
+        if tech == "3D" and stats.exists():
+            rate = json.loads(stats.read_text()).get("per_frame_s") or rate
+        cost = r["dur"] * rate
+        total += cost
+        share[tech] = share.get(tech, 0) + r["dur"]
+        rows.append(f"| {s['id']} | {r['dur'] / fps:.1f} ث | {pl.get('goal', s.get('role', '—'))} | {tech} | {pl.get('why', '—')} "
+                    f"| {s.get('camera') or '—'} | {s.get('animation') or '—'} | {', '.join(e['name'] for e in s.get('sfx', [])) or '—'} "
+                    f"| {pl.get('transition', '—')} | {cost / 60:.1f} د | {pl.get('lighter', '—')} |")
+    frames = sum(share.values()) or 1
+    mix = " · ".join(f"{k} {100 * v / frames:.0f}٪" for k, v in sorted(share.items()))
+    over = total > RENDER_CAP_S
+    rows += ["", f"التوزيع: {mix} (الاسترشادي 2D 65٪ · 2.5D 25٪ · 3D 10٪). زمن التصيير التقديري {total / 60:.0f} دقيقة"
+             + (" — **فوق سقف الساعتين: استبدلي أثقل اللقطات بأسلوب أخف واذكريه في التقرير.**" if over else " (تحت سقف الساعتين).")]
+    if over:
+        print(f"docs: WARNING estimated render {total / 3600:.1f} h > 2 h cap: replace the heaviest shots with a lighter style")
+    return rows
 
 
 # ------------------------------------------------------------------ caption

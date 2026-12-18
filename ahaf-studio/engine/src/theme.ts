@@ -1,3 +1,4 @@
+import type React from 'react';
 // Colours and fonts for every scene. Brand accents come from brand.ts (نَفَقْ | NFQ, official identity 2026-12-15);
 // the documentary colours (sea, sky, steel, paper...) stay natural: the identity never turns every scene gold.
 import {loadFont} from '@remotion/fonts';
@@ -38,6 +39,11 @@ export const C = {
   green: '#3F6B4A',
   cream: '#EFE3C2',
   red: '#C0392B',
+  // the six identity colours of the hybrid directive (2026-12-18): charcoal (B.charcoal) and aged gold (B.gold) above
+  ivory: '#F6EEDD', // Warm Ivory: text in the dark band
+  navy: '#16243A', // Deep Navy
+  teal: '#4F7E7C', // Muted Teal
+  sand: '#C9A97E', // Earthy Sand
 };
 
 export const FONT = {
@@ -65,3 +71,6 @@ export const loadFonts = () => {
 
 // Shorts safe area (1080x1920): keep text out of the bottom 22% and the right 13%.
 export const SAFE = {left: 70, right: 150, top: 150, bottom: 430};
+/** Founder's hybrid directive (2026-12-18): on-screen text sits in a dark contrasting band, warm-ivory ink, no shadow
+ * on the letters. Readability before beauty. Spread into any text block: {...BAND}. */
+export const BAND: React.CSSProperties = {background: 'rgba(20,19,17,0.68)', borderRadius: 18, color: C.ivory};
