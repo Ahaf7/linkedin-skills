@@ -9,6 +9,7 @@ import {SizeCompare, GlobeNetwork, Cta, Outro} from './scenes/Story3';
 import {CanalHook, ShipGrowth, ChokepointMap, CanalGrounding, SupplyDomino, ParadoxFunnel, CtaQuestion} from './scenes/Ep001';
 import {D7Hook, D7Map, D7Layers, D7Office, D7Guide, D7GuideClose, D7Geologist, D7Strike, D7Valve, D7Legacy, D7Question} from './scenes/Ep002';
 import {EgGrounding3D} from './scenes/Plate3D';
+import {EgDelayDiagram, EgGrounding3DV2} from './scenes/TypeTest';
 import {ClosingFollow} from './library/ClosingFollow';
 import {ClosingShort} from './library/ClosingShort';
 import {EngageCta} from './library/Engage';
@@ -32,7 +33,9 @@ export const REGISTRY: Record<string, React.FC<SceneProps>> = {
   'ship-growth': ShipGrowth,
   'chokepoint-map': ChokepointMap,
   'canal-grounding': CanalGrounding,
-  'eg-grounding-3d': EgGrounding3D, // 3D test shot (founder's 3D directive §12)
+  'eg-grounding-3d': EgGrounding3D,
+  'eg-grounding-3d-v2': EgGrounding3DV2,
+  'eg-delay-diagram': EgDelayDiagram, // 3D test shot (founder's 3D directive §12)
   'supply-domino': SupplyDomino,
   'paradox-funnel': ParadoxFunnel,
   'cta-question': CtaQuestion,
@@ -58,7 +61,9 @@ export type RenderScene = {
   id: string; visual: string; from: number; dur: number; cues: Cue[];
   onscreen?: {text: string; cue?: number}[]; captions: boolean; watermark: boolean; darkMark?: boolean;
   captionsFrom?: number; // first cue to subtitle (the closing: the request only)
-  captionStyle?: 'band' | 'outline'; // project.json caption_style: the founder's choice of subtitle look
+  captionStyle?: 'band' | 'outline' | 'v2'; // project.json caption_style: the founder's choice of subtitle look
+  captionGold?: string[]; // project.json caption_gold: key words in aged gold (type v2)
+  fromStill?: string; // project.json from_still: picture the scene opens on (scene-to-diagram transition)
   captionY?: number; // subtitle top (project.json caption_y) where the default band crosses a drawing
   captionTone?: 'light' | 'dark' | ('light' | 'dark')[]; // subtitle ink for the scene's backdrop (project.json caption_tone)
   fadeOut?: number; // frames: dip to black at the scene end (the pause before the closing)
@@ -73,10 +78,10 @@ export const SceneView: React.FC<{s: RenderScene; brand?: Brand}> = ({s, brand})
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <Grade dur={s.dur} drift={!s.plate && !['outro', 'closing', 'closing-follow', 'closing-short'].includes(s.visual)}>
-        <Comp cues={s.cues} dur={s.dur} onscreen={s.onscreen} brand={brand} plate={s.plate} />
+        <Comp cues={s.cues} dur={s.dur} onscreen={s.onscreen} brand={brand} plate={s.plate} fromStill={s.fromStill} />
       </Grade>
       {s.watermark && <Watermark dark={s.darkMark} logo={brand?.logo} />}
-      {s.captions && <Captions cues={s.cues.slice(s.captionsFrom ?? 0)} tone={s.captionTone} look={s.captionStyle} y={s.captionY ?? undefined} />}
+      {s.captions && <Captions cues={s.cues.slice(s.captionsFrom ?? 0)} tone={s.captionTone} look={s.captionStyle} gold={s.captionGold} y={s.captionY ?? undefined} />}
       {s.fadeOut ? <FadeOut dur={s.dur} n={s.fadeOut} /> : null}
     </AbsoluteFill>
   );

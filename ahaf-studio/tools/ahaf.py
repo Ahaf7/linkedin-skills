@@ -180,6 +180,8 @@ def prep(slug):
             # subtitles sit on the picture with no box (founder 2026-12-16): "dark" ink over bright sand or sky
             "captionTone": s.get("caption_tone", "light"),
             "captionStyle": s.get("caption_style", P.get("caption_style", "band")),
+            "captionGold": s.get("caption_gold", []),  # key words in aged gold (type v2)
+            "fromStill": s.get("from_still"),  # public/-relative picture the scene opens on
             # 3D plate rendered by three-d/render.py into public/ (founder's 3D directive, 2026-12-17)
             "plate": plate_path(slug, s),
             "captionY": s.get("caption_y"),  # lower the subtitles (up to 1380) where the 1265 band crosses a drawing

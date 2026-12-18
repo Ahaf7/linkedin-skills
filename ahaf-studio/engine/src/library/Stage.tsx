@@ -1,7 +1,7 @@
 // Stage pieces: camera, backgrounds, water, documentary typography, captions, watermark.
 import React from 'react';
 import {AbsoluteFill, Img, random, staticFile, useCurrentFrame} from 'remotion';
-import {BAND, C, FONT, SAFE} from '../theme';
+import {BAND, BAND2, C, FONT, SAFE} from '../theme';
 import {fadeIn, tw} from '../lib/anim';
 
 export const W = 1080, H = 1920;
@@ -119,17 +119,32 @@ const latinRuns = (t: string) => t.split(/([A-Za-z][A-Za-z.'\- ]*[A-Za-z.])/).ma
   <span key={i} style={{fontFamily: FONT.latin, fontWeight: 700, fontSize: '0.9em', direction: 'ltr', unicodeBidi: 'isolate'}}>{part}</span>
 ) : part));
 
-/** Arabic subtitles: one phrase at a time, inside the Shorts safe area. */
-/** Subtitles: Almarai ExtraBold straight on the picture, no box and no shadow (founder, 2026-12-16). `tone` picks the
- * ink for the scene's backdrop at y 1265+: light text on dark ground (default), dark umber text on bright ground. */
-export const Captions: React.FC<{cues: Cue[]; y?: number; tone?: 'light' | 'dark' | ('light' | 'dark')[]; look?: 'band' | 'outline'}> = ({
-  cues, y = 1265, tone = 'light', look = 'band',
-}) => {
+/** Key words of a line in aged gold (type v2: one per line, sparingly). */
+const goldRuns = (t: string, gold: string[]) => {
+  const hit = gold.find((g) => g && t.includes(g));
+  if (!hit) return latinRuns(t);
+  const [a, ...rest] = t.split(hit);
+  return [...latinRuns(a), <span key="gold" style={{color: C.gold}}>{hit}</span>, ...latinRuns(rest.join(hit))];
+};
+
+/** Arabic subtitles, one phrase at a time, inside the Shorts safe area. `look` (project.json caption_style):
+ * 'band' (hybrid directive: dark band, Almarai), 'outline' (thin dark edge, no band), 'v2' (founder's type decision
+ * 2026-12-18 on trial: El Messiri SemiBold in a slimmer band, warm ivory, soft shadow, gold key words). */
+export const Captions: React.FC<{cues: Cue[]; y?: number; tone?: 'light' | 'dark' | ('light' | 'dark')[];
+  look?: 'band' | 'outline' | 'v2'; gold?: string[]}> = ({cues, y = 1265, tone = 'light', look = 'band', gold = []}) => {
   const f = useCurrentFrame();
   const cur = cues.find((c) => f >= c.start - 2 && f < c.end + 6);
   if (!cur) return null;
   void tone;
   const o = Math.min(fadeIn(f, cur.start - 2, 4), 1 - tw(f, [cur.end + 2, cur.end + 6], [0, 1]));
+  if (look === 'v2') {
+    return (
+      <div style={{position: 'absolute', left: SAFE.left, right: SAFE.right, top: y, display: 'flex', justifyContent: 'center', opacity: o}}>
+        <div style={{...BAND2, direction: 'rtl', textAlign: 'center', fontSize: 58, lineHeight: 1.36, padding: '3px 26px 9px',
+          maxWidth: 900, textWrap: 'balance'} as React.CSSProperties}>{goldRuns(cur.text, gold)}</div>
+      </div>
+    );
+  }
   return (
     <div style={{position: 'absolute', left: SAFE.left, right: SAFE.right, top: y, display: 'flex', justifyContent: 'center', opacity: o}}>
       <div style={{

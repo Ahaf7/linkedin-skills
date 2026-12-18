@@ -1,0 +1,151 @@
+{
+ "slug": "type-test",
+ "kind": "test",
+ "episode": "Type v2 trial",
+ "format": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30
+ },
+ "title": "نموذج الخطوط المتحركة: ريم كوفي للعناوين والمسيري للترجمة والأرقام",
+ "note": "Founder's type decision (2026-12-18): Reem Kufi Bold titles, El Messiri SemiBold subtitles, El Messiri Bold numbers, Aref Ruqaa only for documents. 15 s moving sample before adoption, built on the EP.001 s04 beat (same approved narration takes). Not for publishing.",
+ "voice": {
+  "engine": "audar-flash",
+  "voice": "narrator_m1",
+  "takes": 3,
+  "pause": {
+   "⏸": 0.28,
+   "⏸⏸": 0.6
+  },
+  "tempo": 1.02,
+  "tail": 0.18,
+  "register": "fusha"
+ },
+ "audio": {
+  "lufs": -14,
+  "tp": -1.5,
+  "bed": "nfq_underscore",
+  "bed_db": -31,
+  "sfx_db": -20
+ },
+ "qc": {
+  "min_s": 5,
+  "max_s": 16,
+  "note": "type v2 trial, founder 2026-12-18"
+ },
+ "caption_style": "v2",
+ "scenes": [
+  {
+   "id": "s04a",
+   "role": "turning-point",
+   "narration": "مارِس، أَلْفَيْنِ وَواحِدٍ وَعِشْرين… ⏸ وَسَطَ عاصِفَةٍ تُرابِيَّةْ، ⏸ جَنَحَتْ Ever Given بِعَرْضِ القَناةِ فَسَدَّتْها.",
+   "visual": "eg-grounding-3d-v2",
+   "hold": 0.6,
+   "plate3d": {
+    "script": "ever_given_grounding"
+   },
+   "caption_gold": [
+    "فسدّتها"
+   ],
+   "onscreen": [
+    {
+     "text": "قناة السويس · 23 مارس 2021",
+     "cue": 0
+    },
+    {
+     "text": "حسب هيئة قناة السويس: رياح قوية وعاصفة ترابية · وتناولت التحليلات عوامل أخرى",
+     "cue": 1
+    }
+   ],
+   "sfx": [
+    {
+     "name": "wind",
+     "cue": 0,
+     "off": 0,
+     "len": "scene"
+    },
+    {
+     "name": "wind_gust",
+     "cue": 1,
+     "off": 0
+    },
+    {
+     "name": "horn",
+     "cue": 2,
+     "off": 0.3
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S7",
+    "S1",
+    "S4",
+    "S5"
+   ],
+   "plan": {
+    "goal": "the grounding, with the place and date as a calm title",
+    "technique": "3D",
+    "why": "existing approved 3D plate (ever-given-3d), reused, no new render",
+    "transition": "scene-to-diagram dissolve into s04b",
+    "lighter": "2D plate"
+   }
+  },
+  {
+   "id": "s04b",
+   "role": "consequence",
+   "narration": "سِتَّةُ أَيّامٍ مِنَ الحَفْرِ وَالسَّحْب… ⏸ أَخَّرَتْ خِلالَها أَكْثَرَ مِنْ ثَلاثِمِئَةِ سَفينَة.",
+   "visual": "eg-delay-diagram",
+   "from_still": "projects/type-test/plates/s04a_last.png",
+   "caption_gold": [
+    "ثلاثمئة سفينة",
+    "أكثر من ثلاثمئة"
+   ],
+   "onscreen": [
+    {
+     "text": "اليوم 1…6",
+     "cue": 0
+    },
+    {
+     "text": "حفرٌ وسحب: أُزيل نحو 30,000 م³ من الرمال",
+     "cue": 0
+    },
+    {
+     "text": "+320 سفينة في الانتظار · حسب هيئة قناة السويس",
+     "cue": 1
+    }
+   ],
+   "sfx": [
+    {
+     "name": "clank",
+     "cue": 0,
+     "off": 0.2
+    },
+    {
+     "name": "excavator",
+     "cue": 0,
+     "off": 0,
+     "db": -26
+    },
+    {
+     "name": "tick",
+     "cue": 1,
+     "off": 0.1
+    }
+   ],
+   "transition": "cut",
+   "sources": [
+    "S7",
+    "S1",
+    "S4",
+    "S5"
+   ],
+   "plan": {
+    "goal": "how long and what it cost: days counter, then the queue",
+    "technique": "2D",
+    "why": "numbers and a top-down diagram read best flat",
+    "transition": "from the 3D last frame (scene-to-diagram)",
+    "lighter": "already the lightest"
+   }
+  }
+ ]
+}

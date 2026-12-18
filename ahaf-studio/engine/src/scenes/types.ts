@@ -6,6 +6,7 @@ export type SceneProps = {
   onscreen?: {text: string; cue?: number}[]; // documentation of on-screen text (drawn by the scene component)
   brand?: {logo?: string; outro?: string}; // official logo and outro, when the git-ignored brand files are present
   plate?: string; // rendered 3D plate in public/ (three-d/render.py), when the scene has "plate3d"
+  fromStill?: string; // picture in public/ the scene opens on (scene-to-diagram transition), project.json from_still
 };
 
 /** Start frame of phrase i (falls back to an even spread when timings are missing). */
