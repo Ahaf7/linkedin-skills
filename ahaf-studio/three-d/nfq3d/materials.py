@@ -163,6 +163,9 @@ def set_haze(density=None, color=None, strength=None, frame=None):
 
 
 # ------------------------------------------------------------------ library materials
+SAND_TONE = (0.64, 0.57, 0.48)  # per-channel albedo scale: darker and warmer, closer to the 2D map sand
+
+
 def sand(name="sand", wet_below=1.8):
     """Desert sand with large tonal patches, dune ripples and a darker wet band near the water line (object z)."""
     m, nt = _mat(name)
@@ -170,12 +173,14 @@ def sand(name="sand", wet_below=1.8):
     z = xyz(nt, co)[2]
     patches = noise(nt, co, 0.004, 3.0)
     fine = noise(nt, co, 0.09, 6.0)
-    base = mix_rgb(nt, patches, (0.40, 0.27, 0.15), (0.58, 0.42, 0.25))
-    base = mix_rgb(nt, maprange(nt, fine, 0.35, 0.75, 0.0, 0.3), base, (0.66, 0.52, 0.34))
+    # founder (2026-12-18): the 3D sand read pale next to the 2D map; one step darker and warmer (SAND_TONE)
+    t = lambda c: tuple(v * k for v, k in zip(c, SAND_TONE))
+    base = mix_rgb(nt, patches, t((0.40, 0.27, 0.15)), t((0.58, 0.42, 0.25)))
+    base = mix_rgb(nt, maprange(nt, fine, 0.35, 0.75, 0.0, 0.3), base, t((0.66, 0.52, 0.34)))
     mid = noise(nt, co, 0.012, 3.0)  # tens-of-metres tone changes, readable from the air
-    base = mix_rgb(nt, maprange(nt, mid, 0.4, 0.65, 0.0, 0.45), base, (0.34, 0.22, 0.12))
+    base = mix_rgb(nt, maprange(nt, mid, 0.4, 0.65, 0.0, 0.45), base, t((0.34, 0.22, 0.12)))
     streak = noise(nt, co, 0.0012, 2.0)  # long wind-laid bands of darker sand
-    base = mix_rgb(nt, maprange(nt, streak, 0.45, 0.7, 0.0, 0.35), base, (0.30, 0.20, 0.11))
+    base = mix_rgb(nt, maprange(nt, streak, 0.45, 0.7, 0.0, 0.35), base, t((0.30, 0.20, 0.11)))
     wet = maprange(nt, z, wet_below, 0.2, 0.0, 1.0)  # 1 at the water line, 0 above wet_below
     col = mix_rgb(nt, wet, base, (0.20, 0.14, 0.08))
     rip = nt.nodes.new("ShaderNodeTexWave")
@@ -214,11 +219,18 @@ def glass(name="glass"):
     return finish(m, nt, principled(nt, (0.015, 0.025, 0.03), 0.08, spec=0.8))
 
 
-CONTAINER_COLOURS = [  # mixed carrier colours, no logos (founder's trademark rule)
+def mute(c, keep=0.62, dark=0.70):
+    """Pull a colour toward its own grey (keep = share of chroma kept) and a little darker: the NFQ world is
+    muted, so carrier colours never read as toys (founder 2026-12-18: «ألوان الحاويات زاهية شوي»)."""
+    y = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    return tuple((y + (v - y) * keep) * dark for v in c)
+
+
+CONTAINER_COLOURS = [mute(c) for c in [  # mixed carrier colours, no logos (founder's trademark rule)
     (0.42, 0.06, 0.04), (0.10, 0.16, 0.34), (0.60, 0.60, 0.58), (0.05, 0.22, 0.12), (0.72, 0.30, 0.06),
     (0.30, 0.16, 0.08), (0.80, 0.78, 0.72), (0.04, 0.30, 0.38), (0.55, 0.09, 0.05), (0.20, 0.20, 0.22),
     (0.06, 0.18, 0.10), (0.62, 0.48, 0.22),
-]
+]]
 
 
 def container(name="container"):

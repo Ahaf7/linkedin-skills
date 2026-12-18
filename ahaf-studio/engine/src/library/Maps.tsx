@@ -56,7 +56,7 @@ export const ROUTE_NEWARK_HOUSTON: LonLat[] = [
 export const Pin: React.FC<{x: number; y: number; label: string; side?: 1 | -1; o?: number}> = ({x, y, label, side = 1, o = 1}) => (
   <g opacity={o}>
     <circle cx={x} cy={y} r={14} fill={C.amber} stroke={C.ink} strokeWidth={5} />
-    <text x={x + side * 28} y={y + 2} fill={C.ink} fontFamily={FONT.display} fontWeight={700} fontSize={50}
+    <text x={x + side * 28} y={y + 2} fill={C.ink} fontFamily={FONT.arabic} fontWeight={700} fontSize={50}
       textAnchor={side === 1 ? 'end' : 'start'} /* rtl text: 'end' extends to the right */ dominantBaseline="central" direction="rtl"
       stroke={C.paper} strokeWidth={10} paintOrder="stroke">{label}</text>
   </g>
@@ -103,7 +103,7 @@ export const Globe: React.FC<{cx: number; cy: number; r: number; rot: LonLat; la
         return (
           <g key={pt.name} opacity={o}>
             <circle cx={xy[0]} cy={xy[1]} r={11} fill={C.paper} stroke={C.ink} strokeWidth={4} />
-            {labels && <text x={xy[0]} y={xy[1] - 26 + (pt.dy ?? 0)} textAnchor="middle" fontFamily={FONT.display} fontWeight={700} fontSize={34}
+            {labels && <text x={xy[0]} y={xy[1] - 26 + (pt.dy ?? 0)} textAnchor="middle" fontFamily={FONT.arabic} fontWeight={700} fontSize={34}
               fill={C.paper} stroke={C.noir} strokeWidth={8} paintOrder="stroke">{pt.name}</text>}
           </g>
         );

@@ -2,14 +2,15 @@
 // Drawn from documented descriptions (docs/visual-references.md); no logos or company lettering. North is up.
 import React, {useMemo} from 'react';
 import {random} from 'remotion';
-import {C} from '../theme';
+import {C, mute} from '../theme';
 import {shade} from './Figure';
 
 const ink = C.ink;
 
 /** Green hull colour of the Ever Given redrawn (a deep green; no company mark or lettering). */
 export const EG_GREEN = '#1F6A47';
-const BOX_TOP = ['#2F7A55', '#2F7A55', '#2F7A55', '#2A6E4C', '#B5532E', '#2E5E7E', '#8A8F93', '#C9822B', '#6B3E5E', '#D9D4C8', '#3F6B8A', '#7E2E1D'];
+// muted carrier colours (founder 2026-12-18: bright boxes read as a toy); the documented green hull stays as it is
+const BOX_TOP = ['#2F7A55', '#2F7A55', '#2F7A55', '#2A6E4C', '#B5532E', '#2E5E7E', '#8A8F93', '#C9822B', '#6B3E5E', '#D9D4C8', '#3F6B8A', '#7E2E1D'].map((c) => mute(c));
 
 type ShipTopProps = {
   L: number; // length overall in px (bow points to +x, origin = centre)

@@ -20,7 +20,7 @@ HAZE = (0.50, 0.33, 0.17)  # suspended dust, lit
 def build(sc, ctx):
     N, c = ctx["frames"], ctx["cues"]  # cues: [(start_frame, end_frame), ...]
     c1s, c2s, c2e = c[1][0], c[2][0], c[2][1]
-    sc.view_settings.exposure = 0.1
+    sc.view_settings.exposure = -0.1  # founder 2026-12-18: one step deeper, to sit with the 2D world
     core.sun_and_sky(sc, azimuth=100, elevation=20, strength=3.8, color=(1.0, 0.76, 0.50), angle=3.5, aerosol=6.0,
                      sky_strength=0.32, haze=(HAZE, 0.75))  # 07:40 local: low sun from the ESE through dust
     M.haze_group(color=HAZE, strength=0.75, density=0.0006)

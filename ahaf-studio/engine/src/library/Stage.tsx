@@ -97,7 +97,7 @@ export const Label: React.FC<{text: string; x: number; y: number; size?: number;
     <div style={{
       position: 'absolute', left: x, top: y, translate: `${tx} ${tw(f, [at, at + 10], [14, 0])}px`, opacity: o,
       background: bg, color, padding: `${size * 0.22}px ${size * 0.5}px`, borderRadius: 10,
-      fontFamily: latin ? FONT.latin : FONT.display, fontWeight: latin ? 800 : 700, fontSize: size, whiteSpace: 'nowrap',
+      fontFamily: latin ? FONT.latin : FONT.arabic, fontWeight: latin ? 800 : 700, fontSize: size, whiteSpace: 'nowrap',
       direction: latin ? 'ltr' : 'rtl', letterSpacing: latin ? 2 : 0, borderBottom: `5px solid ${C.amber}`,
     }}>{text}</div>
   );
@@ -107,8 +107,8 @@ export const Label: React.FC<{text: string; x: number; y: number; size?: number;
 export const DateStamp: React.FC<{day: string; year: string; x: number; y: number; f: number; at?: number}> = ({day, year, x, y, f, at = 0}) => (
   <div style={{position: 'absolute', left: x, top: y, translate: '-50% 0', opacity: fadeIn(f, at, 6), textAlign: 'center',
     scale: String(tw(f, [at, at + 8], [1.25, 1]))}}>
-    <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 54, color: C.paper, direction: 'rtl'}}>{day}</div>
-    <div style={{fontFamily: FONT.latin, fontWeight: 900, fontSize: 150, color: C.amber, lineHeight: 1, letterSpacing: 6}}>{year}</div>
+    <div style={{fontFamily: FONT.arabic, fontWeight: 700, fontSize: 54, color: C.paper, direction: 'rtl'}}>{day}</div>
+    <div style={{fontFamily: FONT.messiri, fontWeight: 700, fontSize: 150, color: C.amber, lineHeight: 1}}>{year}</div>
   </div>
 );
 
@@ -128,10 +128,10 @@ const goldRuns = (t: string, gold: string[]) => {
 };
 
 /** Arabic subtitles, one phrase at a time, inside the Shorts safe area. `look` (project.json caption_style):
- * 'band' (hybrid directive: dark band, Almarai), 'outline' (thin dark edge, no band), 'v2' (founder's type decision
- * 2026-12-18 on trial: El Messiri SemiBold in a slimmer band, warm ivory, soft shadow, gold key words). */
+ * 'v2' (default; founder's type decision, approved 2026-12-18: El Messiri SemiBold in a slim dark band, warm ivory,
+ * soft shadow, one key phrase in aged gold via caption_gold), 'band' and 'outline' (first trials of 2026-12-18). */
 export const Captions: React.FC<{cues: Cue[]; y?: number; tone?: 'light' | 'dark' | ('light' | 'dark')[];
-  look?: 'band' | 'outline' | 'v2'; gold?: string[]}> = ({cues, y = 1265, tone = 'light', look = 'band', gold = []}) => {
+  look?: 'band' | 'outline' | 'v2'; gold?: string[]}> = ({cues, y = 1265, tone = 'light', look = 'v2', gold = []}) => {
   const f = useCurrentFrame();
   const cur = cues.find((c) => f >= c.start - 2 && f < c.end + 6);
   if (!cur) return null;

@@ -1,7 +1,7 @@
 // Reusable props, drawn in the AHAF ink style. All sizes in px; origin = bottom-left unless noted.
 import React from 'react';
 import {random} from 'remotion';
-import {C, FONT} from '../theme';
+import {C, FONT, mute} from '../theme';
 
 const ink = C.ink;
 
@@ -124,5 +124,5 @@ export const Bollard: React.FC = () => (
 );
 
 /** Random-but-stable container colour palette for stacks of modern boxes. */
-export const BOX_COLORS = [C.rust, '#2E5E7E', '#3F6B4A', '#C9822B', '#8A8F93', '#6B3E5E', '#B5532E', '#2D4A5A'];
+export const BOX_COLORS = [C.rust, '#2E5E7E', '#3F6B4A', '#C9822B', '#8A8F93', '#6B3E5E', '#B5532E', '#2D4A5A'].map((c) => mute(c));
 export const boxColor = (key: string) => BOX_COLORS[Math.floor(random(key) * BOX_COLORS.length)];

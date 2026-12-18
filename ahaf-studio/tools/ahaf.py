@@ -120,6 +120,104 @@ def subtitle_ar(text, smap):
     return text
 
 
+# ------------------------------------------------------------------ numbers in subtitles
+# Founder (2026-12-18): numbers are WRITTEN as digits (2021, 300), never spelled out, though the narration says them in
+# words. prep rewrites each subtitle line; one and two stay words («سفينةٌ واحدة»), and a few lone forms that are also
+# ordinary words (خمس = a fifth, تسع = holds, عشر = a tenth) stay as they are and are reported for a look.
+_DIAC = re.compile("[\u064B-\u0652\u0670\u0640]")
+_UNITS = {"واحد": 1, "واحدة": 1, "اثنان": 2, "اثنين": 2, "اثنتان": 2, "اثنتين": 2, "ثلاث": 3, "ثلاثة": 3, "اربع": 4,
+          "اربعة": 4, "خمس": 5, "خمسة": 5, "ست": 6, "ستة": 6, "سبع": 7, "سبعة": 7, "ثمان": 8, "ثماني": 8, "ثمانية": 8,
+          "تسع": 9, "تسعة": 9}
+_TEEN_HEAD = {"احد": 1, "احدي": 1, "اثنا": 2, "اثني": 2, "اثنتا": 2, "اثنتي": 2}
+_TEN = {"عشر": 10, "عشرة": 10}
+_TENS = {w + e: v for w, v in (("عشر", 20), ("ثلاث", 30), ("اربع", 40), ("خمس", 50), ("ست", 60), ("سبع", 70),
+                               ("ثمان", 80), ("تسع", 90)) for e in ("ون", "ين")}
+_HUND = {"مئة": 100, "مائة": 100, "مئتان": 200, "مئتين": 200, "مئتا": 200, "مائتان": 200, "مائتين": 200, "مائتا": 200}
+_HUND.update({u + h: v * 100 for u, v in (("ثلاث", 3), ("اربع", 4), ("خمس", 5), ("ست", 6), ("سبع", 7), ("ثمان", 8),
+                                          ("ثماني", 8), ("تسع", 9)) for h in ("مئة", "مائة")})
+_SCALE = {"الف": 1000, "الفا": 1000, "الاف": 1000, "مليون": 10**6, "مليونا": 10**6, "ملايين": 10**6,
+          "مليار": 10**9, "مليارا": 10**9, "مليارات": 10**9}
+_DUAL = {"الفان": 2000, "الفين": 2000, "مليونان": 2 * 10**6, "مليونين": 2 * 10**6, "ملياران": 2 * 10**9,
+         "مليارين": 2 * 10**9}
+_NUMW = {**_UNITS, **_TEN, **_TENS, **_HUND, **_SCALE, **_DUAL}
+_AMBIG = {"خمس", "تسع", "عشر"}
+_PUNCT = re.compile(r'^([«"(\[]*)(.*?)([.,،؛:;!?؟…»")\]]*)$')
+
+
+def _nw(w):
+    w = _DIAC.sub("", w)
+    return re.sub("[أإآ]", "ا", w).replace("ى", "ي")
+
+
+def _num_value(ws):
+    total = cur = 0
+    for w in ws:
+        if w in _UNITS or w in _TEEN_HEAD:
+            cur += _UNITS.get(w) or _TEEN_HEAD[w]
+        elif w in _TEN:
+            cur += 10
+        elif w in _TENS:
+            cur += _TENS[w]
+        elif w in _HUND:
+            cur = cur * 100 if w in ("مئة", "مائة") and 0 < cur < 10 else cur + _HUND[w]
+        elif w in _DUAL:
+            total += _DUAL[w]
+        elif w in _SCALE:
+            total, cur = total + (cur or 1) * _SCALE[w], 0
+    return total + cur
+
+
+def digits_ar(text, notes=None):
+    """Spelled-out Arabic numbers in a subtitle line -> digits («ألفين وواحد وعشرين» -> 2021, «ثلاثمئة» -> 300)."""
+    parts = re.split(r"(\s+)", text)
+    toks = [(i, *_PUNCT.match(t).groups()) for i, t in enumerate(parts) if t and not t.isspace()]
+
+    def word(core, first):  # (prefix, normalised word) when core is a number word, else None
+        n = _nw(core)
+        if n in _NUMW or (first and n in _TEEN_HEAD):
+            return "", n
+        if n.startswith("و") and (_nw(core[1:]) in _NUMW or (first and _nw(core[1:]) in _TEEN_HEAD)):
+            return core[0], _nw(core[1:])
+        return None
+
+    out, k = list(parts), 0
+    while k < len(toks):
+        i0, lead, core, trail = toks[k]
+        w0 = word(core, True)
+        if not w0 or (w0[1] in _TEEN_HEAD and not (k + 1 < len(toks) and _nw(toks[k + 1][2]) in _TEN)):
+            k += 1
+            continue
+        ws, j, last_trail = [w0[1]], k, trail
+        while not last_trail and j + 1 < len(toks):
+            _, l2, c2, t2 = toks[j + 1]
+            n2, prev = _nw(c2), ws[-1]
+            joined = (not l2 and ((n2 in _TEN and (prev in _UNITS or prev in _TEEN_HEAD)) or
+                                  (n2 in _SCALE and prev not in _SCALE) or
+                                  (n2 in ("مئة", "مائة") and prev in _UNITS) or
+                                  (c2.startswith("و") and _nw(c2[1:]) in _NUMW and _nw(c2[1:]) not in _SCALE)))
+            if not joined:
+                break
+            ws.append(n2 if not (c2.startswith("و") and n2 not in _NUMW) else _nw(c2[1:]))
+            j, last_trail = j + 1, t2
+        v = _num_value(ws)
+        single = j == k
+        if single and (v <= 2 or ws[0] in _AMBIG):
+            if notes is not None and ws[0] in _AMBIG:
+                notes.append(f"kept «{core}» as a word (also a common non-number word): check the line")
+            k += 1
+            continue
+        txt = f"{v:,}" if v >= 10000 else str(v)
+        out[i0] = f"{lead}{w0[0]}{txt}{last_trail}"
+        for t in toks[k + 1:j + 1]:
+            out[t[0]] = ""
+            if out[t[0] - 1].isspace():
+                out[t[0] - 1] = ""
+        if notes is not None:
+            notes.append(f"«{' '.join(parts[t[0]] for t in toks[k:j + 1])}» -> {txt}")
+        k = j + 1
+    return "".join(out)
+
+
 def plate_path(slug, s):
     """public/-relative path of a scene's rendered 3D plate; warns when the scene wants one and it is missing."""
     if "plate3d" not in s:
@@ -166,20 +264,21 @@ def prep(slug):
     t, scenes = 0.0, []
     for i, s in enumerate(P["scenes"]):
         m = vo[s["id"]]
+        notes = []  # spelled-out numbers rewritten as digits in the subtitles (founder 2026-12-18)
         lead = float(s.get("lead", 0))               # silence before the narration (s)
         start, end = t, t + lead + m["dur"] + float(s.get("hold", 0))
         a, b = round(start * fps), round(end * fps)
         scenes.append({
             "id": s["id"], "visual": s["visual"], "from": a, "dur": b - a, "start_s": round(a / fps, 3),
             "lead": round(lead * fps),
-            "cues": [{"text": subtitle_ar(c["text"], smap), "start": round((c["start"] + lead) * fps),
+            "cues": [{"text": digits_ar(subtitle_ar(c["text"], smap), notes), "start": round((c["start"] + lead) * fps),
                       "end": round((c["end"] + lead) * fps)} for c in m["cues"]],
             "onscreen": s.get("onscreen", []), "captions": s.get("captions", s["visual"] not in CLOSING or s["visual"] == "closing"),
             # the closing subtitles only the request: the slogan is already written on screen under the outro
             "captionsFrom": s.get("captions_from", slogan_n if s["visual"] == "closing" else 0),
             # subtitles sit on the picture with no box (founder 2026-12-16): "dark" ink over bright sand or sky
             "captionTone": s.get("caption_tone", "light"),
-            "captionStyle": s.get("caption_style", P.get("caption_style", "band")),
+            "captionStyle": s.get("caption_style", P.get("caption_style", "v2")),  # type v2, approved 2026-12-18
             "captionGold": s.get("caption_gold", []),  # key words in aged gold (type v2)
             "fromStill": s.get("from_still"),  # public/-relative picture the scene opens on
             # 3D plate rendered by three-d/render.py into public/ (founder's 3D directive, 2026-12-17)
@@ -188,6 +287,8 @@ def prep(slug):
             "watermark": i > 0 and s["visual"] not in CLOSING, "darkMark": s["visual"] in DARK_MARK,
             "fadeOut": round(float(s.get("fade_out", 0)) * fps),  # dip to black over the scene's last frames
         })
+        for n in notes:
+            print(f"prep: {s['id']} subtitle number {n}")
         for c in scenes[-1]["cues"]:
             if scenes[-1]["captions"] and re.search(r"[A-Za-z]", c["text"]):
                 print(f"prep: WARNING {s['id']} subtitle still has Latin letters: «{c['text']}». Foreign names are "

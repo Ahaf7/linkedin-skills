@@ -19,7 +19,7 @@ export const NamePlate: React.FC<{
       translate: anchor === 'center' ? '-50% 0' : anchor === 'right' ? '-100% 0' : '0 0',
       padding: `${size * 0.1}px ${size * 0.2}px ${size * 0.22}px`,
       borderBottom: `3px solid ${accent}`, display: 'flex', flexDirection: 'column', alignItems: 'center', whiteSpace: 'nowrap'}}>
-      {role ? <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: size * 0.56, color: dark ? '#7A4520' : B.gold,
+      {role ? <div style={{fontFamily: FONT.arabic, fontWeight: 700, fontSize: size * 0.56, color: dark ? '#7A4520' : B.gold,
         direction: 'rtl', lineHeight: 1.3}}>{role}</div> : null}
       <div style={{fontFamily: FONT.display, fontWeight: 800, fontSize: size, color: dark ? C.umber : C.paper, direction: 'rtl',
         lineHeight: 1.3, whiteSpace: 'pre-line', textAlign: 'center'}}>{ar}</div>

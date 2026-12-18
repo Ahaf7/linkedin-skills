@@ -57,9 +57,19 @@ efficiency always. Every scene earns its place; every extra cost must buy someth
   cannot carry the same meaning; ask the four questions of §4; pick the lighter technique on your own). One visual
   world across techniques: same grade, light, grain, type, camera curves, sound. Smart transitions (map-to-scene,
   scene-to-diagram, match cut).
-- **Readability first:** on-screen text sits in a dark contrasting band (`BAND` in `theme.ts`, ivory ink, no shadow on
-  letters), large on a phone, away from edges and platform buttons. Subtitles use it already; titles, numbers and
-  labels move to it from the next video.
+- **Readability first:** on-screen text sits in a dark contrasting band (`BAND` in `theme.ts`, ivory ink) or, for
+  titles and numbers, straight on the picture over a soft scrim with a thin edge and a soft shadow; large on a phone,
+  away from edges and platform buttons.
+- **Type (approved 2026-12-18, `docs/brand.md` §الخطوط المعتمدة):** Reem Kufi Bold titles (`FONT.display`, `TITLE2`),
+  El Messiri SemiBold subtitles (`FONT.arabic`, `caption_style` "v2" is the default), El Messiri Bold numbers, dates
+  and statistics (`NUM2`), Aref Ruqaa only for manuscripts, letters and historical quotes. Warm ivory, never pure white;
+  one key phrase per line in aged gold (`caption_gold`, matched on the subtitle text after digits); calm title reveals.
+  Sample: `projects/type-test` (`scenes/TypeTest.tsx`).
+- **Numbers are written as digits** (2021, 300) though spoken in words: `prep` rewrites the subtitles and prints each
+  change; «واحد/اثنان» stay words, lone خمس/تسع/عشر are kept and reported. **Attributions** («حسب هيئة…») come in about
+  1 s after the subtitle line they sit with, smaller than it. **Drawn colours are muted** (`mute()` in `theme.ts` and
+  in `three-d/nfq3d/materials.py`); 3D sand one step darker and warmer, to sit with the 2D maps. **First 3 s:** the hook
+  as text (a question, no unsourced claim) and a sound from frame 0.
 - **Render cap:** a whole episode renders in 2 h at most on this machine (3D Cycles 26.6 s/frame, Eevee slower here,
   2D 0.07 s/frame). Over it: swap the heaviest shots for a lighter style without asking, and say so in the report.
 - **Before each episode:** the scene plan (§9): a `plan` block per scene (goal, technique, why, transition, lighter way);
@@ -156,7 +166,7 @@ Each new video arrives with a five-line brief (topic, angle, facts or sources, a
   never use photoreal imagery that could pass as real footage. Keep «تقريبي» only on maps and estimated numbers.
 - Every word on screen must be easy to read: no text over other text, no text over busy drawing (move it to clear
   space), never under the captions band (y ≥ 1265) or outside the safe area. Check on the stills sheet.
-- Text style (founder, 2026-12-16; `docs/brand.md` §الخط والنصوص): one Arabic font, Almarai (bold, wide, soft), for
+- **SUPERSEDED 2026-12-18 by the approved type (hybrid section above); projects made before it only.** Text style (founder, 2026-12-16; `docs/brand.md` §الخط والنصوص): one Arabic font, Almarai (bold, wide, soft), for
   subtitles, titles, labels and outro. NO black shadows on letters. **SUPERSEDED 2026-12-18 (hybrid directive): text now
   sits in the dark band `BAND`; the rest of this item is for projects made before it:** text sits on the
   picture and takes the ink of its backdrop (light on dark ground/sea/night; `C.umber` / deep bronze on bright sky,
