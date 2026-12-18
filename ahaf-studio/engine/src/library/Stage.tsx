@@ -122,7 +122,9 @@ const latinRuns = (t: string) => t.split(/([A-Za-z][A-Za-z.'\- ]*[A-Za-z.])/).ma
 /** Arabic subtitles: one phrase at a time, inside the Shorts safe area. */
 /** Subtitles: Almarai ExtraBold straight on the picture, no box and no shadow (founder, 2026-12-16). `tone` picks the
  * ink for the scene's backdrop at y 1265+: light text on dark ground (default), dark umber text on bright ground. */
-export const Captions: React.FC<{cues: Cue[]; y?: number; tone?: 'light' | 'dark' | ('light' | 'dark')[]}> = ({cues, y = 1265, tone = 'light'}) => {
+export const Captions: React.FC<{cues: Cue[]; y?: number; tone?: 'light' | 'dark' | ('light' | 'dark')[]; look?: 'band' | 'outline'}> = ({
+  cues, y = 1265, tone = 'light', look = 'band',
+}) => {
   const f = useCurrentFrame();
   const cur = cues.find((c) => f >= c.start - 2 && f < c.end + 6);
   if (!cur) return null;
@@ -132,7 +134,9 @@ export const Captions: React.FC<{cues: Cue[]; y?: number; tone?: 'light' | 'dark
     <div style={{position: 'absolute', left: SAFE.left, right: SAFE.right, top: y, display: 'flex', justifyContent: 'center', opacity: o}}>
       <div style={{
         // hybrid directive (2026-12-18): always in the dark band, ivory ink; `tone` is kept for old project files only
-        ...BAND, direction: 'rtl', textAlign: 'center', fontFamily: FONT.arabic, fontWeight: 800, fontSize: 60, lineHeight: 1.45,
+        // `outline` (project.json caption_style): ivory letters with a thin dark edge painted under the fill, no band
+        ...(look === 'outline' ? {color: C.ivory, WebkitTextStroke: '9px rgba(20,17,14,0.92)', paintOrder: 'stroke fill'} : BAND),
+        direction: 'rtl', textAlign: 'center', fontFamily: FONT.arabic, fontWeight: 800, fontSize: 60, lineHeight: 1.45,
         padding: '8px 34px 14px', maxWidth: 900,
         textWrap: 'balance',
       } as React.CSSProperties}>{latinRuns(cur.text)}</div>

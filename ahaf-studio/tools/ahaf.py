@@ -179,6 +179,7 @@ def prep(slug):
             "captionsFrom": s.get("captions_from", slogan_n if s["visual"] == "closing" else 0),
             # subtitles sit on the picture with no box (founder 2026-12-16): "dark" ink over bright sand or sky
             "captionTone": s.get("caption_tone", "light"),
+            "captionStyle": s.get("caption_style", P.get("caption_style", "band")),
             # 3D plate rendered by three-d/render.py into public/ (founder's 3D directive, 2026-12-17)
             "plate": plate_path(slug, s),
             "captionY": s.get("caption_y"),  # lower the subtitles (up to 1380) where the 1265 band crosses a drawing

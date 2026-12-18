@@ -58,6 +58,7 @@ export type RenderScene = {
   id: string; visual: string; from: number; dur: number; cues: Cue[];
   onscreen?: {text: string; cue?: number}[]; captions: boolean; watermark: boolean; darkMark?: boolean;
   captionsFrom?: number; // first cue to subtitle (the closing: the request only)
+  captionStyle?: 'band' | 'outline'; // project.json caption_style: the founder's choice of subtitle look
   captionY?: number; // subtitle top (project.json caption_y) where the default band crosses a drawing
   captionTone?: 'light' | 'dark' | ('light' | 'dark')[]; // subtitle ink for the scene's backdrop (project.json caption_tone)
   fadeOut?: number; // frames: dip to black at the scene end (the pause before the closing)
@@ -75,7 +76,7 @@ export const SceneView: React.FC<{s: RenderScene; brand?: Brand}> = ({s, brand})
         <Comp cues={s.cues} dur={s.dur} onscreen={s.onscreen} brand={brand} plate={s.plate} />
       </Grade>
       {s.watermark && <Watermark dark={s.darkMark} logo={brand?.logo} />}
-      {s.captions && <Captions cues={s.cues.slice(s.captionsFrom ?? 0)} tone={s.captionTone} y={s.captionY ?? undefined} />}
+      {s.captions && <Captions cues={s.cues.slice(s.captionsFrom ?? 0)} tone={s.captionTone} look={s.captionStyle} y={s.captionY ?? undefined} />}
       {s.fadeOut ? <FadeOut dur={s.dur} n={s.fadeOut} /> : null}
     </AbsoluteFill>
   );
