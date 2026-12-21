@@ -5,7 +5,7 @@
 // «للقصّةِ عُمقٌ آخر.» under it; then the follow mark: a small ⊕ ring draws itself beside «تابع نَفَق» with the
 // account handle under it, and a light pulse runs through it (fill from dark to light, a halo, a shine across the
 // words), synced with one soft tap. No hand, no button shape, no bell, no red: readable without sound.
-// The slogan stays in the official project definition only, and the 6 s official outro video is not used here (it
+// The slogan is not in this outro (it is in `closing-question`, from 2026-12-21), and the 6 s official outro video is not used here (it
 // alone exceeds the limit); both stay unchanged.
 import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';

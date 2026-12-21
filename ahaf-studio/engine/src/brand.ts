@@ -13,8 +13,8 @@ export const BRAND = {
   signature: 'بطريقة نَفَقْ', // optional narrative signature, only where it fits
   // the short outro of every video from EP.002 v3 (founder standards, 2026-12-16, docs/standards.md): at most 4-5 s
   // with the transition and the follow request, after a 0.4-0.7 s pause that ends the story. Visual `closing-short`,
-  // narration endPhraseNarration ⏸ endFollowNarration (prep checks it). The slogan is no longer in any outro: it stays
-  // in the official project definition only (profile, about, brand files).
+  // narration endPhraseNarration ⏸ endFollowNarration (prep checks it). From 2026-12-21 the slogan is back in the
+  // outro (founder): `closing-question` = question, logo, endSloganNarration, endFollowNarration.
   endPhrase: 'للقصّةِ عُمقٌ آخر.',
   endPhraseNarration: 'لِلْقِصَّةِ عُمْقٌ آخَر.',
   followLabel: 'تابع نَفَق', // beside the small ⊕ mark, with the handle under it

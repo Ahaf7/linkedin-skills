@@ -79,10 +79,13 @@ def brand_cta():
 # at most 5 s with the pause before it. `closing-follow` (EP.002 v1-v2) and `closing` (EP.001) are superseded.
 # `closing-question` is the outro from EP.003 (founder's hybrid directive, 2026-12-18, docs/hybrid-style.md §2):
 # the video's discussion question, then the logo, then ONE follow request, 5-6 s with the short pause before it.
+# Founder 2026-12-21: the channel's slogan comes after the question and before the follow request («شعار نَفَقْ…
+# المفروض يطلع بالخاتمة بعد سؤال النقاش وقبل طلب المتابعة… عادي لو وصل دقيقة كاملة»): about 5.5 s more, so the
+# outro limit is 11 s and the whole video still at most 60 s (6 s without the slogan, EP.003 v1).
 CLOSING = ("closing", "outro", "closing-follow", "closing-short", "closing-question")
 END_VISUALS = ("closing", "closing-follow", "closing-short", "closing-question")  # the story bed stops at the first
 OUTRO_MAX = {"closing-short": 5.0,     # founder standards 2026-12-16: 4-5 s at most with the pause
-             "closing-question": 6.0}  # hybrid directive 2026-12-18: 5-6 s
+             "closing-question": 11.0}  # hybrid directive 2026-12-18: 5-6 s, + the slogan (2026-12-21)
 PAUSE_S = (0.4, 0.7)       # founder: a deliberate pause between the story's end and the outro
 
 
@@ -101,7 +104,7 @@ def outro_check(P, scenes, fps):
         print(f"prep: WARNING pause before the outro is {pause:.2f}s, the founder's range is {PAUSE_S[0]}-{PAUSE_S[1]} s "
               f"(`hold` of {P['scenes'][k - 1]['id']}, with `fade_out` and nfq_breath)")
     if not ok_o:
-        print(f"prep: WARNING pause + outro = {pause + outro:.2f}s, the founder's limit is {OUTRO_MAX_S:.0f} s: shorten the outro's lead/hold")
+        print(f"prep: WARNING pause + outro = {pause + outro:.2f}s, the founder's limit is {OUTRO_MAX_S:g} s: shorten the outro's lead/hold")
     return pause, outro, OUTRO_MAX_S
 
 
@@ -251,10 +254,11 @@ def prep(slug):
         if s["visual"] == "closing-short" and s["narration"] != f"{b['endPhraseNarration']} ⏸ {b['endFollowNarration']}":
             print(f"prep: WARNING {s['id']} the short outro says exactly: {b['endPhraseNarration']} ⏸ {b['endFollowNarration']} "
                   "(founder standards, docs/standards.md)")
-        if s["visual"] == "closing-question":         # <the video's question>؟ ⏸⏸ <one request>
-            tail = f" ⏸⏸ {b['endFollowNarration']}"
+        if s["visual"] == "closing-question":         # <the video's question>؟ ⏸⏸ <slogan> ⏸ <one request>
+            tail = f" ⏸⏸ {b['endSloganNarration']} ⏸ {b['endFollowNarration']}"
             if not s["narration"].endswith(tail) or not s["narration"][:-len(tail)].strip().endswith("؟"):
-                print(f"prep: WARNING {s['id']} the outro must be <question>؟{tail} (hybrid directive §2)")
+                print(f"prep: WARNING {s['id']} the outro must be <question>؟{tail} (hybrid directive §2; the slogan "
+                      "between the question and the follow request, founder 2026-12-21)")
             if len(s.get("onscreen") or []) < 1:
                 print(f"prep: WARNING {s['id']} closing-question needs the question in onscreen[0] (\\n between its two lines)")
         if s["visual"] == "closing-follow":           # <the video's question> ⏸⏸ <slogan> ⏸ <one request>
@@ -597,7 +601,7 @@ def qc(slug, preview=False):
         po = outro_check(P, R["scenes"], R["fps"])
         if po:
             checks[f"story-end pause {PAUSE_S[0]}-{PAUSE_S[1]} s ({po[0]:.2f})"] = PAUSE_S[0] <= po[0] <= PAUSE_S[1]
-            checks[f"pause + outro <= {po[2]:.0f} s ({po[0] + po[1]:.2f})"] = po[0] + po[1] <= po[2] + 1e-6
+            checks[f"pause + outro <= {po[2]:g} s ({po[0] + po[1]:.2f})"] = po[0] + po[1] <= po[2] + 1e-6
     sheet = odir / f"contact{'_preview' if preview else ''}.jpg"
     sh(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-vf", "fps=1/2.5,scale=216:-1,tile=8x4:padding=6:color=white",
         "-frames:v", "1", "-q:v", "3", str(sheet)])
@@ -696,6 +700,7 @@ def scene_plan(pdir, P, sc, fps):
 CAPTION_LIMITS = {"youtube": 5000, "social": 2200}  # YouTube description; Instagram's cap (TikTok allows more)
 # pinned comment limits: YouTube comments 10,000 chars, Instagram 2,200, TikTok 150
 PINNED_LIMITS = {"youtube": 10000, "instagram": 2200, "tiktok": 150}
+SHORT_TITLE_MAX = 45   # founder (2026-12-21): a short title for the Short in every caption; YouTube allows 100, the feed cuts sooner
 
 
 def check_sources(pdir, P, C):
@@ -771,6 +776,13 @@ def caption_v2(pdir, P, C, cited):
     tags = C.get("hashtags", [])
     if len(tags) != 5:                          # founder (2026-12-16): five hashtags per video, no more, no less
         errs.append(f"exactly 5 hashtags per video, found {len(tags)}")
+    # founder (2026-12-21): from EP.003 on, a short title for the Short sits in the caption file, ready to copy
+    title = (C.get("short_title") or "").strip()
+    ep = int(re.sub(r"\D", "", str(P.get("episode", ""))) or 0)
+    if not title and ep >= 3:
+        errs.append('a short title for the Short ("short_title" in the caption block)')
+    if title and (len(title) > SHORT_TITLE_MAX or re.search("[A-Za-z#]", title)):
+        errs.append(f"short_title: at most {SHORT_TITLE_MAX} characters, Arabic only, no hashtags ({len(title)} now)")
     if errs:
         sys.exit("caption: " + "; ".join(errs) + " (founder's fixed prompt and rules)")
     # founder (2026-12-16): the hashtags go inside the caption, after a blank line, so it is copied in one piece
@@ -792,8 +804,11 @@ def caption_v2(pdir, P, C, cited):
     names = {"youtube": "YouTube (مع الروابط)", "instagram": "Instagram وReels (بلا روابط)", "tiktok": "TikTok (حدّ التعليق 150 حرفًا)"}
     md = [f"# الكابشن والتعليق المثبت: {P['title']}", "",
           f"> يُولَّد بالأمر `ahaf.py caption {P['slug']}` من كتلة `caption` في `project.json` ومن `research/sources.md` "
-          "(البرومت الثابت، المخرجات 4–6). لا يُنشر إلا باعتماد المؤسس.", "",
-          f"## كابشن النشر مع الوسوم (لكل المنصات) · سطران ثم الوسوم · {len(post)} حرفًا", "",
+          "(البرومت الثابت، المخرجات 4–6). لا يُنشر إلا باعتماد المؤسس.", ""]
+    if title:
+        md += [f"## عنوان الشورت · {len(title)} حرفًا", "", "يُنسخ في خانة العنوان.", "",
+               "```text", title, "```", ""]
+    md += [f"## كابشن النشر مع الوسوم (لكل المنصات) · سطران ثم الوسوم · {len(post)} حرفًا", "",
           "يُنسخ كما هو في خانة الوصف.", "", "```text", post, "```", "",
           f"الحساب: `{handle}`", ""]
     for k, t in pins.items():
@@ -804,6 +819,8 @@ def caption_v2(pdir, P, C, cited):
         md += ["## تنبيهات الدقة (معلومات مختلف عليها أو غير مؤكدة)", ""] + [f"{i + 1}. {x}" for i, x in enumerate(C["flags"])] + [""]
     (pdir / "publish").mkdir(exist_ok=True)
     (pdir / "publish" / "caption.md").write_text("\n".join(md), encoding="utf-8")
+    if title:
+        print(f"caption: short title ({len(title)} chars): {title}")
     print(f"caption: {len(lines)} lines, {len(cited)} sources, {len(C.get('flags', []))} flags -> {pdir / 'publish' / 'caption.md'}")
 
 

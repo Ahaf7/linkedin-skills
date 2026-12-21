@@ -77,10 +77,14 @@ efficiency always. Every scene earns its place; every extra cost must buy someth
   report: where 3D was used and why, actual render time, shots replaced for the cap.
 - **Licences:** every asset, model, texture and music licensed for commercial use or our own, logged with source and
   licence in `projects/<slug>/assets.md`.
-- **Length** 45-60 s with the outro, about 100-130 narration words. **Outro 5-6 s**, fixed order: a discussion question
-  on the topic, then the logo (official identity, tunnel inside the fa), then ONE follow request; a short gap before it.
-  Visual `closing-question` (from EP.003): narration `<question>؟ ⏸⏸ BRAND.endFollowNarration`, the question in
-  `onscreen[0]` (`\n` between its lines), `captions: false`; copy `projects/subsea-cables` s07 (hold, fade, breath) + s08.
+- **Length** 45-60 s with the outro, about 100-130 narration words. **Outro**, fixed order: a discussion question
+  on the topic, then the logo (official identity, tunnel inside the fa), then **the slogan** «لكلِّ قصةٍ رواية، وهنا
+  ستجدُ رواياتٍ شكّلتْ عالمَنا الحالي.» (founder 2026-12-21: «المفروض يطلع بالخاتمة بعد سؤال النقاش وقبل طلب المتابعة…
+  عادي لو وصل دقيقة كاملة»), then ONE follow request; a short gap before it. About 10-11 s (`qc` limit 11 s), the whole
+  video still at most 60 s. Visual `closing-question` (from EP.003): narration
+  `<question>؟ ⏸⏸ BRAND.endSloganNarration ⏸ BRAND.endFollowNarration` with `"pick": [<q>, 3, 3, 1, <follow>]` (the
+  slogan's takes approved in EP.001), the question in `onscreen[0]` (`\n` between its lines), `captions: false`; copy
+  `projects/subsea-cables` s07 (hold, fade, breath) + s08.
 - **Names:** on screen in Arabic, the English in parentheses at the first appearance only, spoken correctly. **Maps:**
   place names in Arabic, unless the map is an original document shown as it is.
 
@@ -109,7 +113,8 @@ Full text, verbatim, and how each item is applied: `docs/standards.md`. Apply th
   ring → «للقصّةِ عُمقٌ آخر.» → the follow mark (small ⊕ ring, «تابع نَفَق», `@nfqdoc` under it, one light pulse +
   `nfq_tap_d5`). Narration `BRAND.endPhraseNarration ⏸ BRAND.endFollowNarration`, `"lead": 0.35, "hold": 0.6,
   "fade_out": 0.45, "captions": false`. Copy `projects/dammam-7` s11 + s12. `prep`/`qc` check pause and length.
-  No hand, no button shape, no bell, no red. The slogan is in NO outro: official project definition only.
+  No hand, no button shape, no bell, no red. ~~The slogan is in NO outro~~: superseded 2026-12-21, the slogan is back in
+  the outro, after the question and before the follow request (`closing-question`, hybrid section above).
   The 6 s official outro video does not fit the limit: not used in Shorts, never trimmed or edited.
 - **Names: spoken in English, written in Arabic. Never Latin in subtitles, screen text or caption** (founder, four
   times; since 2026-12-18 the English follows in parentheses at the first appearance only, `docs/hybrid-style.md`). A foreign person, company or place, the first time: `NamePlate` (Arabic big, original English small
@@ -147,7 +152,9 @@ Each new video arrives with a five-line brief (topic, angle, facts or sources, a
 - **Picture:** scenes of 3–6 s (a longer narration scene changes shot inside), motion in every scene (push-in, map
   route, counter, size comparison, time shift). Screen text = titles and key numbers only; never the same number or
   fact in narration and on screen together, unless it is the hook. Subtitles stay separate from titles.
-- **Outputs every time:** 1 title (short, a paradox or number, no false hype) · 2 narration with each segment's timing
+- **Outputs every time:** 1 title (short, a paradox or number, no false hype; the Short's title also goes in the
+  caption block as `short_title`, at most 45 characters, Arabic only, and `caption` puts it at the top of
+  `publish/caption.md` ready to copy, founder 2026-12-21; required from EP.003) · 2 narration with each segment's timing
   and word count (`script.md`) · 3 storyboard scene by scene: timing, picture, screen text, camera/animation
   (`storyboard.md`) · 4 post caption, two lines at most, ending on a discussion question · 5 pinned comment with the
   sources · 6 explicit flags of uncertain or disputed facts. 4–6: `caption` block `lines`, `sources`, `flags`,
@@ -183,7 +190,12 @@ Each new video arrives with a five-line brief (topic, angle, facts or sources, a
   1.06), pauses ⏸ 0.28 / ⏸⏸ 0.6. To fit the length, cut words, never speed up (word budget: §Founder's fixed prompt). The voice is narrator_m1 as generated, with no processing:
   the founder heard the PSOLA-deepened version (`voice.timbre`, v5) as robotic and asked for the previous voice back
   (2026-12-16). Do not set `voice.timbre`; a deeper voice must come from the voice itself, never from processing.
-  `voice.py check <slug>` reads the final scene audio back, phrase by phrase. Ta marbuta written with sukun (ةْ) is
+  `voice.py check <slug>` reads the final scene audio back, phrase by phrase. **Founder 2026-12-21: «تدققين على النطق
+  وتصحيحه ونبرة الصوت نفسها ولكن بشكل وثائقي أهدأ».** Every new video: `"voice": {"takes": 4, "tempo": 1.02,
+  "pause": {"⏸": 0.28, "⏸⏸": 0.6}, "sampling": {"temp": 0.6}, "strict": true, "calm": true}` (`docs/voice.md`): the
+  strict ear catches letter slips the main Whisper hides (ظ→ز, ص→س, ق→ء, ج→ش); `build` and `check` print each left as
+  PRON, and none is delivered unfixed (lexicon spelling, else a synonym). Same voice, steadier pitch ONLY: after the A/B
+  the founder said «أريده أثبت طبقة فقط وليس أبطأ وبوقفات أطول», so never slower and never longer pauses for calm. Ta marbuta written with sukun (ةْ) is
   sakin: no audible h, no t (founder, 2026-12-16); `voice.py` handles the spelling and keeps the take with a
   breath-free ending. Link beats as reasoning (فَـ، لكِنَّ، فَكَيْفَ؟، إِذَنْ).
   Keep testing cheap ElevenLabs alternatives; buy nothing unapproved.

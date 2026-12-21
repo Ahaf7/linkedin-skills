@@ -15,7 +15,7 @@ import {easeIn, easeOut, fadeIn, fadeOut, keys, tw} from '../lib/anim';
 import {Svg} from '../library/Stage';
 import {RegionMap, useRegion} from '../library/Maps';
 import {NamePlate} from '../library/NamePlate';
-import {at, SceneProps} from './types';
+import {at, endOf, SceneProps} from './types';
 
 const B = BRAND.color;
 type LonLat = [number, number];
@@ -525,7 +525,9 @@ export const CsWait: React.FC<SceneProps> = (p) => {
 // ------------------------------------------------------------------ s06 the repair ship
 export const CsRepair: React.FC<SceneProps> = (p) => {
   const f = useCurrentFrame();
-  const c0 = at(p, 0), c1 = at(p, 1), c2 = at(p, 2);
+  const c0 = at(p, 0), c1 = at(p, 1);
+  // v2 (2026-12-21) reads «حتّى أعادت سفينة إصلاح أحد الكابلين» as one phrase: the line relights on «أحد الكابلين»
+  const c2 = p.cues.length >= 3 ? at(p, 2) : c1 + Math.round((endOf(p, 1) - c1) * 0.55);
   const fix = tw(f, [c2 + 8, c2 + 30], [0, 1], easeOut);
   return (
     <AbsoluteFill style={{background: '#0C1D24'}}>

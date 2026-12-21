@@ -3,7 +3,8 @@
     $PY tools/voice.py setup                         # model + codec into .cache (once per container)
     $PY tools/voice.py audition <slug>               # first two scenes in every narrator voice -> out/audition/
     $PY tools/voice.py build <slug> [--scene s03]    # narration per scene -> projects/<slug>/audio/vo/*.wav + timeline.json
-    $PY tools/voice.py check <slug>                  # Whisper reads the final (deepened) scene audio back, cue by cue
+    $PY tools/voice.py check <slug>                  # Whisper reads the final scene audio back, cue by cue, plus the
+                                                     # strict ear (letters such as ص ظ ق ج) on every phrase
 
 $PY is the venv made by setup.sh (torch, llama-cpp-python, neucodec, faster-whisper).
 
@@ -15,6 +16,15 @@ How it keeps cost low: every take is cached by its exact inputs, every scene by 
 scene regenerates only that scene. Each phrase (split at the pause marks) gets N takes; Whisper reads every take
 back and the best word match wins. Pronunciation fixes live in lexicon/pronunciation.json (engine spelling only).
 `check` reads the final scene audio back. (voice.timbre deepening exists but is rejected by the founder: unset.)
+
+Founder (2026-12-21): «تدققين على النطق وتصحيحه ونبرة الصوت نفسها ولكن بشكل وثائقي أهدأ». Project "voice" options:
+  "strict": true    a second, diacritic-keeping Whisper (STRICT_REPO, Apache-2.0, a QC ear only) reads every take;
+                    the main Whisper corrects mispronounced letters from context (it hears «الزلام» and writes
+                    «الظلام»), this one does not. A take whose letters slip (ظ→ز, ص→س, ق→ء, ج→ش...) loses, more takes
+                    are made up to MAX_TAKES, and a slip left in every take is printed as PRON for a lexicon fix.
+  "calm": true      among the accurate takes, the one with the steadiest, lowest pitch wins (same voice, calmer
+                    reading; selection only, no processing).
+  "sampling": {..}  overrides SAMPLING (a lower temp reads steadier); part of each take's cache key.
 """
 from __future__ import annotations
 
@@ -50,6 +60,10 @@ SAMPLING = {"temp": 0.75, "top_k": 40, "top_p": 0.9, "repeat_penalty": 1.1}
 GOOD = float(os.environ.get("AHAF_GOOD", "0.9"))
 TAKE_RULES = "sakin-ta-2"  # bump when take selection changes: every scene is re-picked (takes stay cached)
 MAX_TAKES = int(os.environ.get("AHAF_MAX_TAKES", "6"))
+STRICT_REPO = "moatazlumin/Arabic_ASR_whisper_small_with_diacritics"   # Apache-2.0; QC ear only, never in the output
+# letter pairs a narrator can swap (emphatics lost, ق as hamza or k, ج devoiced before ت...); both directions
+SLIP_PAIRS = {frozenset(p) for p in ("صس", "ضد", "طت", "طق", "ظز", "ظذ", "ظض", "قك", "قء", "قغ", "حه", "عء", "خه",
+                                     "خح", "ذز", "ذد", "ثس", "ثت", "جش", "جز", "غخ")}
 
 _HARAKAT = re.compile("[ؐ-ًؚ-ِْ-ٰٟۖ-ۭ]")
 
@@ -279,6 +293,76 @@ def transcribe(x, sr):
     return " ".join(s.text.strip() for s in segs)
 
 
+_STRICT = None
+
+
+def strict_model():
+    global _STRICT
+    if _STRICT is None:
+        os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+        from transformers import WhisperForConditionalGeneration, WhisperProcessor
+        from transformers.utils import logging as tlog
+        tlog.set_verbosity_error()
+        _STRICT = (WhisperProcessor.from_pretrained(STRICT_REPO),
+                   WhisperForConditionalGeneration.from_pretrained(STRICT_REPO).eval())
+    return _STRICT
+
+
+def strict_read(x, sr):
+    """The strict ear: a Whisper fine-tuned on recited Arabic with full diacritics. It writes the letters it hears
+    (it is weak on long vowels, so only consonants are judged, by letter_slips)."""
+    import torch
+    proc, model = strict_model()
+    pad = np.zeros(2400, np.float32)
+    f = proc(np.concatenate([pad, resample(x, sr, 16000), pad]), sampling_rate=16000, return_tensors="pt").input_features
+    with torch.no_grad():
+        ids = model.generate(f, max_new_tokens=160, language="ar", task="transcribe", num_beams=3)
+    return proc.batch_decode(ids, skip_special_tokens=True)[0].strip()
+
+
+def _skel_word(w):
+    w = re.sub("[ةهتن]$", "", w) if len(w) > 2 else w   # pause endings and tanween are judged elsewhere
+    w = re.sub("^(وال|فال|بال|ال)", "", w)               # the article: sun-letter assimilation is no error
+    w = re.sub("^[وف](?=..)", "", w)
+    return re.sub("[اويى]", "", w)                       # long vowels: the strict ear is weak on them
+
+
+def _skel(s):
+    words = re.sub("[^ء-ي ]", " ", _HARAKAT.sub("", s).replace("ّ", "")).split()
+    return words, [_skel_word(re.sub("[أإآؤئ]", "ء", w)) for w in words]
+
+
+def letter_slips(ref, heard):
+    """Consonant swaps between the script and the strict ear, e.g. ['الظلام: ظ→ز']."""
+    words, a = _skel(ref)
+    _, b = _skel(heard)
+    A, B = " ".join(a), " ".join(b)
+    out = []
+    for t, i1, i2, j1, j2 in difflib.SequenceMatcher(None, A, B, autojunk=False).get_opcodes():
+        if t != "replace":
+            continue
+        for k, (x, y) in enumerate(zip(A[i1:i2], B[j1:j2])):
+            if frozenset(x + y) in SLIP_PAIRS:
+                out.append(f"{words[A[:i1 + k].count(' ')]}: {x}→{y}")
+    return out
+
+
+def pitch_stats(x, sr):
+    """Mean pitch (Hz) and its spread (semitones) of a take: the calm choice prefers the steadier, lower reading."""
+    import parselmouth
+    f0 = parselmouth.Sound(x.astype(np.float64), sr).to_pitch(time_step=0.01, pitch_floor=60, pitch_ceiling=300)
+    v = f0.selected_array["frequency"]
+    v = v[v > 0]
+    if len(v) < 5:
+        return {"mean": 0.0, "st_sd": 0.0}
+    st = 12 * np.log2(v / 100.0)
+    return {"mean": round(float(np.median(v)), 1), "st_sd": round(float(np.std(st)), 2)}
+
+
+def calm_cost(f0):
+    return f0["st_sd"] + 12 * np.log2(max(f0["mean"], 60) / 100.0) / 4
+
+
 def decode(codes):
     import torch
     with torch.no_grad():
@@ -294,14 +378,14 @@ def _sha256(p):
 
 
 # ------------------------------------------------------------------ takes
-def _take_path(text, V, seed):
+def _take_path(text, V, seed, S=None):
     key = json.dumps([GGUF, text, V["ref_text"], hashlib.sha1(str(V["ref_codes"]).encode()).hexdigest(), seed,
-                      SAMPLING], ensure_ascii=False)
+                      S or SAMPLING], ensure_ascii=False)
     return TAKES_DIR / f"{hashlib.sha1(key.encode()).hexdigest()[:16]}.json"
 
 
-def generate(text, V, seed, n_chars):
-    p = _take_path(text, V, seed)
+def generate(text, V, seed, n_chars, S=None):
+    p = _take_path(text, V, seed, S)
     if p.exists():
         return json.loads(p.read_text())
     L = llm()
@@ -315,7 +399,7 @@ def generate(text, V, seed, n_chars):
     end = L.tokenize(b"<|TARGET_CODES_END|>", add_bos=False, special=True)[0]
     max_new = int(TOK_PER_S * (n_chars * 0.16 + 2.5))
     ids, t0 = [], time.time()
-    for tid in L.generate(toks, reset=True, **SAMPLING):
+    for tid in L.generate(toks, reset=True, **(S or SAMPLING)):
         if tid == end or len(ids) >= max_new:
             break
         ids.append(tid)
@@ -331,37 +415,55 @@ def take_audio(rec):
     return trim(decode(rec["codes"]), OUT_SR) if len(rec["codes"]) >= 10 else np.zeros(2400, np.float32)
 
 
-def checked(text, plain, V, seed):
-    p = _take_path(text, V, seed)
+def checked(text, plain, V, seed, S=None, opts=None):
+    opts = opts or {}
+    p = _take_path(text, V, seed, S)
     rec = json.loads(p.read_text())
-    if "asr" not in rec:
+    need = ("asr" not in rec) or (opts.get("strict") and "strict" not in rec) or (opts.get("calm") and "f0" not in rec)
+    if need:
         a = take_audio(rec)
-        hyp = transcribe(a, OUT_SR)
-        rec.update(asr=hyp, dur=round(len(a) / OUT_SR, 2))
+        if "asr" not in rec:
+            rec.update(asr=transcribe(a, OUT_SR), dur=round(len(a) / OUT_SR, 2))
+        if opts.get("strict") and "strict" not in rec:
+            rec["strict"] = strict_read(a, OUT_SR)
+        if opts.get("calm") and "f0" not in rec:
+            rec["f0"] = pitch_stats(a, OUT_SR)
         p.write_text(json.dumps(rec, ensure_ascii=False))
     rec["match"] = word_match(plain, rec["asr"])      # re-scored every time: a new asr_alias needs no new ASR pass
+    rec["slips"] = letter_slips(plain, rec["strict"]) if opts.get("strict") else []
     return rec
 
 
-def best_take(ph, V, takes, pin=None):
+def best_take(ph, V, takes, pin=None, S=None, opts=None):
+    opts = opts or {}
     if pin:
-        generate(ph["eng"], V, pin, len(ph["plain"]))
-        r = checked(ph["eng"], ph["plain"], V, pin)
-        return take_audio(r), {"seed": pin, "match": r["match"], "asr": r["asr"], "pinned": True}
+        generate(ph["eng"], V, pin, len(ph["plain"]), S)
+        r = checked(ph["eng"], ph["plain"], V, pin, S, opts)
+        return take_audio(r), {"seed": pin, "match": r["match"], "asr": r["asr"], "pinned": True,
+                               **({"slips": r["slips"], "strict": r["strict"]} if opts.get("strict") else {})}
     n, ta = takes, ends_in_ta(ph["eng"])
     while True:
         for s in range(1, n + 1):                      # all takes first: llama.cpp slows down after Whisper ran
-            generate(ph["eng"], V, s, len(ph["plain"]))
-        recs = [checked(ph["eng"], ph["plain"], V, s) for s in range(1, n + 1)]
+            generate(ph["eng"], V, s, len(ph["plain"]), S)
+        recs = [checked(ph["eng"], ph["plain"], V, s, S, opts) for s in range(1, n + 1)]
         med = float(np.median([r["dur"] for r in recs]))
         breath = [breath_tail(take_audio(r)) if ta else 0 for r in recs]
         score = [r["match"] - max(0.0, abs(np.log(max(r["dur"], .1) / med)) - .2) - (.5 if r["truncated"] else 0)
-                 - .04 * min(b, 8) for r, b in zip(recs, breath)]
+                 - .04 * min(b, 8) - .12 * len(r["slips"]) for r, b in zip(recs, breath)]
         i = int(np.argmax(score))
-        if (recs[i]["match"] >= GOOD and breath[i] <= 2) or n >= MAX_TAKES:
+        if opts.get("calm"):                           # same voice, calmer reading: steadiest, lowest pitch among
+            near = [j for j in range(n) if score[j] >= score[i] - .03 and len(recs[j]["slips"]) <= len(recs[i]["slips"])
+                    and breath[j] <= max(2, breath[i])]  # the takes as accurate as the best one
+            i = min(near, key=lambda j: calm_cost(recs[j]["f0"]))
+        done = recs[i]["match"] >= GOOD and breath[i] <= 2 and not recs[i]["slips"]
+        if done or n >= MAX_TAKES:
             info = {"seed": i + 1, "match": recs[i]["match"], "asr": recs[i]["asr"], "takes": n}
             if ta:
                 info["breath"] = breath[i]
+            if opts.get("strict"):
+                info.update(strict=recs[i]["strict"], slips=recs[i]["slips"])
+            if opts.get("calm"):
+                info["f0"] = recs[i]["f0"]
             return take_audio(recs[i]), info
         n += 1
 
@@ -369,19 +471,23 @@ def best_take(ph, V, takes, pin=None):
 # ------------------------------------------------------------------ scenes
 def scene_audio(sc, cfg, out_dir):
     V = json.loads(VOICES.read_text())[sc.get("voice", cfg["voice"])]
-    pause = cfg.get("pause", {"⏸": 0.26, "⏸⏸": 0.7})
+    pause = sc.get("pause") or cfg.get("pause", {"⏸": 0.26, "⏸⏸": 0.7})   # a scene may tighten its own pauses (outro)
     pins = sc.get("pick") or []
     tempo, tail = float(cfg.get("tempo", 1.0)), float(cfg.get("tail", 0.3))
     timbre = cfg.get("timbre") or {}
+    S = {**SAMPLING, **cfg["sampling"]} if cfg.get("sampling") else None
+    opts = {k: True for k in ("strict", "calm") if cfg.get(k)}
+    extra = {**opts, **({"sampling": S} if S else {}), "rules": "strict-calm-1"} if (opts or S) else None
     key = json.dumps([GGUF, sc.get("voice", cfg["voice"]), sc["narration"], cfg.get("takes", 3), pause, pins,
-                      lexicon(), SAMPLING, GOOD, tempo, tail, TAKE_RULES] + ([timbre] if timbre else []), ensure_ascii=False)
+                      lexicon(), SAMPLING, GOOD, tempo, tail, TAKE_RULES] + ([timbre] if timbre else [])
+                     + ([extra] if extra else []), ensure_ascii=False)
     h = hashlib.sha1(key.encode()).hexdigest()[:12]
     wav, meta_p = out_dir / f"{sc['id']}.wav", out_dir / f"{sc['id']}.json"
     if wav.exists() and meta_p.exists() and json.loads(meta_p.read_text()).get("hash") == h:
         return json.loads(meta_p.read_text())
     pieces, cues, picks, t, level = [np.zeros(int(.08 * SR), np.float32)], [], [], .08, None
     for i, ph in enumerate(phrases(sc["narration"], pause)):
-        a, info = best_take(ph, V, cfg.get("takes", 3), pins[i] if i < len(pins) else None)
+        a, info = best_take(ph, V, cfg.get("takes", 3), pins[i] if i < len(pins) else None, S, opts)
         x = resample(a, OUT_SR)
         rms = float(np.sqrt(np.mean(x ** 2)) + 1e-9)
         level = level or rms
@@ -420,6 +526,9 @@ def build(slug, only=None):
         low = [c for c, k in zip(m["cues"], m["picks"]) if k["match"] < GOOD]
         print(f"{sc['id']}: {m['dur']:.2f}s  min match {min(k['match'] for k in m['picks']):.2f}"
               + (f"  CHECK: {[c['text'] for c in low]}" if low else ""))
+        for c, k in zip(m["cues"], m["picks"]):
+            if k.get("slips"):                         # a letter slip left in every take: fix in the lexicon
+                print(f"  PRON {sc['id']} {', '.join(k['slips'])}  (after {k.get('takes', 'pinned')} takes; strict ear: {k.get('strict', '')})")
         metas.append(m)
     total = sum(m["dur"] for m in metas)
     (pdir / "audio" / "timeline.json").write_text(json.dumps(
@@ -429,21 +538,28 @@ def build(slug, only=None):
 
 
 def check(slug):
-    """Read the FINAL scene audio back (after timbre) cue by cue: flags any phrase Whisper no longer hears well."""
+    """Read the FINAL scene audio back (after timbre) cue by cue: flags any phrase Whisper no longer hears well, and
+    (strict ear) any letter slip such as ظ→ز or ص→س that the main Whisper corrects from context."""
     pdir = STUDIO / "projects" / slug
-    low, n = [], 0
+    low, slips, n = [], [], 0
     for meta_p in sorted((pdir / "audio" / "vo").glob("s*.json")):
         m = json.loads(meta_p.read_text())
         x, sr = read_mono(meta_p.with_suffix(".wav"))
         for c in m["cues"]:
-            hyp = transcribe(x[max(0, int((c["start"] - .15) * sr)):int((c["end"] + .15) * sr)], sr)  # margin: edges cut words
+            seg = x[max(0, int((c["start"] - .15) * sr)):int((c["end"] + .15) * sr)]  # margin: edges cut words
+            hyp = transcribe(seg, sr)
             score = word_match(c["text"], hyp)
             n += 1
             if score < GOOD:
                 low.append((m["id"], c["text"], hyp, round(score, 2)))
+            sl = letter_slips(c["text"], strict_read(seg, sr))
+            if sl:
+                slips.append((m["id"], ", ".join(sl)))
     for r in low:
         print("CHECK", *r)
-    print(f"check: {n - len(low)}/{n} phrases read back at >= {GOOD}")
+    for r in slips:
+        print("PRON", *r)
+    print(f"check: {n - len(low)}/{n} phrases read back at >= {GOOD}; {n - len(slips)}/{n} with no letter slip")
 
 
 def audition(slug):
@@ -465,7 +581,8 @@ def audition(slug):
 
 
 def setup():
-    from huggingface_hub import hf_hub_download
+    os.environ.setdefault("HF_HUB_DISABLE_XET", "1")   # the Xet CAS host is not reachable here; plain LFS is
+    from huggingface_hub import hf_hub_download, snapshot_download
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     for f in (GGUF, "LICENSE"):
         if not (MODEL_DIR / f).exists():
@@ -476,6 +593,7 @@ def setup():
         if _sha256(p) != CODEC_SHA256:
             Path(p).unlink()
             raise SystemExit("NeuCodec weights do not match the official SHA-256; refused")
+    snapshot_download(STRICT_REPO, allow_patterns=["*.json", "*.txt", "model.safetensors"])  # the strict ear
     print("audar ready:", MODEL_DIR)
 
 

@@ -8,4 +8,5 @@ neucodec==0.0.6
 librosa==1.0.1
 faster-whisper==1.2.1
 huggingface_hub
-praat-parselmouth>=0.4   # PSOLA voice deepening (voice.timbre), GPL-3.0, local
+praat-parselmouth>=0.4   # pitch of each take for the calm choice (voice.calm); PSOLA deepening (voice.timbre, unused). GPL-3.0, local
+transformers==5.27.1     # the strict ear (voice.strict): a diacritic-keeping Whisper, Apache-2.0, QC only

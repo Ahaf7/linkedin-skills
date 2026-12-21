@@ -1,0 +1,37 @@
+{
+ "slug": "voice-calm-test",
+ "kind": "test",
+ "title": "تجربة صوت أهدأ ونطق مدقق (المؤسس، 2026-12-21)",
+ "note": "«اتمنى الفيديو الجاي تدققين على النطق وتصحيحه ونبرة الصوت نفسها ولكن بشكل وثائقي أهدأ». A: EP.003 as delivered. B: the same narrator_m1, calm preset + strict ear. Scenes copied from projects/subsea-cables. Founder 2026-12-21 after hearing A/B: «أريده أثبت طبقة فقط وليس أبطأ وبوقفات أطول»: tempo and pauses back to EP.003's (1.02, 0.28/0.6); steadier pitch only.",
+ "voice": {
+  "engine": "audar-flash",
+  "voice": "narrator_m1",
+  "takes": 4,
+  "pause": {
+   "⏸": 0.28,
+   "⏸⏸": 0.6
+  },
+  "tempo": 1.02,
+  "tail": 0.18,
+  "register": "fusha",
+  "sampling": {
+   "temp": 0.6
+  },
+  "strict": true,
+  "calm": true
+ },
+ "scenes": [
+  {
+   "id": "s03",
+   "narration": "طولُها مُجْتَمِعَةً يَلُفُّ الأَرْضَ أَكْثَرَ مِنْ خَمْسٍ وَثَلاثينَ مَرَّةْ… ⏸ وَمُعْظَمُها بِسُمْكِ خُرْطومِ حَديقَةْ."
+  },
+  {
+   "id": "s06",
+   "narration": "وَطالَ الانْتِظارُ أَسابيع… ⏸ حَتّى وَصَلَتْ سَفينَةُ إِصْلاحٍ ⏸ أَعادَتْ أَحَدَ الكابِلَيْن."
+  },
+  {
+   "id": "s07",
+   "narration": "رَسائِلُكَ، ⏸ وَأَمْوالُكَ، ⏸ وَاجْتِماعاتُكَ… ⏸ كُلُّها تَعْبُرُ خُيوطًا في الظَّلام… ⏸ قَدْ تَقْطَعُها مِرْساةٌ واحِدَةْ."
+  }
+ ]
+}
