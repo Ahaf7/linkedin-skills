@@ -79,7 +79,8 @@ efficiency always. Every scene earns its place; every extra cost must buy someth
   licence in `projects/<slug>/assets.md`.
 - **Length** 45-60 s with the outro, about 100-130 narration words. **Outro 5-6 s**, fixed order: a discussion question
   on the topic, then the logo (official identity, tunnel inside the fa), then ONE follow request; a short gap before it.
-  (Engine change pending for the next video: `docs/hybrid-style.md` §2.)
+  Visual `closing-question` (from EP.003): narration `<question>؟ ⏸⏸ BRAND.endFollowNarration`, the question in
+  `onscreen[0]` (`\n` between its lines), `captions: false`; copy `projects/subsea-cables` s07 (hold, fade, breath) + s08.
 - **Names:** on screen in Arabic, the English in parentheses at the first appearance only, spoken correctly. **Maps:**
   place names in Arabic, unless the map is an original document shown as it is.
 

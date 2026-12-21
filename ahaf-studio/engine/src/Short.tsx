@@ -9,9 +9,11 @@ import {SizeCompare, GlobeNetwork, Cta, Outro} from './scenes/Story3';
 import {CanalHook, ShipGrowth, ChokepointMap, CanalGrounding, SupplyDomino, ParadoxFunnel, CtaQuestion} from './scenes/Ep001';
 import {D7Hook, D7Map, D7Layers, D7Office, D7Guide, D7GuideClose, D7Geologist, D7Strike, D7Valve, D7Legacy, D7Question} from './scenes/Ep002';
 import {EgGrounding3D} from './scenes/Plate3D';
+import {CsAnchor, CsHook, CsLength, CsMatsu, CsRepair, CsWait, CsWorld} from './scenes/Ep003';
 import {EgDelayDiagram, EgGrounding3DV2} from './scenes/TypeTest';
 import {ClosingFollow} from './library/ClosingFollow';
 import {ClosingShort} from './library/ClosingShort';
+import {ClosingQuestion} from './library/ClosingQuestion';
 import {EngageCta} from './library/Engage';
 import {Closing} from './library/Closing';
 import type {SceneProps} from './scenes/types';
@@ -44,6 +46,7 @@ export const REGISTRY: Record<string, React.FC<SceneProps>> = {
   closing: Closing,
   'closing-follow': ClosingFollow,
   'closing-short': ClosingShort,
+  'closing-question': ClosingQuestion, // outro from EP.003: question -> logo -> follow
   'd7-hook': D7Hook,
   'd7-map': D7Map,
   'd7-layers': D7Layers,
@@ -55,6 +58,13 @@ export const REGISTRY: Record<string, React.FC<SceneProps>> = {
   'd7-guide': D7Guide,
   'd7-guide-close': D7GuideClose,
   'd7-question': D7Question,
+  'cs-hook': CsHook, // EP.003 subsea cables
+  'cs-world': CsWorld,
+  'cs-length': CsLength,
+  'cs-matsu': CsMatsu,
+  'cs-wait': CsWait,
+  'cs-repair': CsRepair,
+  'cs-anchor': CsAnchor,
 };
 
 export type RenderScene = {
@@ -77,7 +87,7 @@ export const SceneView: React.FC<{s: RenderScene; brand?: Brand}> = ({s, brand})
   if (!Comp) throw new Error(`Unknown visual type "${s.visual}" in scene ${s.id}`);
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <Grade dur={s.dur} drift={!s.plate && !['outro', 'closing', 'closing-follow', 'closing-short'].includes(s.visual)}>
+      <Grade dur={s.dur} drift={!s.plate && !['outro', 'closing', 'closing-follow', 'closing-short', 'closing-question'].includes(s.visual)}>
         <Comp cues={s.cues} dur={s.dur} onscreen={s.onscreen} brand={brand} plate={s.plate} fromStill={s.fromStill} />
       </Grade>
       {s.watermark && <Watermark dark={s.darkMark} logo={brand?.logo} />}

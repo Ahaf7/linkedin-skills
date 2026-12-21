@@ -77,6 +77,13 @@
    "voice": "",
    "original": "Standard Oil Company of California (SOCAL); its subsidiary CASOC held the concession",
    "note": "screen only (EP.002 v3), the narration says «شركة أمريكية»"
+  },
+  {
+   "screen": "Matsu",
+   "voice": "Matsu",
+   "original": "Matsu Islands (Lienchiang County, Taiwan)",
+   "note": "MAHT-soo. Spoken in English (Latin in the narration only), written in Arabic «ماتسو» / «جزر ماتسو»; the Latin only in the NamePlate's small line at first presentation",
+   "screen_ar": "جزر ماتسو"
   }
  ],
  "subtitle": {
@@ -85,7 +92,8 @@
   "Steineke": "ستاينكي",
   "San Francisco": "سان فرانسيسكو",
   "D.G. Scofield": "دي. جي. سكوفيلد",
-  "Ever Given": "إيفر غيفن"
+  "Ever Given": "إيفر غيفن",
+  "Matsu": "ماتسو"
  },
  "engine": {
   "ذلِك": "ذالِك",
@@ -124,6 +132,9 @@
   "re:رم[سثت]ان": "رمثان",
   "re:خمي?س ?بن": "خميس بن",
   "re:[اإ]?ستا?ي?نِ?[كج]ي?": "Steineke",
-  "سؤل": "سئل"
+  "سؤل": "سئل",
+  "متسو": "ماتسو",
+  "ماتزو": "ماتسو",
+  "ماتشو": "ماتسو"
  }
 }

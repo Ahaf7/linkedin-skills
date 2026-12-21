@@ -77,18 +77,23 @@ def brand_cta():
 # brand closings: no watermark, no default captions, designed fades to black. `closing-short` is the outro of every
 # video from EP.002 v3 (founder standards, 2026-12-16, docs/standards.md): «للقصّةِ عُمقٌ آخر.» + the follow mark,
 # at most 5 s with the pause before it. `closing-follow` (EP.002 v1-v2) and `closing` (EP.001) are superseded.
-CLOSING = ("closing", "outro", "closing-follow", "closing-short")
-END_VISUALS = ("closing", "closing-follow", "closing-short")  # the story bed stops at the first of these
-OUTRO_MAX_S = 5.0          # founder: the outro, with the transition and the follow request, 4-5 s at most
+# `closing-question` is the outro from EP.003 (founder's hybrid directive, 2026-12-18, docs/hybrid-style.md §2):
+# the video's discussion question, then the logo, then ONE follow request, 5-6 s with the short pause before it.
+CLOSING = ("closing", "outro", "closing-follow", "closing-short", "closing-question")
+END_VISUALS = ("closing", "closing-follow", "closing-short", "closing-question")  # the story bed stops at the first
+OUTRO_MAX = {"closing-short": 5.0,     # founder standards 2026-12-16: 4-5 s at most with the pause
+             "closing-question": 6.0}  # hybrid directive 2026-12-18: 5-6 s
 PAUSE_S = (0.4, 0.7)       # founder: a deliberate pause between the story's end and the outro
 
 
 def outro_check(P, scenes, fps):
     """Founder standards (2026-12-16): the story ends with a deliberate 0.4-0.7 s pause (the last story scene's `hold`,
-    dimmed by its `fade_out`), then the outro: pause + outro scene <= 5 s. Returns (pause_s, outro_s) or None."""
-    k = next((i for i, s in enumerate(P["scenes"]) if s["visual"] == "closing-short"), None)
+    dimmed by its `fade_out`), then the outro: pause + outro scene <= 5 s (closing-short) or 6 s (closing-question).
+    Returns (pause_s, outro_s, limit_s) or None."""
+    k = next((i for i, s in enumerate(P["scenes"]) if s["visual"] in OUTRO_MAX), None)
     if k is None or k == 0:
         return None
+    OUTRO_MAX_S = OUTRO_MAX[P["scenes"][k]["visual"]]
     pause = float(P["scenes"][k - 1].get("hold", 0))
     outro = scenes[k]["dur"] / fps
     ok_p, ok_o = PAUSE_S[0] <= pause <= PAUSE_S[1], pause + outro <= OUTRO_MAX_S + 1e-6
@@ -97,7 +102,7 @@ def outro_check(P, scenes, fps):
               f"(`hold` of {P['scenes'][k - 1]['id']}, with `fade_out` and nfq_breath)")
     if not ok_o:
         print(f"prep: WARNING pause + outro = {pause + outro:.2f}s, the founder's limit is {OUTRO_MAX_S:.0f} s: shorten the outro's lead/hold")
-    return pause, outro
+    return pause, outro, OUTRO_MAX_S
 
 
 LEXICON = STUDIO / "lexicon" / "pronunciation.json"
@@ -246,6 +251,12 @@ def prep(slug):
         if s["visual"] == "closing-short" and s["narration"] != f"{b['endPhraseNarration']} ⏸ {b['endFollowNarration']}":
             print(f"prep: WARNING {s['id']} the short outro says exactly: {b['endPhraseNarration']} ⏸ {b['endFollowNarration']} "
                   "(founder standards, docs/standards.md)")
+        if s["visual"] == "closing-question":         # <the video's question>؟ ⏸⏸ <one request>
+            tail = f" ⏸⏸ {b['endFollowNarration']}"
+            if not s["narration"].endswith(tail) or not s["narration"][:-len(tail)].strip().endswith("؟"):
+                print(f"prep: WARNING {s['id']} the outro must be <question>؟{tail} (hybrid directive §2)")
+            if len(s.get("onscreen") or []) < 1:
+                print(f"prep: WARNING {s['id']} closing-question needs the question in onscreen[0] (\\n between its two lines)")
         if s["visual"] == "closing-follow":           # <the video's question> ⏸⏸ <slogan> ⏸ <one request>
             tail = f" ⏸⏸ {b['endSloganNarration']} ⏸ {b['endFollowNarration']}"
             if not s["narration"].endswith(tail) or not s["narration"][:-len(tail)].strip().endswith("؟"):
@@ -582,11 +593,11 @@ def qc(slug, preview=False):
         "loudness -14 +-1 LUFS": abs(I - P["audio"]["lufs"]) <= 1.0, "true peak <= -1.0 dBTP": TP <= -1.0,
         "no black gaps": not blacks, "no silences > 1.2 s": not silences,
     }
-    if rj.exists() and any(s["visual"] == "closing-short" for s in R["scenes"]):
+    if rj.exists() and any(s["visual"] in OUTRO_MAX for s in R["scenes"]):
         po = outro_check(P, R["scenes"], R["fps"])
         if po:
             checks[f"story-end pause {PAUSE_S[0]}-{PAUSE_S[1]} s ({po[0]:.2f})"] = PAUSE_S[0] <= po[0] <= PAUSE_S[1]
-            checks[f"pause + outro <= {OUTRO_MAX_S:.0f} s ({po[0] + po[1]:.2f})"] = po[0] + po[1] <= OUTRO_MAX_S + 1e-6
+            checks[f"pause + outro <= {po[2]:.0f} s ({po[0] + po[1]:.2f})"] = po[0] + po[1] <= po[2] + 1e-6
     sheet = odir / f"contact{'_preview' if preview else ''}.jpg"
     sh(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-vf", "fps=1/2.5,scale=216:-1,tile=8x4:padding=6:color=white",
         "-frames:v", "1", "-q:v", "3", str(sheet)])

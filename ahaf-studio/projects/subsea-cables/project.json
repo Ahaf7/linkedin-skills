@@ -1,0 +1,634 @@
+{
+ "slug": "subsea-cables",
+ "kind": "short",
+ "episode": "EP.003",
+ "format": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30
+ },
+ "title": "99% من الإنترنت بين القارّات… تحت البحر!",
+ "brief": "brief.md",
+ "dialect": "Fusha (narration); non-Arabic names in English (Latin letters)",
+ "voice": {
+  "engine": "audar-flash",
+  "voice": "narrator_m1",
+  "takes": 3,
+  "pause": {
+   "⏸": 0.28,
+   "⏸⏸": 0.6
+  },
+  "tempo": 1.02,
+  "tail": 0.18,
+  "register": "fusha"
+ },
+ "audio": {
+  "lufs": -14,
+  "tp": -1.5,
+  "bed": "nfq_underscore",
+  "bed_db": -31,
+  "sfx_db": -20
+ },
+ "caption_style": "v2",
+ "cover": {
+  "visual": "cs-hook",
+  "text": "الإنترنت تحت البحر"
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "role": "hook",
+   "visual": "cs-hook",
+   "narration": "إِنْتَرْنِتُكَ لا يَأْتي مِنَ السَّماء… ⏸ بَلْ مِنْ قاعِ البَحْر.",
+   "onscreen": [
+    {
+     "text": "من أين يأتي إنترنتُك؟",
+     "cue": 0,
+     "note": "hook as text in the first 3 s"
+    }
+   ],
+   "caption_gold": [
+    "قاع البحر"
+   ],
+   "sfx": [
+    {
+     "name": "nfq_tap_d5",
+     "cue": 0,
+     "off": 0,
+     "db": -18
+    },
+    {
+     "name": "impact_soft",
+     "cue": 0,
+     "off": 0,
+     "db": -24
+    },
+    {
+     "name": "whoosh",
+     "cue": 1,
+     "off": -0.25,
+     "db": -20
+    },
+    {
+     "name": "sea_far",
+     "cue": 1,
+     "off": 0,
+     "len": "scene",
+     "db": -28
+    }
+   ],
+   "transition": "match cut: the phone screen's light becomes the sea surface, then a dive",
+   "sources": [
+    "S1",
+    "S3"
+   ],
+   "animation": "a phone in the dark lights up with a notification; the hook question above it; on «بل من قاع البحر» the camera pushes into the screen light, which becomes the sea surface seen from below, and dives past light rays and drifting particles to a glowing cable on the dark seabed, light pulses running along it",
+   "plan": {
+    "goal": "stop the scroll: a phone lights up, the question as text, then a fast dive to the cable",
+    "technique": "2.5D",
+    "why": "layered depth (surface light, particles, seabed, cable) carries the dive; 3D failed the four questions: 2.5D tells the same, at a fraction of the render time",
+    "transition": "match cut screen light to sea surface",
+    "lighter": "2D push-in on the cable"
+   }
+  },
+  {
+   "id": "s02",
+   "role": "scale",
+   "visual": "cs-world",
+   "narration": "فَكُلُّ رِسالَةٍ تَقْريبًا إِلى قارَّةٍ أُخْرى… ⏸ تَعْبُرُ كابِلًا في قاعِ المُحيط.",
+   "onscreen": [
+    {
+     "text": "+99%",
+     "cue": 0
+    },
+    {
+     "text": "من البيانات بين القارّات",
+     "cue": 0
+    },
+    {
+     "text": "تقدير · حسب الاتحاد الدولي للاتصالات",
+     "cue": 1,
+     "note": "1 s after the subtitle, smaller"
+    },
+    {
+     "text": "المسارات تقريبية"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "swish",
+     "cue": 0,
+     "off": -0.15,
+     "db": -22
+    },
+    {
+     "name": "pop",
+     "cue": 0,
+     "off": 0.6,
+     "db": -24
+    },
+    {
+     "name": "riser",
+     "cue": 1,
+     "off": -0.4,
+     "db": -28
+    }
+   ],
+   "transition": "from the seabed up to the globe (scale jump)",
+   "sources": [
+    "S1",
+    "S3",
+    "S4"
+   ],
+   "animation": "a dark globe turns slowly; indicative cable routes draw themselves across the oceans and light pulses run along them; «+99%» counts up with «من البيانات بين القارّات» under it; a small satellite fades at the top",
+   "plan": {
+    "goal": "show where the data really travels: lines under every ocean, the 99% estimate",
+    "technique": "2D",
+    "why": "a map with routes and a number reads best flat",
+    "transition": "seabed to globe",
+    "lighter": "already the lightest"
+   }
+  },
+  {
+   "id": "s03",
+   "role": "facts",
+   "visual": "cs-length",
+   "narration": "طولُها مُجْتَمِعَةً يَلُفُّ الأَرْضَ أَكْثَرَ مِنْ خَمْسٍ وَثَلاثينَ مَرَّةْ… ⏸ وَمُعْظَمُها بِسُمْكِ خُرْطومِ حَديقَةْ.",
+   "onscreen": [
+    {
+     "text": "+1.5 مليون كم",
+     "cue": 0
+    },
+    {
+     "text": "كابلات في الخدمة · مطلع 2026",
+     "cue": 0
+    },
+    {
+     "text": "نحو 17–20 مم",
+     "cue": 1
+    },
+    {
+     "text": "في أعماق المحيط · حسب لجنة حماية الكابلات",
+     "cue": 1
+    }
+   ],
+   "caption_gold": [
+    "خرطوم حديقة"
+   ],
+   "sfx": [
+    {
+     "name": "tick",
+     "cue": 0,
+     "off": 0.2,
+     "db": -26
+    },
+    {
+     "name": "whip",
+     "cue": 0,
+     "off": 1.2,
+     "db": -28
+    },
+    {
+     "name": "swish",
+     "cue": 1,
+     "off": -0.2,
+     "db": -22
+    },
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 0.5,
+     "db": -24
+    }
+   ],
+   "transition": "globe pulls away, cut to the cable section beside a garden hose",
+   "sources": [
+    "S2",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "animation": "one glowing thread winds round the globe again and again while «+1.5 مليون كم» counts up; then the cable in cross-section (dark sheath, steel wires, a core of hair-thin fibres) beside a garden hose at the same scale, «نحو 17–20 مم»",
+   "plan": {
+    "goal": "two facts: huge length, tiny thickness",
+    "technique": "2D",
+    "why": "a size comparison is a diagram",
+    "transition": "globe to cross-section match on the circle",
+    "lighter": "already the lightest"
+   }
+  },
+  {
+   "id": "s04",
+   "role": "story",
+   "visual": "cs-matsu",
+   "narration": "في جُزُرِ Matsu قُرْبَ تايْوان، ⏸ قَطَعَتْ سَفينَةُ صَيْدٍ أَحَدَ كابِلَيْها… ⏸ وَبَعْدَ سِتَّةِ أَيّام، ⏸ قَطَعَتْ سَفينَةُ شَحْنٍ الآخَر.",
+   "onscreen": [
+    {
+     "text": "جزر ماتسو",
+     "note": "NamePlate, English under it at first appearance: Matsu Islands"
+    },
+    {
+     "text": "تايوان"
+    },
+    {
+     "text": "الصين"
+    },
+    {
+     "text": "2 فبراير 2023",
+     "cue": 1
+    },
+    {
+     "text": "8 فبراير 2023",
+     "cue": 3
+    },
+    {
+     "text": "المسارات تقريبية"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "cue": 0,
+     "off": -0.2,
+     "db": -22
+    },
+    {
+     "name": "stamp",
+     "cue": 1,
+     "off": 0.1,
+     "db": -24
+    },
+    {
+     "name": "impact_soft",
+     "cue": 1,
+     "off": 1.3,
+     "db": -21
+    },
+    {
+     "name": "stamp",
+     "cue": 3,
+     "off": 0.0,
+     "db": -24
+    },
+    {
+     "name": "horn",
+     "cue": 3,
+     "off": 0.2,
+     "db": -30
+    },
+    {
+     "name": "impact_soft",
+     "cue": 3,
+     "off": 1.2,
+     "db": -20
+    }
+   ],
+   "transition": "globe zooms into the Taiwan Strait",
+   "sources": [
+    "S8",
+    "S10",
+    "S12"
+   ],
+   "animation": "map of the Taiwan Strait (Arabic names): two glowing cables from Taiwan to the Matsu islands; date stamp 2 Feb 2023, a fishing boat crosses the first line and it breaks; date stamp 8 Feb, a cargo ship crosses the second and it breaks; the islands' lights dim",
+   "plan": {
+    "goal": "the event, beat by beat: two cuts, six days apart",
+    "technique": "2D",
+    "why": "geography and order of events read best on a map",
+    "transition": "zoom from the globe",
+    "lighter": "already the lightest"
+   }
+  },
+  {
+   "id": "s05",
+   "role": "impact",
+   "visual": "cs-wait",
+   "narration": "فَصارَتِ الرِّسالَةُ تَسْتَغْرِقُ حَتّى عِشْرينَ دَقيقَةْ… ⏸ وَتَجَمَّعَ النّاسُ لَيْلًا أَمامَ مَكْتَبِ الاتِّصالاتِ ⏸ لِيَلْتَقِطوا شَبَكَتَه.",
+   "onscreen": [
+    {
+     "text": "جارٍ الإرسال…",
+     "cue": 0
+    }
+   ],
+   "caption_gold": [
+    "20 دقيقة"
+   ],
+   "sfx": [
+    {
+     "name": "clock",
+     "cue": 0,
+     "off": 0,
+     "len": "scene",
+     "db": -30
+    },
+    {
+     "name": "night_wind",
+     "cue": 1,
+     "off": -0.3,
+     "len": "scene",
+     "db": -30
+    },
+    {
+     "name": "crickets",
+     "cue": 1,
+     "off": 0,
+     "len": "scene",
+     "db": -34
+    }
+   ],
+   "transition": "from the dark map into a phone screen, then pull back into the night street",
+   "sources": [
+    "S11",
+    "S12"
+   ],
+   "animation": "close on a phone: a text message stuck on «جارٍ الإرسال…», the progress bar barely moves, a clock hand sweeps; pull back to a night street on the island: a lit telecom office doorway with a Wi-Fi sign, dozens of phone screens glowing in the dark in front of it",
+   "plan": {
+    "goal": "what a cut feels like for people",
+    "technique": "2.5D",
+    "why": "a night scene in layers (street, doorway light, phone glows) gives depth without drawing faces",
+    "transition": "map to phone screen to street (pull back)",
+    "lighter": "2D phone close-up only"
+   }
+  },
+  {
+   "id": "s06",
+   "role": "repair",
+   "visual": "cs-repair",
+   "narration": "وَطالَ الانْتِظارُ أَسابيع… ⏸ حَتّى وَصَلَتْ سَفينَةُ إِصْلاحٍ ⏸ أَعادَتْ أَحَدَ الكابِلَيْن.",
+   "onscreen": [
+    {
+     "text": "نحو 50 يومًا",
+     "cue": 0
+    },
+    {
+     "text": "31 مارس 2023",
+     "cue": 2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "tick",
+     "cue": 0,
+     "off": 0.1,
+     "db": -26
+    },
+    {
+     "name": "horn",
+     "cue": 1,
+     "off": 0.2,
+     "db": -27
+    },
+    {
+     "name": "nfq_glint",
+     "cue": 2,
+     "off": 0.4,
+     "db": -20
+    }
+   ],
+   "transition": "back to the map, at night",
+   "sources": [
+    "S10",
+    "S11",
+    "S12"
+   ],
+   "animation": "the Matsu map at night: a day counter runs to «نحو 50 يومًا»; a cable ship sails in from the north, stops over the first break, the line re-lights from Taiwan to Matsu and the islands' lights come back; date stamp 31 March 2023",
+   "plan": {
+    "goal": "the wait and the people who fixed it",
+    "technique": "2D",
+    "why": "same map as s04, now with a counter and the ship",
+    "transition": "pull back from the street to the map",
+    "lighter": "already the lightest"
+   }
+  },
+  {
+   "id": "s07",
+   "role": "today",
+   "visual": "cs-anchor",
+   "narration": "رَسائِلُكَ، ⏸ وَأَمْوالُكَ، ⏸ وَاجْتِماعاتُكَ… ⏸ كُلُّها تَعْبُرُ خُيوطًا في الظَّلام… ⏸ قَدْ تَقْطَعُها مِرْساةٌ واحِدَةْ.",
+   "onscreen": [
+    {
+     "text": "150–200 عطل كل عام",
+     "cue": 3
+    },
+    {
+     "text": "أغلبها من الصيد ومراسي السفن",
+     "cue": 3
+    },
+    {
+     "text": "حسب الاتحاد الدولي للاتصالات ولجنة حماية الكابلات",
+     "cue": 4,
+     "note": "1 s after the subtitle, smaller"
+    }
+   ],
+   "caption_gold": [
+    "مرساة واحدة"
+   ],
+   "sfx": [
+    {
+     "name": "sea_far",
+     "cue": 0,
+     "off": 0,
+     "len": "scene",
+     "db": -28
+    },
+    {
+     "name": "pop",
+     "cue": 0,
+     "off": 0.1,
+     "db": -26
+    },
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 0.1,
+     "db": -26
+    },
+    {
+     "name": "pop",
+     "cue": 2,
+     "off": 0.1,
+     "db": -26
+    },
+    {
+     "name": "clank",
+     "cue": 4,
+     "off": -0.2,
+     "db": -22
+    },
+    {
+     "name": "impact_soft",
+     "cue": 4,
+     "off": 0.9,
+     "db": -19
+    },
+    {
+     "name": "nfq_breath",
+     "cue": 4,
+     "off": "end0.4",
+     "db": -24
+    }
+   ],
+   "hold": 0.5,
+   "fade_out": 0.5,
+   "transition": "held pause 0.6 s, dip to black 0.5 s, sound fades: the story ends, then the outro",
+   "sources": [
+    "S3",
+    "S4",
+    "S6"
+   ],
+   "animation": "back on the dark seabed: the glowing cable, and along it small lights shaped as a message, a coin, a video call; then an anchor and its chain drop from above into the sand beside the cable, a puff of sand, the cable's light flickers",
+   "plan": {
+    "goal": "link to the viewer today, end on the fragility",
+    "technique": "2.5D",
+    "why": "same seabed layers as the hook (one visual world), the anchor drop gives the last beat weight",
+    "transition": "dip to black into the outro",
+    "lighter": "2D seabed line"
+   }
+  },
+  {
+   "id": "s08",
+   "role": "outro",
+   "visual": "closing-question",
+   "narration": "فَماذا لَوِ انْقَطَعَ الإِنْتَرْنِتُ أُسْبوعًا كامِلًا؟ ⏸⏸ تابِعْ نَفَقْ.",
+   "onscreen": [
+    {
+     "text": "فماذا لو انقطع الإنترنت\nأسبوعًا كاملًا؟",
+     "cue": 0
+    }
+   ],
+   "sfx": [
+    {
+     "name": "nfq_closing_bed",
+     "anchor": "scene",
+     "off": 0,
+     "len": "exact",
+     "db": -24
+    },
+    {
+     "name": "nfq_glint",
+     "cue": 1,
+     "off": -0.75,
+     "db": -16
+    },
+    {
+     "name": "nfq_tap_d5",
+     "cue": 1,
+     "off": 0.45,
+     "db": -17
+    }
+   ],
+   "lead": 0.25,
+   "hold": 0.4,
+   "fade_out": 0.45,
+   "captions": false,
+   "transition": "none",
+   "sources": [],
+   "animation": "hybrid outro (2026-12-18): the discussion question in two lines; in the pause the point of light opens into the official identity image (unmodified) in a bronze ring; then the follow mark with the handle; fade to black",
+   "plan": {
+    "goal": "question, logo, one follow request in 5-6 s",
+    "technique": "2D",
+    "why": "brand outro",
+    "transition": "fade to black",
+    "lighter": "already the lightest"
+   }
+  }
+ ],
+ "caption": {
+  "lines": [
+   "أكثر من 99% من البيانات بين القارّات تعبر كابلات في قاع البحر، معظمها بسُمك خرطوم حديقة. وفي فبراير 2023 قطعت سفينتان كابلَي جزر ماتسو قرب تايوان، فعاش سكانها نحو 50 يومًا بإنترنت شحيح حتى أصلحت سفينةٌ أحدهما.",
+   "فماذا لو انقطع الإنترنت عنك أسبوعًا كاملًا؟"
+  ],
+  "pinned_intro": "مصادر الحلقة:",
+  "sources": [
+   {
+    "id": "S1",
+    "name": "TeleGeography: «Do Submarine Cables Account For Over 99% of Intercontinental Data Traffic?» (2023)",
+    "short": "TeleGeography",
+    "url": "https://resources.telegeography.com/2023-mythbusting-part-3"
+   },
+   {
+    "id": "S2",
+    "name": "TeleGeography: Submarine Cable FAQs (2026)",
+    "short": "TeleGeography",
+    "url": "https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions"
+   },
+   {
+    "id": "S3",
+    "name": "الاتحاد الدولي للاتصالات: بيان قمة أبوجا لمرونة الكابلات البحرية (2025)",
+    "short": "ITU",
+    "url": "https://www.itu.int/en/mediacentre/Pages/PR-2025-02-27-submarine-cables-summit-nigeria.aspx"
+   },
+   {
+    "id": "S4",
+    "name": "الاتحاد الدولي للاتصالات: بيان قمة بورتو ومقال ITU Hub (2026)",
+    "short": "ITU",
+    "url": [
+     "https://www.itu.int/en/mediacentre/Pages/PR-2026-02-03-Porto-Submarine-Cable-Resilience-Summit.aspx",
+     "https://www.itu.int/hub/2026/02/the-world-is-coming-together-to-strengthen-submarine-cable-resilience/"
+    ]
+   },
+   {
+    "id": "S6",
+    "name": "اللجنة الدولية لحماية الكابلات (ICPC): الأسئلة الشائعة",
+    "short": "ICPC",
+    "url": "https://www.iscpc.org/news/media-enquiries/"
+   },
+   {
+    "id": "S7",
+    "name": "ICPC وUNEP-WCMC: «Submarine cables and the oceans: connecting the world»",
+    "short": "ICPC",
+    "url": "https://www.iscpc.org/documents/?id=132"
+   },
+   {
+    "id": "S8",
+    "name": "AP عبر PBS NewsHour: «Taiwan blames Chinese ships for cut internet cables» (2023)",
+    "short": "AP",
+    "url": "https://www.pbs.org/newshour/world/taiwan-blames-chinese-ships-for-cut-internet-cables"
+   },
+   {
+    "id": "S10",
+    "name": "Focus Taiwan (CNA): تأكيد قطع الكابلين (16 فبراير 2023) وإصلاح أحدهما (31 مارس 2023)",
+    "short": "Focus Taiwan",
+    "url": [
+     "https://focustaiwan.tw/society/202302160022",
+     "https://focustaiwan.tw/sci-tech/202303310020"
+    ]
+   },
+   {
+    "id": "S11",
+    "name": "Taipei Times: تغطية انقطاع ماتسو (فبراير–أبريل 2023)",
+    "short": "Taipei Times",
+    "url": [
+     "https://www.taipeitimes.com/News/taiwan/archives/2023/02/17/2003794526",
+     "https://www.taipeitimes.com/News/taiwan/archives/2023/03/08/2003795708"
+    ]
+   },
+   {
+    "id": "S12",
+    "name": "The Diplomat: «After Chinese Vessels Cut Matsu Internet Cables…» (أبريل 2023)",
+    "short": "The Diplomat",
+    "url": "https://thediplomat.com/2023/04/after-chinese-vessels-cut-matsu-internet-cables-taiwan-shows-its-communications-resilience/"
+   }
+  ],
+  "flags": [
+   "نسبة 99%: تقدير متداول تؤكده TeleGeography والاتحاد الدولي للاتصالات، لكن TeleGeography نفسها تقول إن الحساب الدقيق غير ممكن دون بيانات حركة الأقمار الصناعية بين القارّات. وهي عن البيانات بين القارّات، لا عن كل الإنترنت.",
+   "طول الكابلات: أكثر من 1.5 مليون كم في الخدمة عند TeleGeography (مطلع 2026)، وأكثر من 1.7 مليون عند الاتحاد الدولي للاتصالات، ونحو 1.8 مليون عند ICPC، و1.4 مليون في تقرير الاتصال العالمي 2025 للاتحاد.",
+   "«تلفّ الأرض أكثر من 35 مرة»: حسابنا: 1.5 مليون كم ÷ 40,075 كم (محيط الأرض عند خط الاستواء) ≈ 37 مرة.",
+   "سُمك الكابل: «بعرض خرطوم حديقة» عند TeleGeography، ونحو 17–20 مم في الأعماق وحتى 50 مم مدرّعًا قرب الشاطئ عند ICPC.",
+   "قطع كابلي ماتسو: نسبته هيئة الاتصالات الوطنية في تايوان إلى سفينتين صينيتين، سفينة صيد ثم سفينة شحن، ولم يثبت أنه متعمّد.",
+   "مدة الانقطاع: نحو 50 يومًا حتى أُصلح أول الكابلين في 31 مارس 2023، والآخر بعده.",
+   "مدة إرسال الرسالة: 15–20 دقيقة في Taipei Times وThe Diplomat. لم نجد في ما قرأناه أنها بلغت «ساعات».",
+   "عدد سكان ماتسو: نحو 14 ألفًا عند AP، ونحو 12 ألفًا عند Foreign Policy، فلم نذكر رقمًا.",
+   "مسارات الكابلات على الخرائط تقريبية."
+  ],
+  "pinned_flags": [
+   "نسبة 99% تقدير، وهي عن البيانات بين القارّات لا عن كل الإنترنت. وقطع كابلي ماتسو نُسب إلى سفينتين دون إثبات التعمّد."
+  ],
+  "hashtags": [
+   "#نفق",
+   "#كابلات_بحرية",
+   "#الإنترنت",
+   "#تايوان",
+   "#معلومة_تقنية"
+  ]
+ }
+}

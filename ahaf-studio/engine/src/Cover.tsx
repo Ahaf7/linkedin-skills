@@ -9,6 +9,8 @@ import {ShipModern} from './library/Vehicles';
 import {CAST, Figure, POSES} from './library/Figure';
 import {CanalTop, EverGivenTop, ExcavatorTop} from './library/Canal';
 import {Derrick1938, DesertGround, DesertSky} from './library/Oil';
+import {Deep} from './scenes/Ep003';
+import {TITLE2} from './theme';
 
 const Badge: React.FC<{logo?: string}> = ({logo}) => (logo ? (
   <Img src={staticFile(logo)} style={{position: 'absolute', left: 70, top: 80, width: 150, height: 150, borderRadius: '50%',
@@ -57,7 +59,20 @@ const DammamCover: React.FC<{logo?: string}> = ({logo}) => (
   </AbsoluteFill>
 );
 
-export const Cover: React.FC<{slug: string; logo?: string; variant?: string}> = ({logo, variant}) => variant === 'ever-given' ? <EverGivenCover logo={logo} /> : variant === 'd7-strike' ? <DammamCover logo={logo} /> : (
+/** EP.003 cover (brief: «الإنترنت تحت البحر» with a glowing cable in the dark): one focal point, the cable on the seabed. */
+const SubseaCover: React.FC<{logo?: string}> = ({logo}) => (
+  <AbsoluteFill style={{background: '#02080B'}}>
+    <Deep f={48} k={1} push={0.6} />
+    <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(2,6,8,0.7) 0%, rgba(2,6,8,0.3) 30%, rgba(2,6,8,0) 46%)'}} />
+    <div style={{position: 'absolute', top: 300, left: 70, right: 150, textAlign: 'center', direction: 'rtl'}}>
+      <div style={{...TITLE2, fontSize: 128, lineHeight: 1.2, whiteSpace: 'nowrap'}}>الإنترنت</div>
+      <div style={{...TITLE2, fontSize: 128, lineHeight: 1.2, color: C.gold, whiteSpace: 'nowrap'}}>تحت البحر</div>
+    </div>
+    <Badge logo={logo} />
+  </AbsoluteFill>
+);
+
+export const Cover: React.FC<{slug: string; logo?: string; variant?: string}> = ({logo, variant}) => variant === 'ever-given' ? <EverGivenCover logo={logo} /> : variant === 'd7-strike' ? <DammamCover logo={logo} /> : variant === 'cs-hook' ? <SubseaCover logo={logo} /> : (
   <AbsoluteFill>
     <DuskSky horizon={1330} />
     <Svg>
