@@ -1,0 +1,692 @@
+{
+ "slug": "gps",
+ "kind": "short",
+ "episode": "EP.004",
+ "format": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30
+ },
+ "title": "ماذا لو توقّفت الأقمار الصناعية عن تحديد موقعك؟",
+ "series": "ساعة العالم الخفيّة",
+ "brief": "brief.md",
+ "dialect": "Fusha (narration); GPS spoken «جي بي إس» (founder's brief), written in Arabic letters",
+ "voice": {
+  "engine": "audar-flash",
+  "voice": "narrator_m1",
+  "takes": 4,
+  "tempo": 1.02,
+  "pause": {
+   "⏸": 0.28,
+   "⏸⏸": 0.6
+  },
+  "register": "fusha",
+  "strict": true
+ },
+ "audio": {
+  "lufs": -14,
+  "tp": -1.5,
+  "bed": "room_tone",
+  "bed_db": -36,
+  "sfx_db": -20
+ },
+ "caption_style": "v2",
+ "qc": {
+  "min_s": 45,
+  "max_s": 82,
+  "note": "founder 2026-12-22: natural voice and production quality before literal seconds; the founder's script read at natural pace is 74 s + 6 s outro (brief planned 54 + 6). Reported, cuts offered."
+ },
+ "cover": {
+  "visual": "gps-hook",
+  "text": "ضياعك أقلّ مشاكلك"
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "role": "hook",
+   "visual": "gps-hook",
+   "narration": "لَوِ اخْتَفى الجي بي إس غَدًا، ⏸ فَضَياعُكَ في الطَّريقِ ⏸ سَيَكونُ أَقَلَّ مَشاكِلِكْ.",
+   "onscreen": [
+    {
+     "text": "ضياعك أقلّ مشاكلك",
+     "cue": 0,
+     "note": "hook title, in by 0.6 s, out of the way of the map"
+    }
+   ],
+   "caption_gold": [
+    "أقلّ مشاكلك"
+   ],
+   "sfx": [
+    {
+     "name": "nav_ping",
+     "cue": 0,
+     "off": 0,
+     "db": -20
+    },
+    {
+     "name": "impact_soft",
+     "cue": 1,
+     "off": -0.15,
+     "db": -24
+    },
+    {
+     "name": "whoosh",
+     "cue": 2,
+     "off": 0.2,
+     "db": -28
+    }
+   ],
+   "sources": [
+    "S4"
+   ],
+   "animation": "phone held in the car: navigation map, blue location dot gliding along the road; at 1.6 s the guidance tone stops dead and the dot freezes while the street outside the windscreen (soft 2.5D layers) keeps moving; the dot greys and its accuracy halo grows; hook title in by 0.6 s",
+   "plan": {
+    "goal": "stop the scroll on a familiar fear, then hint it is the smallest one",
+    "technique": "2.5D",
+    "why": "the moving street behind a frozen dot makes the paradox visible without words",
+    "transition": "camera tilts up out of the windscreen into the sky",
+    "lighter": "2D map only"
+   }
+  },
+  {
+   "id": "s02",
+   "role": "how",
+   "visual": "gps-sky",
+   "narration": "فَوْقَ رَأْسِكَ، ⏸ تَحْمِلُ أَقْمارُ جي بي إس ساعاتٍ ذَرِّيَّةْ.",
+   "onscreen": [
+    {
+     "text": "جي بي إس",
+     "cue": 1,
+     "note": "NamePlate: Arabic big, GPS small under it, role «نظام تحديد المواقع العالمي»"
+    }
+   ],
+   "caption_gold": [
+    "ساعات ذرّية"
+   ],
+   "sfx": [
+    {
+     "name": "riser",
+     "cue": 0,
+     "off": -0.3,
+     "db": -30
+    },
+    {
+     "name": "pulse",
+     "cue": 1,
+     "off": 0.6,
+     "db": -28
+    },
+    {
+     "name": "pulse",
+     "cue": 1,
+     "off": 1.2,
+     "db": -30
+    }
+   ],
+   "sources": [
+    "S4",
+    "S5"
+   ],
+   "animation": "rise from the windscreen into the night sky to the ONE 3D shot: a GPS satellite (gold bus, antenna array, two solar wings) over the Earth's limb, the Arabian Peninsula turned toward us; the camera pulls back; its clock pulses (rings of light drawn by the engine)",
+   "plan": {
+    "goal": "what GPS really is: clocks in the sky",
+    "technique": "3D",
+    "why": "the founder's brief asks for one 3D shot here: scale and depth of a satellite over the Earth that 2D cannot give",
+    "transition": "cut to the same sky drawn flat: four satellites over the map",
+    "lighter": "2.5D satellite plate"
+   },
+   "plate3d": {
+    "script": "gps_satellite"
+   }
+  },
+  {
+   "id": "s03",
+   "role": "how",
+   "visual": "gps-fix",
+   "narration": "وَمِنْ زَمَنِ وُصولِ إِشاراتِها، ⏸ يَحْسُبُ هاتِفُكَ مَوْقِعَكْ.",
+   "onscreen": [],
+   "caption_gold": [
+    "موقعك"
+   ],
+   "sfx": [
+    {
+     "name": "signal",
+     "cue": 0,
+     "off": 0.1,
+     "db": -24
+    },
+    {
+     "name": "signal",
+     "cue": 0,
+     "off": 0.45,
+     "db": -25
+    },
+    {
+     "name": "signal",
+     "cue": 0,
+     "off": 0.8,
+     "db": -26
+    },
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 0.3,
+     "db": -26
+    },
+    {
+     "name": "tick",
+     "cue": 1,
+     "off": "end0.1",
+     "db": -28
+    }
+   ],
+   "sources": [
+    "S4"
+   ],
+   "animation": "four satellites over a night map; from each a signal leaves and arrives a little later than the last; range circles meet on the dot, which locks and turns blue again",
+   "plan": {
+    "goal": "position comes from time",
+    "technique": "2D",
+    "why": "four arrival times meeting on one dot is a diagram, clearest flat",
+    "transition": "a faint tick; the clock line runs into the bank receipt",
+    "lighter": "—"
+   }
+  },
+  {
+   "id": "s04",
+   "role": "how",
+   "visual": "gps-sync",
+   "narration": "لكِنَّ البُنوكَ تَحْتاجُ هذا التَّوْقيتَ لِتَسْجيلِ وَقْتِ المُعامَلَةْ، ⏸ وَأَبْراجَ الاتِّصالاتِ لِتَنْسيقِ الإِرْسالْ، ⏸ وَشَبَكاتِ الكَهْرَباءِ لِمُقارَنَةِ القِراءاتِ في آنٍ واحِدْ.",
+   "onscreen": [
+    {
+     "text": "تمّت الحوالة",
+     "cue": 0
+    },
+    {
+     "text": "إرسال / استقبال",
+     "cue": 1
+    },
+    {
+     "text": "محطة أ / محطة ب",
+     "cue": 2
+    }
+   ],
+   "caption_gold": [
+    "في آن واحد"
+   ],
+   "sfx": [
+    {
+     "name": "stamp",
+     "cue": 0,
+     "off": 1.0,
+     "db": -26
+    },
+    {
+     "name": "tick",
+     "cue": 0,
+     "off": 1.05,
+     "db": -27
+    },
+    {
+     "name": "swish",
+     "cue": 1,
+     "off": -0.2,
+     "db": -27
+    },
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 0.5,
+     "db": -27
+    },
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 0.9,
+     "db": -28
+    },
+    {
+     "name": "swish",
+     "cue": 2,
+     "off": -0.2,
+     "db": -27
+    },
+    {
+     "name": "tick",
+     "cue": 2,
+     "off": 1.6,
+     "db": -26
+    }
+   ],
+   "sources": [
+    "S5",
+    "S6"
+   ],
+   "animation": "three linked shots on one timeline line: a transfer receipt gets a time stamp to the microsecond; two towers in a 2.5D city, each with a row of receive/send slots on the same frequency, perfectly aligned (the founder's diagram); two substations with two meters whose readings line up on the same instant",
+   "plan": {
+    "goal": "the hidden half: time, not maps",
+    "technique": "2.5D",
+    "why": "three quick worlds linked by one clock line keep it one idea",
+    "transition": "the clock line runs into a date card",
+    "lighter": "three flat cards"
+   }
+  },
+  {
+   "id": "s05",
+   "role": "event",
+   "visual": "gps-2016",
+   "narration": "وَفي يَنايِرَ عامَ أَلْفَيْنِ وَسِتَّةَ عَشَرْ، ⏸ بَثَّتْ بَعْضُ الأَقْمارِ بَياناتِ تَوْقيتٍ خاطِئَةْ. ⏸ فَتَأَخَّرَتْ آلافُ السّاعاتِ المُرْتَبِطَةِ بِها ⏸ بِنَحْوِ ثَلاثَةَ عَشَرَ جُزْءًا مِنْ مِلْيونٍ مِنَ الثّانِيَةْ.",
+   "onscreen": [
+    {
+     "text": "يناير 2016",
+     "cue": 0
+    },
+    {
+     "text": "نحو 13 ميكروثانية",
+     "cue": 3
+    },
+    {
+     "text": "حسب المعهد الأمريكي للمعايير والتقنية والموقع الرسمي لجي بي إس",
+     "cue": 3,
+     "note": "1 s after the subtitle, smaller"
+    }
+   ],
+   "caption_gold": [
+    "ثلاثة عشر",
+    "13"
+   ],
+   "sfx": [
+    {
+     "name": "stamp",
+     "cue": 0,
+     "off": 0.0,
+     "db": -25
+    },
+    {
+     "name": "signal",
+     "cue": 1,
+     "off": 0.2,
+     "db": -24
+    },
+    {
+     "name": "clock",
+     "cue": 2,
+     "off": 0,
+     "len": "scene",
+     "db": -34
+    },
+    {
+     "name": "impact_soft",
+     "cue": 3,
+     "off": 0.6,
+     "db": -23
+    }
+   ],
+   "sources": [
+    "S7",
+    "S8",
+    "S9"
+   ],
+   "animation": "date card «يناير 2016»; the signal arcs flicker amber for a moment; a precise clock dial, zoom into its graduation (seconds, then milliseconds, then microseconds) until the two hands, true time and GPS-driven clock, show a gap; «نحو 13 ميكروثانية» on the gap; the signal stays lit (positions were fine)",
+   "plan": {
+    "goal": "a real event, sized honestly: tiny gap, huge reach",
+    "technique": "2D",
+    "why": "the zoom through the graduation makes 13 µs tangible",
+    "transition": "the signal arc dims",
+    "lighter": "already the lightest"
+   }
+  },
+  {
+   "id": "s06",
+   "role": "pivot",
+   "visual": "gps-cut",
+   "narration": "هذا ⏸ وَالإِشارَةُ ما زالَتْ تَصِلْ. ⏸⏸ فَماذا لَوِ انْقَطَعَتْ؟",
+   "onscreen": [
+    {
+     "text": "سيناريو افتراضي",
+     "cue": 1,
+     "note": "in the held silence after the question, before the map"
+    }
+   ],
+   "caption_gold": [
+    "فماذا لو انقطعت؟"
+   ],
+   "sfx": [
+    {
+     "name": "signal",
+     "cue": 0,
+     "off": 0.1,
+     "db": -25
+    },
+    {
+     "name": "whoosh",
+     "cue": 1,
+     "off": -0.1,
+     "db": -30
+    },
+    {
+     "name": "tick",
+     "cue": 1,
+     "off": "end0.25",
+     "db": -30
+    },
+    {
+     "name": "tick",
+     "cue": 1,
+     "off": "end0.75",
+     "db": -31
+    }
+   ],
+   "hold": 0.8,
+   "sources": [
+    "S8",
+    "S10"
+   ],
+   "animation": "the signal arc still glowing; on the question it dims and breaks; the local clock keeps ticking on its own for a moment (holdover); silence; «سيناريو افتراضي» appears before the map",
+   "plan": {
+    "goal": "separate the real event from the estimate",
+    "technique": "2D",
+    "why": "a held silence marks the change of register",
+    "transition": "the clock face slides back, the US map fades in",
+    "lighter": "already the lightest"
+   }
+  },
+  {
+   "id": "s07",
+   "role": "estimate",
+   "visual": "gps-cost",
+   "narration": "قَدَّرَتْ دِراسَةٌ أَمْريكِيَّةٌ ⏸ أَنَّ تَعَطُّلَ جي بي إس وَبَقِيَّةِ أَنْظِمَةِ المِلاحَةِ بِالأَقْمارِ الصِّناعِيَّةِ ⏸ لِثَلاثينَ يَوْمًا ⏸ قَدْ يُكَلِّفُ الوِلاياتِ المُتَّحِدَةَ، ⏸ في المُتَوَسِّطِ، ⏸ مِلْيارَ دولارٍ يَوْمِيًّا.",
+   "onscreen": [
+    {
+     "text": "جي بي إس • غاليليو • غلوناس • بايدو",
+     "cue": 1
+    },
+    {
+     "text": "نحو مليار دولار يوميًا",
+     "cue": 5
+    },
+    {
+     "text": "متوسط تقديري • دراسة 2019",
+     "cue": 5,
+     "note": "under the number, smaller, 1 s later"
+    }
+   ],
+   "caption_gold": [
+    "مليار دولار يوميًا"
+   ],
+   "sfx": [
+    {
+     "name": "swish",
+     "cue": 0,
+     "off": -0.2,
+     "db": -27
+    },
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 0.2,
+     "db": -28
+    },
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 0.5,
+     "db": -28
+    },
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 0.8,
+     "db": -28
+    },
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 1.1,
+     "db": -28
+    },
+    {
+     "name": "tick",
+     "cue": 2,
+     "off": 0.1,
+     "db": -28
+    },
+    {
+     "name": "impact_soft",
+     "cue": 5,
+     "off": 0.1,
+     "db": -22
+    }
+   ],
+   "sources": [
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "animation": "US map (Arabic label), the four constellations' marks dim one by one; a 30-day calendar fills; the number settles once, no running counter; «متوسط تقديري • دراسة 2019» under it",
+   "plan": {
+    "goal": "the stake, as an estimate, not a loss counter",
+    "technique": "2D",
+    "why": "map + calendar say scenario and duration at a glance",
+    "transition": "the map folds into the phone screen",
+    "lighter": "already the lightest"
+   }
+  },
+  {
+   "id": "s08",
+   "role": "today",
+   "visual": "gps-home",
+   "narration": "حَتّى وَأَنْتَ في بَيْتِكَ، ⏸ قَدْ تَعْتَمِدُ مُكالَماتُكَ وَحَوالاتُكَ ⏸ عَلى ساعَةٍ في السَّماءْ.",
+   "onscreen": [
+    {
+     "text": "آخر مكالمة 21:47",
+     "cue": 1
+    },
+    {
+     "text": "حوالة 21:52",
+     "cue": 1
+    }
+   ],
+   "caption_gold": [
+    "ساعة في السماء"
+   ],
+   "sfx": [
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 0.15,
+     "db": -27
+    },
+    {
+     "name": "pop",
+     "cue": 1,
+     "off": 0.9,
+     "db": -27
+    },
+    {
+     "name": "tick",
+     "cue": 2,
+     "off": 0.3,
+     "db": -27
+    }
+   ],
+   "sources": [
+    "S5",
+    "S6"
+   ],
+   "animation": "back to the same phone, now on a table at home: the recent-calls row lights up, then the transfer notification; the phone's round clock widget grows",
+   "plan": {
+    "goal": "bring it home to the viewer",
+    "technique": "2D",
+    "why": "the same phone closes the loop of the hook",
+    "transition": "the clock frame becomes NFQ's ring (next scene)",
+    "lighter": "already the lightest"
+   }
+  },
+  {
+   "id": "s09",
+   "role": "question",
+   "visual": "gps-question",
+   "narration": "لَوِ اخْتَفى جي بي إس أُسْبوعًا، ⏸ ما أَوَّلُ شَيْءٍ سَيَتَأَثَّرُ في حَياتِكْ؟",
+   "onscreen": [
+    {
+     "text": "لو اختفى جي بي إس أسبوعًا،\nما أول شيء سيتأثّر في حياتك؟",
+     "cue": 0
+    }
+   ],
+   "captions": false,
+   "sfx": [
+    {
+     "name": "nfq_tap_d5",
+     "cue": 0,
+     "off": 0.05,
+     "db": -22
+    },
+    {
+     "name": "tick",
+     "cue": 1,
+     "off": "end0.15",
+     "db": -30
+    }
+   ],
+   "hold": 0.4,
+   "sources": [],
+   "animation": "the clock widget's bezel floats up to the centre, its hands slow and stop as the question is spoken; the face fades, leaving an empty bronze ring at the outro's ring position; 0.4 s of calm (the pause); no fade to black",
+   "plan": {
+    "goal": "the discussion question, last line of the story",
+    "technique": "2D",
+    "why": "one clear sentence on a calm field",
+    "transition": "the clock's bezel becomes NFQ's ring (the episode's transition into the fixed outro)",
+    "lighter": "already the lightest"
+   }
+  },
+  {
+   "id": "s10",
+   "role": "outro",
+   "visual": "closing-slogan",
+   "narration": "لِكُلِّ قِصَّةٍ رِوايَة، ⏸ وَهُنا سَتَجِدُ رِواياتٍ ⏸ شَكَّلَتْ عالَمَنا الحالِيّ.",
+   "pick": [
+    3,
+    3,
+    1
+   ],
+   "pause": {
+    "⏸": 0.18
+   },
+   "lead": 0,
+   "hold": 0.45,
+   "fade_out": 0.25,
+   "captions": false,
+   "sfx": [
+    {
+     "name": "nfq_glint",
+     "anchor": "scene",
+     "off": 0.0,
+     "db": -17
+    },
+    {
+     "name": "nfq_tap_d5",
+     "cue": 2,
+     "off": "end0.1",
+     "db": -17
+    }
+   ],
+   "sources": [],
+   "animation": "fixed NFQ outro: the identity image opens inside the waiting ring; the slogan line by line as spoken; the follow mark (no voice: no room within 6 s), one light pulse, the + turns into ✓",
+   "plan": {
+    "goal": "identity, slogan, one follow request",
+    "technique": "2D",
+    "why": "fixed brand outro",
+    "transition": "short fade at the very end",
+    "lighter": "already the lightest"
+   }
+  }
+ ],
+ "caption": {
+  "short_title": "ماذا لو توقّفت الأقمار عن تحديد موقعك؟",
+  "lines": [
+   "لو اختفى جي بي إس (GPS) غدًا، فضياعك في الطريق سيكون أقلّ مشاكلك.",
+   "من حوالتك البنكية إلى شبكة الكهرباء، كيف تضبط ساعةٌ في السماء كلّ هذا؟"
+  ],
+  "pinned_intro": "مصادر الحلقة:",
+  "sources": [
+   {
+    "id": "S1",
+    "name": "RTI International لصالح NIST: «Economic Benefits of the Global Positioning System (GPS)»، التقرير النهائي (يونيو 2019)",
+    "short": "RTI/NIST 2019",
+    "url": "https://www.nist.gov/system/files/documents/2020/02/06/gps_finalreport618.pdf"
+   },
+   {
+    "id": "S2",
+    "name": "NIST: «Economic Benefits of the Global Positioning System to the U.S. Private Sector Study» (أكتوبر 2019)",
+    "short": "NIST 2019",
+    "url": "https://www.nist.gov/news-events/news/2019/10/economic-benefits-global-positioning-system-us-private-sector-study"
+   },
+   {
+    "id": "S3",
+    "name": "وزارة التجارة الأمريكية، مكتب الفضاء التجاري: عرض «Economic Benefits of the GPS» (2019)",
+    "short": "وزارة التجارة",
+    "url": "https://www.space.commerce.gov/wp-content/uploads/2019-08-gps-presentation.pdf"
+   },
+   {
+    "id": "S4",
+    "name": "NASA: «What is GPS?»",
+    "short": "ناسا",
+    "url": "https://www.nasa.gov/?p=520245"
+   },
+   {
+    "id": "S5",
+    "name": "GPS.gov: «Timing»",
+    "short": "GPS.gov",
+    "url": "https://www.gps.gov/applications/timing"
+   },
+   {
+    "id": "S6",
+    "name": "NIST Technical Note 2189: «An Evaluation of Dependencies of Critical Infrastructure Timing Systems on GPS» (2021)",
+    "short": "NIST TN 2189",
+    "url": "https://doi.org/10.6028/NIST.TN.2189"
+   },
+   {
+    "id": "S7",
+    "name": "Yao, Lombardi وآخرون (NIST): «The Effects of the January 2016 UTC Offset Anomaly on GPS-Controlled Clocks Monitored at NIST»، ION PTTI 2017",
+    "short": "NIST/ION",
+    "url": "https://www.ion.org/publications/abstract.cfm?articleID=14989"
+   },
+   {
+    "id": "S8",
+    "name": "GPS.gov: «GPS Receiver Impact from the UTC Offset (UTCO) Anomaly of 25-26 January 2016»",
+    "short": "GPS.gov 2016",
+    "url": "https://www.gps.gov/systems/gps/performance/2016-UTC-offset-anomaly-impact.pdf"
+   },
+   {
+    "id": "S9",
+    "name": "Inside GNSS: «GPS Glitch Caused Outages, Fueled Arguments for Backup» (2016)",
+    "short": "Inside GNSS",
+    "url": "https://insidegnss.com/gps-glitch-caused-outages-fueled-arguments-for-backup/"
+   },
+   {
+    "id": "S10",
+    "name": "GPS.gov: عرض مرصد البحرية الأمريكية عن أهمية التوقيت (2017)",
+    "short": "USNO",
+    "url": "https://www.gps.gov/governance/advisory/meetings/2017-11/powers.pdf"
+   }
+  ],
+  "flags": [
+   "المليار: متوسط يومي تقديري للأثر على القطاع الخاص الأمريكي في سيناريو افتراضي لدراسة 2019 (RTI لصالح NIST)، افترض تعطّل GPS وأنظمة الملاحة الأخرى (غاليليو وغلوناس وبايدو) معًا ثلاثين يومًا. ليس خسائر فعلية.",
+   "مجموع الثلاثين يومًا يختلف بين وثائق الدراسة نفسها (التقرير مقابل عرض وزارة التجارة)، فلم نذكره. وفي موسم الزراعة (أبريل ومايو) قد يرتفع الأثر 50% حسب التقرير.",
+   "حادثة 25–26 يناير 2016 منفصلة عن الدراسة: بثّ 15 قمرًا (نحو نصف الكوكبة) معاملات خاطئة لفرق التوقيت مع UTC، فأخطأت ساعات كثيرة بنحو 13 ميكروثانية (13.0 إلى 13.7 بحسب المستقبل)، ولم يتأثر تحديد الموقع. الدراسة الاقتصادية لم تقِس خسائر هذه الحادثة.",
+   "مخطط البرجين (إرسال واستقبال) توضيحي ولا يمثّل قياس حادثة 2016.",
+   "قرأنا المصادر عبر مقتطفات محرّك البحث من مواقعها الرسمية، لأن صفحاتها لا تفتح من بيئة العمل."
+  ],
+  "pinned_flags": [
+   "المليار تقدير أمريكي لسيناريو افتراضي مدّته 30 يومًا يشمل أنظمة الملاحة الأخرى. تختلف البدائل بين الشبكات، وبعضها يحتفظ بدقّة ساعته مؤقّتًا بعد انقطاع الإشارة."
+  ],
+  "hashtags": [
+   "#نفق",
+   "#GPS",
+   "#الأقمار_الصناعية",
+   "#تقنية",
+   "#وثائقي"
+  ]
+ }
+}

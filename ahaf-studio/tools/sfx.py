@@ -187,9 +187,32 @@ def pulse(dur=10.0, bpm=56, seed=63):
     return normalize(stereo(out), -3), {"peak": 0.1, "loop": True}
 
 
+def nav_ping(dur=1.6, seed=60):
+    """Navigation-app guidance tone: soft E5-A5 sine pings that stop dead on the last one (EP.004: the dot freezes).
+    No release on the last note: the cut IS the effect."""
+    n = _n(dur)
+    t = _t(n)
+    out = np.zeros(n, np.float32)
+    for at, f0 in ((0.0, 659.3), (0.42, 880.0), (0.84, 659.3), (1.26, 880.0)):
+        i = int(at * SR)
+        m = n - i
+        tt = t[:m]
+        out[i:] += (np.sin(2 * np.pi * f0 * tt) + 0.25 * np.sin(4 * np.pi * f0 * tt)) * np.exp(-tt / 0.18) * np.minimum(1, tt / 0.004)
+    return normalize(stereo(out), -6), {"peak": 0.0}
+
+
+def signal(dur=0.5, seed=61):
+    """A satellite time signal arriving: a short airy blip with a faint high sine (data, not a beep)."""
+    n, rng = _n(dur), _rng(seed)
+    t = _t(n)
+    x = band(noise(n, "white", rng), 2500, 9000) * np.exp(-t / 0.05) * 0.6 + np.sin(2 * np.pi * 1760 * t) * np.exp(-t / 0.07) * 0.35
+    return normalize(stereo(x.astype(np.float32), pan=0.2), -8), {"peak": 0.0}
+
+
 SOUNDS = dict(g.GENERATORS)
 SOUNDS.update(horn=horn, stamp=stamp, pop=pop, clank=clank, buzz=buzz, tick=tick, drop=drop, slide=slide, pen=pen,
-              crowd=crowd, sting=sting, ship_engine=ship_engine, excavator=excavator, pulse=pulse, ding=ding)
+              crowd=crowd, sting=sting, ship_engine=ship_engine, excavator=excavator, pulse=pulse, ding=ding,
+              nav_ping=nav_ping, signal=signal)
 SOUNDS.update(nfqsound.SOUNDS)   # NFQ sonic logo and outro soundtrack (tools/nfqsound.py)
 
 

@@ -82,11 +82,20 @@ def brand_cta():
 # Founder 2026-12-21: the channel's slogan comes after the question and before the follow request («شعار نَفَقْ…
 # المفروض يطلع بالخاتمة بعد سؤال النقاش وقبل طلب المتابعة… عادي لو وصل دقيقة كاملة»): about 5.5 s more, so the
 # outro limit is 11 s and the whole video still at most 60 s (6 s without the slogan, EP.003 v1).
-CLOSING = ("closing", "outro", "closing-follow", "closing-short", "closing-question")
+# `closing-slogan` is THE outro from EP.004 (founder, 2026-12-21/22, official for every coming episode): the discussion
+# question is the story's last line (its own scene, spoken and on screen, outside the outro), then a short cinematic
+# pause of 0.3-0.5 s (that scene's `hold`, no fade to black: the scene hands over to the outro's ring), then the outro,
+# 5-6 s: the identity image, the slogan spoken (approved EP.001 takes), the follow mark whose + turns into ✓. «تابع
+# نَفَق» is spoken only if it still fits 6 s, else shown without voice (it does not fit with the 5.2 s slogan).
+# Effects only, no music: the room tone under the story runs on through the outro, so it is not in END_VISUALS.
+CLOSING = ("closing", "outro", "closing-follow", "closing-short", "closing-question", "closing-slogan")
 END_VISUALS = ("closing", "closing-follow", "closing-short", "closing-question")  # the story bed stops at the first
 OUTRO_MAX = {"closing-short": 5.0,     # founder standards 2026-12-16: 4-5 s at most with the pause
-             "closing-question": 11.0}  # hybrid directive 2026-12-18: 5-6 s, + the slogan (2026-12-21)
+             "closing-question": 11.0,  # hybrid directive 2026-12-18: 5-6 s, + the slogan (2026-12-21)
+             "closing-slogan": 6.0}     # founder 2026-12-22: the outro alone, 5-6 s; the pause is not counted
 PAUSE_S = (0.4, 0.7)       # founder: a deliberate pause between the story's end and the outro
+PAUSE_BY = {"closing-slogan": (0.3, 0.5)}   # «وقفة سينمائية قصيرة: 0.3–0.5 ثانية» (founder, 2026-12-22)
+OUTRO_ALONE = ("closing-slogan",)           # limit on the outro scene alone (the question is part of the story)
 
 
 def outro_check(P, scenes, fps):
@@ -96,16 +105,19 @@ def outro_check(P, scenes, fps):
     k = next((i for i, s in enumerate(P["scenes"]) if s["visual"] in OUTRO_MAX), None)
     if k is None or k == 0:
         return None
-    OUTRO_MAX_S = OUTRO_MAX[P["scenes"][k]["visual"]]
+    vis = P["scenes"][k]["visual"]
+    OUTRO_MAX_S, (p0, p1) = OUTRO_MAX[vis], PAUSE_BY.get(vis, PAUSE_S)
     pause = float(P["scenes"][k - 1].get("hold", 0))
     outro = scenes[k]["dur"] / fps
-    ok_p, ok_o = PAUSE_S[0] <= pause <= PAUSE_S[1], pause + outro <= OUTRO_MAX_S + 1e-6
+    counted = outro if vis in OUTRO_ALONE else pause + outro
+    ok_p, ok_o = p0 <= pause <= p1, counted <= OUTRO_MAX_S + 1e-6
     if not ok_p:
-        print(f"prep: WARNING pause before the outro is {pause:.2f}s, the founder's range is {PAUSE_S[0]}-{PAUSE_S[1]} s "
-              f"(`hold` of {P['scenes'][k - 1]['id']}, with `fade_out` and nfq_breath)")
+        print(f"prep: WARNING pause before the outro is {pause:.2f}s, the founder's range is {p0}-{p1} s "
+              f"(`hold` of {P['scenes'][k - 1]['id']})")
     if not ok_o:
-        print(f"prep: WARNING pause + outro = {pause + outro:.2f}s, the founder's limit is {OUTRO_MAX_S:g} s: shorten the outro's lead/hold")
-    return pause, outro, OUTRO_MAX_S
+        print(f"prep: WARNING {'outro' if vis in OUTRO_ALONE else 'pause + outro'} = {counted:.2f}s, the founder's limit is "
+              f"{OUTRO_MAX_S:g} s: shorten the outro's lead/hold")
+    return pause, outro, OUTRO_MAX_S, (p0, p1), vis in OUTRO_ALONE
 
 
 LEXICON = STUDIO / "lexicon" / "pronunciation.json"
@@ -131,7 +143,8 @@ def subtitle_ar(text, smap):
 # ------------------------------------------------------------------ numbers in subtitles
 # Founder (2026-12-18): numbers are WRITTEN as digits (2021, 300), never spelled out, though the narration says them in
 # words. prep rewrites each subtitle line; one and two stay words («سفينةٌ واحدة»), and a few lone forms that are also
-# ordinary words (خمس = a fifth, تسع = holds, عشر = a tenth) stay as they are and are reported for a look.
+# ordinary words (خمس = a fifth, تسع = holds, عشر = a tenth) stay as they are and are reported for a look. A scale word
+# on its own stays a word (EP.004: «آلاف الساعات» is thousands, not 1000; «مليون»، «مليار دولار»).
 _DIAC = re.compile("[\u064B-\u0652\u0670\u0640]")
 _UNITS = {"واحد": 1, "واحدة": 1, "اثنان": 2, "اثنين": 2, "اثنتان": 2, "اثنتين": 2, "ثلاث": 3, "ثلاثة": 3, "اربع": 4,
           "اربعة": 4, "خمس": 5, "خمسة": 5, "ست": 6, "ستة": 6, "سبع": 7, "سبعة": 7, "ثمان": 8, "ثماني": 8, "ثمانية": 8,
@@ -209,9 +222,9 @@ def digits_ar(text, notes=None):
             j, last_trail = j + 1, t2
         v = _num_value(ws)
         single = j == k
-        if single and (v <= 2 or ws[0] in _AMBIG):
-            if notes is not None and ws[0] in _AMBIG:
-                notes.append(f"kept «{core}» as a word (also a common non-number word): check the line")
+        if single and (v <= 2 or ws[0] in _AMBIG or ws[0] in _SCALE):  # a lone scale word stays a word: «آلاف
+            if notes is not None and ws[0] in _AMBIG:                    # الساعات» is not 1000, «مليار دولار» reads
+                notes.append(f"kept «{core}» as a word (also a common non-number word): check the line")  # as a word
             k += 1
             continue
         txt = f"{v:,}" if v >= 10000 else str(v)
@@ -261,6 +274,14 @@ def prep(slug):
                       "between the question and the follow request, founder 2026-12-21)")
             if len(s.get("onscreen") or []) < 1:
                 print(f"prep: WARNING {s['id']} closing-question needs the question in onscreen[0] (\\n between its two lines)")
+        if s["visual"] == "closing-slogan":           # <slogan> [⏸ <follow>]; the question ends the scene before it
+            ok = (b["endSloganNarration"], f"{b['endSloganNarration']} ⏸ {b['endFollowNarration']}")
+            if s["narration"] not in ok:
+                print(f"prep: WARNING {s['id']} the outro says exactly: {ok[0]} (+ ⏸ {b['endFollowNarration']} only if it "
+                      "fits 6 s), founder 2026-12-22")
+            i = P["scenes"].index(s)
+            if i == 0 or not P["scenes"][i - 1]["narration"].strip().endswith("؟"):
+                print(f"prep: WARNING {s['id']} the story's last scene must end on the discussion question (founder 2026-12-22)")
         if s["visual"] == "closing-follow":           # <the video's question> ⏸⏸ <slogan> ⏸ <one request>
             tail = f" ⏸⏸ {b['endSloganNarration']} ⏸ {b['endFollowNarration']}"
             if not s["narration"].endswith(tail) or not s["narration"][:-len(tail)].strip().endswith("؟"):
@@ -600,8 +621,10 @@ def qc(slug, preview=False):
     if rj.exists() and any(s["visual"] in OUTRO_MAX for s in R["scenes"]):
         po = outro_check(P, R["scenes"], R["fps"])
         if po:
-            checks[f"story-end pause {PAUSE_S[0]}-{PAUSE_S[1]} s ({po[0]:.2f})"] = PAUSE_S[0] <= po[0] <= PAUSE_S[1]
-            checks[f"pause + outro <= {po[2]:g} s ({po[0] + po[1]:.2f})"] = po[0] + po[1] <= po[2] + 1e-6
+            (p0, p1), alone = po[3], po[4]
+            checks[f"story-end pause {p0}-{p1} s ({po[0]:.2f})"] = p0 <= po[0] <= p1
+            cnt = po[1] if alone else po[0] + po[1]
+            checks[f"{'outro' if alone else 'pause + outro'} <= {po[2]:g} s ({cnt:.2f})"] = cnt <= po[2] + 1e-6
     sheet = odir / f"contact{'_preview' if preview else ''}.jpg"
     sh(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-vf", "fps=1/2.5,scale=216:-1,tile=8x4:padding=6:color=white",
         "-frames:v", "1", "-q:v", "3", str(sheet)])

@@ -77,7 +77,18 @@ efficiency always. Every scene earns its place; every extra cost must buy someth
   report: where 3D was used and why, actual render time, shots replaced for the cap.
 - **Licences:** every asset, model, texture and music licensed for commercial use or our own, logged with source and
   licence in `projects/<slug>/assets.md`.
-- **Length** 45-60 s with the outro, about 100-130 narration words. **Outro**, fixed order: a discussion question
+- **Outro from EP.004, OFFICIAL for every coming episode (founder, 2026-12-22: «اعتمدي هذا التوجّه رسميًا لحلقات نَفَقْ
+  القادمة»):** the discussion question is part of the narration (the story's last scene, spoken, on screen, outside the
+  outro), then a short cinematic pause of 0.3-0.5 s (that scene's `hold`, no fade to black), then the outro, 5-6 s:
+  identity image, the slogan spoken (approved EP.001 takes), the follow mark whose + turns into ✓. If the slogan leaves
+  no room within 6 s (it does: 5.2 s), «تابع نَفَق» is shown, not spoken. Visual `closing-slogan`, narration
+  `BRAND.endSloganNarration` with `"pick": [3, 3, 1]`, `pause` ⏸ 0.18; `qc`: outro <= 6 s, pause 0.3-0.5 s. Cinematic
+  effects only, NO music (no `nfq_underscore`, no `nfq_closing_bed`: they are tonal); bed `room_tone`, running on under
+  the outro. The outro's look and motion are fixed (`library/ClosingSlogan.tsx`); the transition INTO it changes with
+  each topic and must flow from the story (it lands on the empty bronze ring at `RING`). Natural voice and production
+  quality come before literal seconds when they clash (founder). Copy `projects/gps` (last two scenes).
+- **Length** 45-60 s with the outro, about 100-130 narration words. **EP.003 v2 only (superseded by the item above).
+  Outro**, fixed order: a discussion question
   on the topic, then the logo (official identity, tunnel inside the fa), then **the slogan** «لكلِّ قصةٍ رواية، وهنا
   ستجدُ رواياتٍ شكّلتْ عالمَنا الحالي.» (founder 2026-12-21: «المفروض يطلع بالخاتمة بعد سؤال النقاش وقبل طلب المتابعة…
   عادي لو وصل دقيقة كاملة»), then ONE follow request; a short gap before it. About 10-11 s (`qc` limit 11 s), the whole
@@ -192,10 +203,10 @@ Each new video arrives with a five-line brief (topic, angle, facts or sources, a
   (2026-12-16). Do not set `voice.timbre`; a deeper voice must come from the voice itself, never from processing.
   `voice.py check <slug>` reads the final scene audio back, phrase by phrase. **Founder 2026-12-21: «تدققين على النطق
   وتصحيحه ونبرة الصوت نفسها ولكن بشكل وثائقي أهدأ».** Every new video: `"voice": {"takes": 4, "tempo": 1.02,
-  "pause": {"⏸": 0.28, "⏸⏸": 0.6}, "sampling": {"temp": 0.6}, "strict": true, "calm": true}` (`docs/voice.md`): the
-  strict ear catches letter slips the main Whisper hides (ظ→ز, ص→س, ق→ء, ج→ش); `build` and `check` print each left as
-  PRON, and none is delivered unfixed (lexicon spelling, else a synonym). Same voice, steadier pitch ONLY: after the A/B
-  the founder said «أريده أثبت طبقة فقط وليس أبطأ وبوقفات أطول», so never slower and never longer pauses for calm. Ta marbuta written with sukun (ةْ) is
+  "pause": {"⏸": 0.28, "⏸⏸": 0.6}, "strict": true}` (`docs/voice.md`): the voice exactly as in EP.003 v1 (founder
+  2026-12-21: «الصوت خليه زي ماهو في الأول»; the calmer-pitch trial, `calm` + `sampling`, is withdrawn), and the strict
+  ear stays («تدقيق النطق يبقى»): it catches letter slips the main Whisper hides (ظ→ز, ص→س, ق→ء, ج→ش); `build` and
+  `check` print each left as PRON, and none is delivered unfixed (lexicon spelling, else a synonym). Ta marbuta written with sukun (ةْ) is
   sakin: no audible h, no t (founder, 2026-12-16); `voice.py` handles the spelling and keeps the take with a
   breath-free ending. Link beats as reasoning (فَـ، لكِنَّ، فَكَيْفَ؟، إِذَنْ).
   Keep testing cheap ElevenLabs alternatives; buy nothing unapproved.

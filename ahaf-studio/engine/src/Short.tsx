@@ -10,10 +10,12 @@ import {CanalHook, ShipGrowth, ChokepointMap, CanalGrounding, SupplyDomino, Para
 import {D7Hook, D7Map, D7Layers, D7Office, D7Guide, D7GuideClose, D7Geologist, D7Strike, D7Valve, D7Legacy, D7Question} from './scenes/Ep002';
 import {EgGrounding3D} from './scenes/Plate3D';
 import {CsAnchor, CsHook, CsLength, CsMatsu, CsRepair, CsWait, CsWorld} from './scenes/Ep003';
+import {Gps2016, GpsCost, GpsCut, GpsFix, GpsHome, GpsHook, GpsQuestion, GpsSky, GpsSync} from './scenes/Ep004';
 import {EgDelayDiagram, EgGrounding3DV2} from './scenes/TypeTest';
 import {ClosingFollow} from './library/ClosingFollow';
 import {ClosingShort} from './library/ClosingShort';
 import {ClosingQuestion} from './library/ClosingQuestion';
+import {ClosingSlogan} from './library/ClosingSlogan';
 import {EngageCta} from './library/Engage';
 import {Closing} from './library/Closing';
 import type {SceneProps} from './scenes/types';
@@ -46,7 +48,8 @@ export const REGISTRY: Record<string, React.FC<SceneProps>> = {
   closing: Closing,
   'closing-follow': ClosingFollow,
   'closing-short': ClosingShort,
-  'closing-question': ClosingQuestion, // outro from EP.003: question -> logo -> follow
+  'closing-question': ClosingQuestion, // outro of EP.003: question -> logo -> slogan -> follow
+  'closing-slogan': ClosingSlogan, // THE outro from EP.004: identity -> slogan -> follow ✓ (question ends the story)
   'd7-hook': D7Hook,
   'd7-map': D7Map,
   'd7-layers': D7Layers,
@@ -65,6 +68,15 @@ export const REGISTRY: Record<string, React.FC<SceneProps>> = {
   'cs-wait': CsWait,
   'cs-repair': CsRepair,
   'cs-anchor': CsAnchor,
+  'gps-hook': GpsHook, // EP.004 GPS
+  'gps-sky': GpsSky,
+  'gps-fix': GpsFix,
+  'gps-sync': GpsSync,
+  'gps-2016': Gps2016,
+  'gps-cut': GpsCut,
+  'gps-cost': GpsCost,
+  'gps-home': GpsHome,
+  'gps-question': GpsQuestion,
 };
 
 export type RenderScene = {
@@ -87,7 +99,7 @@ export const SceneView: React.FC<{s: RenderScene; brand?: Brand}> = ({s, brand})
   if (!Comp) throw new Error(`Unknown visual type "${s.visual}" in scene ${s.id}`);
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <Grade dur={s.dur} drift={!s.plate && !['outro', 'closing', 'closing-follow', 'closing-short', 'closing-question'].includes(s.visual)}>
+      <Grade dur={s.dur} drift={!s.plate && !['outro', 'closing', 'closing-follow', 'closing-short', 'closing-question', 'closing-slogan'].includes(s.visual)}>
         <Comp cues={s.cues} dur={s.dur} onscreen={s.onscreen} brand={brand} plate={s.plate} fromStill={s.fromStill} />
       </Grade>
       {s.watermark && <Watermark dark={s.darkMark} logo={brand?.logo} />}

@@ -40,12 +40,13 @@ export const ClosingShort: React.FC<SceneProps> = (p) => {
 
 /** From darkness to light (from frame `start`): a point of light opens into the official identity image (unmodified)
  * inside a bronze ring. Shared by the outros. */
-export const OutroBadge: React.FC<{start: number; logo?: string; y?: number; d?: number}> = ({start, logo, y = BADGE.y, d: D = BADGE.d}) => {
+export const OutroBadge: React.FC<{start: number; logo?: string; y?: number; d?: number; ready?: boolean}> = (
+  {start, logo, y = BADGE.y, d: D = BADGE.d, ready = false}) => {
   const f = useCurrentFrame() - start;
   const light = tw(f, [0, 16], [0, 1], easeOut);
   const flash = tw(f, [2, 8], [0, 1]) * (1 - tw(f, [8, 22], [0, 1]));
   const reveal = tw(f, [3, 17], [0, 1], easeOut); // circular reveal of the badge
-  const ring = tw(f, [6, 22], [0, 1], easeOut);
+  const ring = ready ? 1 : tw(f, [6, 22], [0, 1], easeOut); // `ready`: the ring is already there (the story's transition drew it)
   const size = D / ID.d, x = BADGE.x;
   return (
     <>
@@ -74,8 +75,9 @@ export const OutroBadge: React.FC<{start: number; logo?: string; y?: number; d?:
 };
 
 /** The follow mark: a small ⊕ ring draws itself beside «تابع نَفَق», the handle under it, and one light pulse runs
- * through it (synced with nfq_tap_d5 at sfx off 0.45 s). A sign, not a button. */
-export const FollowMark: React.FC<{at: number; y: number; handleY: number}> = ({at: c1, y, handleY}) => {
+ * through it (synced with nfq_tap_d5 at sfx off 0.45 s). A sign, not a button. With `check` (outro from EP.004,
+ * founder 2026-12-21) the + turns into ✓ right after the pulse: followed. */
+export const FollowMark: React.FC<{at: number; y: number; handleY: number; check?: boolean}> = ({at: c1, y, handleY, check = false}) => {
   const f = useCurrentFrame();
   const fIn = tw(f, [c1 - 6, c1 + 4], [0, 1], easeOut);
   const draw = tw(f, [c1 - 4, c1 + 8], [0, 1], easeOut);
@@ -85,6 +87,7 @@ export const FollowMark: React.FC<{at: number; y: number; handleY: number}> = ({
   const halo = tw(f, [P, P + 20], [0, 1], easeOut);
   const shine = tw(f, [P + 1, P + 17], [0, 1]);
   const R = 30, CIRC = 2 * Math.PI * R;
+  const done = check ? tw(f, [P + 1, P + 9], [0, 1], easeOut) : 0;  // + folds away, ✓ draws itself
   const base = fill > 0.5 ? B.lamp : B.gold; // the words settle lit after the pulse
   return (
     <>
@@ -95,10 +98,13 @@ export const FollowMark: React.FC<{at: number; y: number; handleY: number}> = ({
           <circle r={R + 8 * halo * (1 - halo) * 2} fill={B.lamp} opacity={0.18 * fill * (1 - halo * 0.5)} />
           <circle r={R} fill={fill > 0 ? B.lamp : 'none'} fillOpacity={fill} stroke={fill > 0.5 ? B.parchment : B.bronzeLit} strokeWidth={3.5}
             strokeDasharray={`${CIRC * draw} 400`} transform="rotate(-90)" />
-          <g stroke={fill > 0.5 ? C.ink : B.lamp} strokeWidth={4.5} strokeLinecap="round">
+          <g stroke={fill > 0.5 ? C.ink : B.lamp} strokeWidth={4.5} strokeLinecap="round" opacity={1 - done}
+            transform={`rotate(${45 * done}) scale(${1 - 0.6 * done})`}>
             <line x1={-13 * plus} x2={13 * plus} y1={0} y2={0} />
             <line x1={0} x2={0} y1={-13 * plus} y2={13 * plus} />
           </g>
+          {done > 0 && <path d="M -13 1 L -4 10 L 14 -9" fill="none" stroke={C.ink} strokeWidth={5.5} strokeLinecap="round"
+            strokeLinejoin="round" pathLength={1} strokeDasharray={`${done} 2`} />}
         </svg>
         <div style={{fontFamily: FONT.display, fontWeight: 700, fontSize: 56, lineHeight: 1.2, paddingBottom: 6,
           backgroundImage: `linear-gradient(100deg, ${base} 0%, ${base} ${100 - shine * 180}%, ${B.parchment} ${120 - shine * 180}%, ${shine > 0 ? B.parchment : base} ${140 - shine * 180}%, ${base} ${160 - shine * 180}%)`,
