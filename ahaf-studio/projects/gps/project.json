@@ -21,7 +21,8 @@
    "⏸⏸": 0.6
   },
   "register": "fusha",
-  "strict": true
+  "strict": true,
+  "tanween": true
  },
  "audio": {
   "lufs": -14,
@@ -196,7 +197,7 @@
    "id": "s04",
    "role": "how",
    "visual": "gps-sync",
-   "narration": "لكِنَّ البُنوكَ تَحْتاجُ هذا التَّوْقيتَ لِتَسْجيلِ وَقْتِ المُعامَلَةْ، ⏸ وَأَبْراجَ الاتِّصالاتِ لِتَنْسيقِ الإِرْسالْ، ⏸ وَشَبَكاتِ الكَهْرَباءِ لِمُقارَنَةِ القِراءاتِ في آنٍ واحِدْ.",
+   "narration": "لكِنَّ البُنوكَ تَحْتاجُ إِلى هذا التَّوْقيتِ لِتَسْجيلِ وَقْتِ المُعامَلَةْ، ⏸ وَأَبْراجَ الاتِّصالاتِ لِتَنْسيقِ الإِرْسالْ، ⏸ وَشَبَكاتِ الكَهْرَباءِ لِمُقارَنَةِ القِراءاتِ في آنٍ واحِدْ.",
    "onscreen": [
     {
      "text": "تمّت الحوالة",
@@ -334,7 +335,13 @@
     "why": "the zoom through the graduation makes 13 µs tangible",
     "transition": "the signal arc dims",
     "lighter": "already the lightest"
-   }
+   },
+   "pick": [
+    2,
+    6,
+    5,
+    3
+   ]
   },
   {
    "id": "s06",
@@ -470,7 +477,15 @@
     "why": "map + calendar say scenario and duration at a glance",
     "transition": "the map folds into the phone screen",
     "lighter": "already the lightest"
-   }
+   },
+   "pick": [
+    4,
+    10,
+    1,
+    3,
+    2,
+    1
+   ]
   },
   {
    "id": "s08",
@@ -599,7 +614,8 @@
     "why": "fixed brand outro",
     "transition": "short fade at the very end",
     "lighter": "already the lightest"
-   }
+   },
+   "tanween": false
   }
  ],
  "caption": {

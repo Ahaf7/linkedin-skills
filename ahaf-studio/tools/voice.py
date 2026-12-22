@@ -58,12 +58,13 @@ LEXICON = STUDIO / "lexicon" / "pronunciation.json"
 OUT_SR, SR, TOK_PER_S = 24000, 48000, 50
 SAMPLING = {"temp": 0.75, "top_k": 40, "top_p": 0.9, "repeat_penalty": 1.1}
 GOOD = float(os.environ.get("AHAF_GOOD", "0.9"))
-TAKE_RULES = "sakin-ta-2"  # bump when take selection changes: every scene is re-picked (takes stay cached)
+TAKE_RULES = "sakin-ta-4"  # bump when take selection changes: every scene is re-picked (takes stay cached)
 MAX_TAKES = int(os.environ.get("AHAF_MAX_TAKES", "6"))
 STRICT_REPO = "moatazlumin/Arabic_ASR_whisper_small_with_diacritics"   # Apache-2.0; QC ear only, never in the output
 # letter pairs a narrator can swap (emphatics lost, ق as hamza or k, ج devoiced before ت...); both directions
 SLIP_PAIRS = {frozenset(p) for p in ("صس", "ضد", "طت", "طق", "ظز", "ظذ", "ظض", "قك", "قء", "قغ", "حه", "عء", "خه",
-                                     "خح", "ذز", "ذد", "ثس", "ثت", "جش", "جز", "غخ")}
+                                     "خح", "ذز", "ذد", "ثس", "ثت", "جش", "جز", "غخ",
+                                     "خف", "حع")}   # EP.004: اختفى→افتفى, المتحدة→المتعدة
 
 _HARAKAT = re.compile("[ؐ-ًؚ-ِْ-ٰٟۖ-ۭ]")
 
@@ -146,11 +147,27 @@ def _waqf_word(w: str) -> str:
     return w + tail
 
 
-def waqf(phrase: str) -> str:
-    """Pausal form at the end of the phrase and before punctuation (as read in Arabic narration)."""
+_NUN = {"ً": "َنْ", "ٌ": "ُنْ", "ٍ": "ِنْ"}
+
+
+def _tanween_word(w: str):
+    """Founder rule (2026-12-22, «غدًا ليس غدا، التنوين مهم جدًا»): a tanween that is written is spoken, at a pause
+    too. Audar drops it on a phrase's last word, so it gets the nun spelled out: غَدًا → غَدَنْ, أَمْريكِيَّةٌ → أَمْريكِيَّتُنْ."""
+    tail = ""
+    while w and w[-1] in ".،؛:؟!»«\"'… ":
+        tail, w = w[-1] + tail, w[:-1]
+    w = re.sub("([ً-ِْ])ّ", "ّ\\1", w).replace("اً", "ًا")
+    m = re.search("(ة?)([ًٌٍ])[اى]?$", w)
+    return None if not m else w[:m.start()] + ("ت" if m.group(1) else "") + _NUN[m.group(2)] + tail
+
+
+def waqf(phrase: str, tanween: bool = False) -> str:
+    """Pausal form at the end of the phrase and before punctuation (as read in Arabic narration); with `tanween`,
+    a written tanween stays audible there."""
     toks = phrase.split(" ")
-    return " ".join(_waqf_word(t) if i == len(toks) - 1 or (t and t[-1] in "،؛:.؟!…") else t
-                    for i, t in enumerate(toks))
+    def end(t):
+        return (tanween and _tanween_word(t)) or _waqf_word(t)
+    return " ".join(end(t) if i == len(toks) - 1 or (t and t[-1] in "،؛:.؟!…") else t for i, t in enumerate(toks))
 
 
 def lexicon():
@@ -167,11 +184,11 @@ def _sakin_ta(tok: str, at_pause: bool) -> str:
     return tok.replace("ةْ", "ة") if at_pause else re.sub("َ?ةْ", "َ", tok)
 
 
-def engine_text(phrase: str) -> str:
+def engine_text(phrase: str, tanween: bool = False) -> str:
     out = phrase
     for written, spoken in lexicon().get("engine", {}).items():
         out = out.replace(written, spoken)
-    toks = waqf(out).split(" ")
+    toks = waqf(out, tanween).split(" ")
     return " ".join(_sakin_ta(t, i == len(toks) - 1 or bool(t) and t[-1] in "،؛:.؟!…") for i, t in enumerate(toks))
 
 
@@ -198,14 +215,14 @@ def breath_tail(x, sr=OUT_SR) -> int:
     return int(((db[lv + 1:last + 1] > top - 35) & (zcr[lv + 1:last + 1] > 0.12)).sum())
 
 
-def phrases(text: str, pause: dict):
+def phrases(text: str, pause: dict, tanween: bool = False):
     parts = re.split(r"(⏸⏸|⏸)", text)
     out = []
     for i in range(0, len(parts), 2):
         ph = parts[i].strip()
         if ph:
             gap = pause.get(parts[i + 1], 0.0) if i + 1 < len(parts) else 0.0
-            out.append({"eng": engine_text(ph), "plain": display(ph), "pause": gap})
+            out.append({"eng": engine_text(ph, tanween), "plain": display(ph), "pause": gap})
     return out
 
 
@@ -321,7 +338,8 @@ def strict_read(x, sr):
 
 
 def _skel_word(w):
-    w = re.sub("[ةهتن]$", "", w) if len(w) > 2 else w   # pause endings and tanween are judged elsewhere
+    if len(w) > 2:                                       # ta marbuta: t inside a phrase, h or a bare vowel at a
+        w = re.sub("ه$", "", re.sub("ة$", "ت", w))       # pause; a real final ت or ط stays (المتوسط→المتوست, EP.004)
     w = re.sub("^(وال|فال|بال|ال)", "", w)               # the article: sun-letter assimilation is no error
     w = re.sub("^[وف](?=..)", "", w)
     return re.sub("[اويى]", "", w)                       # long vowels: the strict ear is weak on them
@@ -332,18 +350,32 @@ def _skel(s):
     return words, [_skel_word(re.sub("[أإآؤئ]", "ء", w)) for w in words]
 
 
+PADS = (0.0, 0.1, 0.2)   # EP.004: one strict read is not stable; the same take read with 0.1 s more silence can flip
+
+
+def strict_reads(x, sr):
+    """The strict ear three times, with 0 / 0.1 / 0.2 s of silence around the take: a slip in ANY reading counts."""
+    return [strict_read(np.concatenate([np.zeros(int(p * sr), np.float32), x, np.zeros(int(p * sr), np.float32)]), sr)
+            for p in PADS]
+
+
+def slips_any(ref, reads):
+    return sorted({s for r in reads for s in letter_slips(ref, r)})
+
+
 def letter_slips(ref, heard):
     """Consonant swaps between the script and the strict ear, e.g. ['الظلام: ظ→ز']."""
     words, a = _skel(ref)
     _, b = _skel(heard)
-    A, B = " ".join(a), " ".join(b)
+    A, B = "".join(a), "".join(b)                        # no spaces: the ear often joins words (لو اختفى → لوفتفى)
+    at = [i for i, w in enumerate(a) for _ in w]
     out = []
     for t, i1, i2, j1, j2 in difflib.SequenceMatcher(None, A, B, autojunk=False).get_opcodes():
         if t != "replace":
             continue
         for k, (x, y) in enumerate(zip(A[i1:i2], B[j1:j2])):
             if frozenset(x + y) in SLIP_PAIRS:
-                out.append(f"{words[A[:i1 + k].count(' ')]}: {x}→{y}")
+                out.append(f"{words[at[i1 + k]]}: {x}→{y}")
     return out
 
 
@@ -419,18 +451,19 @@ def checked(text, plain, V, seed, S=None, opts=None):
     opts = opts or {}
     p = _take_path(text, V, seed, S)
     rec = json.loads(p.read_text())
-    need = ("asr" not in rec) or (opts.get("strict") and "strict" not in rec) or (opts.get("calm") and "f0" not in rec)
+    need = ("asr" not in rec) or (opts.get("strict") and "strict3" not in rec) or (opts.get("calm") and "f0" not in rec)
     if need:
         a = take_audio(rec)
         if "asr" not in rec:
             rec.update(asr=transcribe(a, OUT_SR), dur=round(len(a) / OUT_SR, 2))
-        if opts.get("strict") and "strict" not in rec:
-            rec["strict"] = strict_read(a, OUT_SR)
+        if opts.get("strict") and "strict3" not in rec:
+            rec["strict3"] = strict_reads(a, OUT_SR)
+            rec["strict"] = rec["strict3"][0]
         if opts.get("calm") and "f0" not in rec:
             rec["f0"] = pitch_stats(a, OUT_SR)
         p.write_text(json.dumps(rec, ensure_ascii=False))
     rec["match"] = word_match(plain, rec["asr"])      # re-scored every time: a new asr_alias needs no new ASR pass
-    rec["slips"] = letter_slips(plain, rec["strict"]) if opts.get("strict") else []
+    rec["slips"] = slips_any(plain, rec["strict3"]) if opts.get("strict") else []
     return rec
 
 
@@ -477,6 +510,9 @@ def scene_audio(sc, cfg, out_dir):
     timbre = cfg.get("timbre") or {}
     S = {**SAMPLING, **cfg["sampling"]} if cfg.get("sampling") else None
     opts = {k: True for k in ("strict", "calm") if cfg.get(k)}
+    tan = bool(sc.get("tanween", cfg.get("tanween")))  # "tanween": false keeps approved takes (the slogan) on their text
+    if tan:
+        opts["tanween"] = True
     extra = {**opts, **({"sampling": S} if S else {}), "rules": "strict-calm-1"} if (opts or S) else None
     key = json.dumps([GGUF, sc.get("voice", cfg["voice"]), sc["narration"], cfg.get("takes", 3), pause, pins,
                       lexicon(), SAMPLING, GOOD, tempo, tail, TAKE_RULES] + ([timbre] if timbre else [])
@@ -486,7 +522,7 @@ def scene_audio(sc, cfg, out_dir):
     if wav.exists() and meta_p.exists() and json.loads(meta_p.read_text()).get("hash") == h:
         return json.loads(meta_p.read_text())
     pieces, cues, picks, t, level = [np.zeros(int(.08 * SR), np.float32)], [], [], .08, None
-    for i, ph in enumerate(phrases(sc["narration"], pause)):
+    for i, ph in enumerate(phrases(sc["narration"], pause, tan)):
         a, info = best_take(ph, V, cfg.get("takes", 3), pins[i] if i < len(pins) else None, S, opts)
         x = resample(a, OUT_SR)
         rms = float(np.sqrt(np.mean(x ** 2)) + 1e-9)
@@ -548,13 +584,17 @@ def check(slug):
         for c in m["cues"]:
             seg = x[max(0, int((c["start"] - .15) * sr)):int((c["end"] + .15) * sr)]  # margin: edges cut words
             hyp = transcribe(seg, sr)
+            cuts = [x[max(0, int((c["start"] - e) * sr)):int((c["end"] + e) * sr)] for e in (.05, .15, .25)]
             score = word_match(c["text"], hyp)
             n += 1
             if score < GOOD:
                 low.append((m["id"], c["text"], hyp, round(score, 2)))
-            sl = letter_slips(c["text"], strict_read(seg, sr))
-            if sl:
-                slips.append((m["id"], ", ".join(sl)))
+            votes = {}
+            for g in cuts:                                 # any of 3 cuts counts; the count shows how firm it is
+                for s in set(letter_slips(c["text"], strict_read(g, sr))):
+                    votes[s] = votes.get(s, 0) + 1
+            if votes:
+                slips.append((m["id"], ", ".join(f"{k} ({n}/3)" for k, n in sorted(votes.items()))))
     for r in low:
         print("CHECK", *r)
     for r in slips:

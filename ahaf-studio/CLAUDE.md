@@ -203,7 +203,8 @@ Each new video arrives with a five-line brief (topic, angle, facts or sources, a
   (2026-12-16). Do not set `voice.timbre`; a deeper voice must come from the voice itself, never from processing.
   `voice.py check <slug>` reads the final scene audio back, phrase by phrase. **Founder 2026-12-21: «تدققين على النطق
   وتصحيحه ونبرة الصوت نفسها ولكن بشكل وثائقي أهدأ».** Every new video: `"voice": {"takes": 4, "tempo": 1.02,
-  "pause": {"⏸": 0.28, "⏸⏸": 0.6}, "strict": true}` (`docs/voice.md`): the voice exactly as in EP.003 v1 (founder
+  "pause": {"⏸": 0.28, "⏸⏸": 0.6}, "strict": true, "tanween": true}` (`docs/voice.md`; founder 2026-12-22: «غدًا ليس غدا،
+  التنوين مهم جدًا»: every written tanween is spoken, at a pause too): the voice exactly as in EP.003 v1 (founder
   2026-12-21: «الصوت خليه زي ماهو في الأول»; the calmer-pitch trial, `calm` + `sampling`, is withdrawn), and the strict
   ear stays («تدقيق النطق يبقى»): it catches letter slips the main Whisper hides (ظ→ز, ص→س, ق→ء, ج→ش); `build` and
   `check` print each left as PRON, and none is delivered unfixed (lexicon spelling, else a synonym). Ta marbuta written with sukun (ةْ) is
