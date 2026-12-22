@@ -581,3 +581,18 @@ export const GpsQuestion: React.FC<SceneProps> = (p) => {
     </AbsoluteFill>
   );
 };
+
+// ------------------------------------------------------------------ cover: the hook's frozen dot, one focal point
+export const GpsCoverArt: React.FC = () => (
+  <AbsoluteFill style={{background: NIGHT}}>
+    <Drive f={60} />
+    <Phone x={540} y={1080} w={380} h={720} glow={0.7}>
+      <NavMap w={356} h={696} s={FREEZE * 7} lost={1} f={0} />
+    </Phone>
+    <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(8,12,18,0.75) 0%, rgba(8,12,18,0.35) 30%, rgba(8,12,18,0) 45%)'}} />
+    <div style={{position: 'absolute', top: 270, left: 70, right: 150, textAlign: 'center', direction: 'rtl'}}>
+      <div style={{...TITLE2, fontSize: 124, lineHeight: 1.2, whiteSpace: 'nowrap'}}>ضياعك</div>
+      <div style={{...TITLE2, fontSize: 124, lineHeight: 1.2, color: C.gold, whiteSpace: 'nowrap'}}>أقلّ مشاكلك</div>
+    </div>
+  </AbsoluteFill>
+);
