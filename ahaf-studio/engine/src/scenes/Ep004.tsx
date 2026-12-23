@@ -38,7 +38,7 @@ const Chip: React.FC<{f: number; t: number; size?: number; color?: string; child
 /** Source line, smaller than the subtitle, about 1 s after its line (type v2 rule). */
 const Source: React.FC<{f: number; t: number; y?: number; children: React.ReactNode}> = ({f, t, y = 1150, children}) => (
   <div style={{position: 'absolute', top: y, left: 0, right: 0, textAlign: 'center', opacity: fadeIn(f, t, 10)}}>
-    <span style={{...BAND2, display: 'inline-block', fontSize: 26, padding: '4px 16px', color: C.silverDim}}>{children}</span>
+    <span style={{...BAND2, display: 'inline-block', fontSize: 26, padding: '4px 16px', color: C.silverDim, direction: 'rtl'}}>{children}</span>
   </div>
 );
 
@@ -190,7 +190,7 @@ export const GpsSky: React.FC<SceneProps> = (p) => {
         {pulse(c1 + 36)}
         {pulse(c1 + 54)}
       </Svg>
-      <NamePlate ar="جي بي إس" en="GPS" role="النظام العالمي لتحديد المواقع" x={540} y={170} o={fadeIn(f, at(p, 1) - 4, 10) * fadeOut(f, p.dur, 10)} size={60} />
+      <NamePlate ar="GPS" role="النظام العالمي لتحديد المواقع" x={540} y={170} o={fadeIn(f, at(p, 1) - 4, 10) * fadeOut(f, p.dur, 10)} size={60} />
     </AbsoluteFill>
   );
 };
@@ -422,7 +422,7 @@ export const Gps2016: React.FC<SceneProps> = (p) => {
       <Top y={1040}>
         <div style={{...NUM2, fontSize: 76, color: C.glow, ...reveal(f, c3 + 8, 14)}}>نحو 13 ميكروثانية</div>
       </Top>
-      <Source f={f} t={c3 + 38} y={1170}>حسب المعهد الأمريكي للمعايير والتقنية والموقع الرسمي لجي بي إس</Source>
+      <Source f={f} t={c3 + 38} y={1170}>حسب المعهد الأمريكي للمعايير والتقنية والموقع الرسمي لـGPS</Source>
     </AbsoluteFill>
   );
 };
@@ -469,7 +469,7 @@ export const GpsCost: React.FC<SceneProps> = (p) => {
   const f = useCurrentFrame();
   const c1 = at(p, 1), c2 = at(p, 2), c5 = at(p, Math.min(5, p.cues.length - 1));
   const proj = useRegion([[-125, 49.5], [-66, 24]], [[60, 420], [1020, 900]]);
-  const names = ['جي بي إس', 'غاليليو', 'غلوناس', 'بايدو'];
+  const names = ['GPS', 'غاليليو', 'غلوناس', 'بايدو'];
   return (
     <AbsoluteFill style={{background: NIGHT}}>
       <Svg>

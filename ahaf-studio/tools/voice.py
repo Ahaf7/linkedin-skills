@@ -58,7 +58,7 @@ LEXICON = STUDIO / "lexicon" / "pronunciation.json"
 OUT_SR, SR, TOK_PER_S = 24000, 48000, 50
 SAMPLING = {"temp": 0.75, "top_k": 40, "top_p": 0.9, "repeat_penalty": 1.1}
 GOOD = float(os.environ.get("AHAF_GOOD", "0.9"))
-TAKE_RULES = "sakin-ta-4"  # bump when take selection changes: every scene is re-picked (takes stay cached)
+TAKE_RULES = "sakin-ta-5"  # bump when take selection changes: every scene is re-picked (takes stay cached)
 MAX_TAKES = int(os.environ.get("AHAF_MAX_TAKES", "6"))
 STRICT_REPO = "moatazlumin/Arabic_ASR_whisper_small_with_diacritics"   # Apache-2.0; QC ear only, never in the output
 # letter pairs a narrator can swap (emphatics lost, ق as hamza or k, ج devoiced before ت...); both directions
@@ -71,9 +71,9 @@ _HARAKAT = re.compile("[ؐ-ًؚ-ِْ-ٰٟۖ-ۭ]")
 
 # ------------------------------------------------------------------ text
 def display(s: str) -> str:
-    """Subtitle form: no harakat except shadda; pause marks removed."""
+    """Subtitle form: no harakat except shadda and the fatha tanween (غدًا, founder 2026-12-22); pause marks removed."""
     s = s.replace("⏸⏸", " ").replace("⏸", " ")
-    return re.sub(r"\s+", " ", _HARAKAT.sub("", s)).strip()
+    return re.sub(r"\s+", " ", _HARAKAT.sub(lambda m: m.group(0) if m.group(0) == "ً" else "", s)).strip()
 
 
 def norm_words(s: str):

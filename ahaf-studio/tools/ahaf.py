@@ -326,7 +326,8 @@ def prep(slug):
         for n in notes:
             print(f"prep: {s['id']} subtitle number {n}")
         for c in scenes[-1]["cues"]:
-            if scenes[-1]["captions"] and re.search(r"[A-Za-z]", c["text"]):
+            ok = json.loads(LEXICON.read_text(encoding="utf-8")).get("latin_ok", [])  # written in Latin on purpose (GPS)
+            if scenes[-1]["captions"] and re.search(r"[A-Za-z]", re.sub("|".join(map(re.escape, ok)) or "^$", "", c["text"])):
                 print(f"prep: WARNING {s['id']} subtitle still has Latin letters: «{c['text']}». Foreign names are "
                       "written in Arabic (founder rule): add the name to lexicon 'subtitle'")
         t = end

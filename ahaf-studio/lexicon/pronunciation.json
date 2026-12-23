@@ -94,7 +94,8 @@
   "D.G. Scofield": "دي. جي. سكوفيلد",
   "Ever Given": "إيفر غيفن",
   "Matsu": "ماتسو",
-  "جي بي إس": "جي بي إس"
+  "الجي بي إس": "الـGPS",
+  "جي بي إس": "GPS"
  },
  "engine": {
   "ذلِك": "ذالِك",
@@ -140,5 +141,9 @@
   "متسو": "ماتسو",
   "ماتزو": "ماتسو",
   "ماتشو": "ماتسو"
- }
+ },
+ "latin_ok": [
+  "GPS"
+ ],
+ "_latin_ok_doc": "Founder 2026-12-22 («GPS اكتبيها كذا»): these acronyms are WRITTEN in Latin letters (subtitles, screen, caption) though spoken in Arabic letters; prep does not warn on them."
 }

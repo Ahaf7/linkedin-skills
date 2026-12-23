@@ -13,6 +13,11 @@ const browserExecutable = process.env.AHAF_CHROME
 
 const t0 = Date.now();
 const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts'), rootDir: process.cwd(), publicDir: path.resolve('public')});
+// The bundle copies public/ (~1.5 GB) into the temp dir and Remotion never removes it: 96 of them filled the disk
+// (EP.004). Remove it on every exit, a crash included.
+const dropBundle = () => { try { fs.rmSync(serveUrl, {recursive: true, force: true}); } catch {} };
+process.on('exit', dropBundle);
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => process.exit(130));
 const common = {serveUrl, browserExecutable, chromiumOptions: {gl: 'swangle'}, logLevel: 'error', timeoutInMilliseconds: 120000};
 
 for (const it of job.items) {

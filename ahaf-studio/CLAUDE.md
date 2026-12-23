@@ -127,6 +127,8 @@ Full text, verbatim, and how each item is applied: `docs/standards.md`. Apply th
   No hand, no button shape, no bell, no red. ~~The slogan is in NO outro~~: superseded 2026-12-21, the slogan is back in
   the outro, after the question and before the follow request (`closing-question`, hybrid section above).
   The 6 s official outro video does not fit the limit: not used in Shorts, never trimmed or edited.
+- **Exception, founder 2026-12-22 («GPS اكتبيها كذا»):** GPS is WRITTEN in Latin letters (subtitles, screen,
+  caption; «الـGPS» with the article) though spoken «جي بي إس». Lexicon `latin_ok` lists such acronyms; prep does not warn.
 - **Names: spoken in English, written in Arabic. Never Latin in subtitles, screen text or caption** (founder, four
   times; since 2026-12-18 the English follows in parentheses at the first appearance only, `docs/hybrid-style.md`). A foreign person, company or place, the first time: `NamePlate` (Arabic big, original English small
   under it, optional role): the only Latin a viewer sees. Arabic names in Arabic only. Foreign names spoken in English
