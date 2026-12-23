@@ -99,6 +99,22 @@ efficiency always. Every scene earns its place; every extra cost must buy someth
 - **Names:** on screen in Arabic, the English in parentheses at the first appearance only, spoken correctly. **Maps:**
   place names in Arabic, unless the map is an original document shown as it is.
 
+## YouTube helper skills `yt-*` (installed 2026-12-23, founder: «ثبتيها في مشروع نفق بس الكومنتات لا تتدخلي فيها»)
+Eleven skills in `.claude/skills/` from github.com/pedrambuilds/youtube-agent-skill (MIT, licence in each folder):
+title, seo, script, hook, thumb, shorts, human, retention, stats, ideas, plan. Their files: `youtube/channel.md`,
+`youtube/voice.md` (committed); Studio numbers (`retention-notes.md`, `stats/`, `plan.md`) are git-ignored.
+- **Founder's goal: scripts and titles** («هدفي من المهارة السكريبتات والعناوين المناسبة… لا اريده ان يكون سيئًا»):
+  `yt-script` (with `yt-hook`) and `yt-title` join the episode workflow, under this playbook. Every other `yt-*`
+  skill only after asking the founder («وراجعيني في بقية المواضيع»); each of their SKILL.md files says so.
+- **Comments are the founder's:** `yt-reply` is NOT installed; no skill or session reads, drafts, replies to,
+  hearts, hides or deletes comments on NFQ videos.
+- This playbook wins over them: 5 hashtags (not 3), `short_title` ≤ 45 chars, names, length, the outro, no
+  publishing. Chapters (`yt-seo`) are for long videos only. For Arabic prose use `humanizer-ar-msa`; `yt-human`
+  only strips marks (patched: Arabic comma «،» for a dash).
+- retention, stats, ideas and plan need Claude in Chrome on the founder's computer, read-only in Studio.
+- Local edits: paths point at `ahaf-studio/`; `yt-retention/retention.py` writes `youtube/retention-notes.md`;
+  `yt-human/humanizer.py` Arabic comma. `yt-thumb` cannot draw Arabic without Chrome (ffmpeg fallback).
+
 ## Cinematic 3D production (founder's directive, 2026-12-17): `docs/3d-system.md`
 Tools, environment audit and 3D shot standards there. **Superseded in scope by the hybrid directive (above): 3D is
 selective, not every scene.** Test shot and measured comparison: `projects/ever-given-3d/comparison.md`.

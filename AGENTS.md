@@ -147,6 +147,9 @@ If any of these fail, do not push.
   only shares this repository: it is not in any plugin manifest,
   `scripts/sync_codex_marketplace.py` does not copy it, and it does not count
   toward the 10 skills.
+- `ahaf-studio/.claude/skills/` holds eleven third-party `yt-*` YouTube helper
+  skills (MIT, for NFQ only): not part of the bundle, not in any manifest, not
+  counted toward the 10 skills.
 - Changes confined to `ahaf-studio/` need no version bump, tag or release.
   Its rules, workflow and checks live in `ahaf-studio/CLAUDE.md` (agent
   playbook), `ahaf-studio/docs/brand.md` and `ahaf-studio/README.md`; set up

@@ -6,3 +6,8 @@ engine/node_modules/
 engine/public/projects/
 __pycache__/
 engine/public/brand/
+
+# yt-* skills: Studio numbers stay private (public repo)
+youtube/retention-notes.md
+youtube/stats/
+youtube/plan.md
