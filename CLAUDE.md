@@ -147,7 +147,7 @@ If any of these fail, do not push.
   `scripts/sync_codex_marketplace.py` does not copy it, and it does not count
   toward the 10 skills.
 - `ahaf-studio/.claude/skills/` holds eleven third-party `yt-*` YouTube helper
-  skills (MIT, for NFQ only): not part of the bundle, not in any manifest, not
+  skills (MIT) and `reel-studio` (adapted, Apache-2.0), for NFQ only: not part of the bundle, not in any manifest, not
   counted toward the 10 skills.
 - Changes confined to `ahaf-studio/` need no version bump, tag or release.
   Its rules, workflow and checks live in `ahaf-studio/CLAUDE.md` (agent

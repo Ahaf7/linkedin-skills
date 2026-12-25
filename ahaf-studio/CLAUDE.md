@@ -99,6 +99,12 @@ efficiency always. Every scene earns its place; every extra cost must buy someth
 - **Names:** on screen in Arabic, the English in parentheses at the first appearance only, spoken correctly. **Maps:**
   place names in Arabic, unless the map is an original document shown as it is.
 
+## Reel Studio method + Blender-Remotion link (founder, 2026-12-25)
+Skill `.claude/skills/reel-studio/SKILL.md`: read it before planning or reviewing any film scene. Scene plan by meaning, one
+action per shot, cue on the spoken word, hold, look at real frames. One 16:9 shot = `projects/<slug>/shot.json` + one Blender
+scene; `tools/shot.py <slug>` runs Blender, Remotion, sound and checks on shared `events`. The Reel Studio app itself is
+Windows-only and is not installed. Example: `projects/link-test`.
+
 ## YouTube helper skills `yt-*` (installed 2026-12-23, founder: «ثبتيها في مشروع نفق بس الكومنتات لا تتدخلي فيها»)
 Eleven skills in `.claude/skills/` from github.com/pedrambuilds/youtube-agent-skill (MIT, licence in each folder):
 title, seo, script, hook, thumb, shorts, human, retention, stats, ideas, plan. Their files: `youtube/channel.md`,
