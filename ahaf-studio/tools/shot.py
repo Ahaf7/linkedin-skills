@@ -29,8 +29,8 @@ def run(cmd, **kw):
     return subprocess.run([str(c) for c in cmd], check=True, **kw)
 
 
-def remotion(cmd, out, props, *extra):
-    c = ["npx", "remotion", cmd, "src/index.ts", "Wide", out, f"--props={props}", "--gl=swangle", "--log=error", *extra]
+def remotion(cmd, comp, out, props, *extra):
+    c = ["npx", "remotion", cmd, "src/index.ts", comp, out, f"--props={props}", "--gl=swangle", "--log=error", *extra]
     run(c + ([f"--browser-executable={CHROME}"] if Path(CHROME).exists() else []), cwd=STUDIO / "engine")
 
 
@@ -70,22 +70,25 @@ def main():
     pub = STUDIO / "engine/public/projects" / a.slug / "plates"
     pub.mkdir(parents=True, exist_ok=True)
     raw, plate = build / "plate.mp4", pub / "shot.mp4"
-    blender = [PY3D, STUDIO / "three-d/wide.py", S["scene"], "--frames", S["frames"], "--fps", S["fps"], "--pct", S.get("pct", 67),
+    blender = [PY3D, STUDIO / "three-d/wide.py", S.get("scene", ""), "--frames", S["frames"], "--fps", S["fps"], "--pct", S.get("pct", 67),
                "--samples", S.get("samples", 14), "--events", json.dumps(S["events"]), "--out", raw]
+    comp = S.get("composition", "Wide")  # any other composition draws its own picture (Three.js): no Blender plate
     if a.still:
         return run(blender + ["--still", a.still])
     props = build / "props.json"
     props.write_text(json.dumps({"plate": f"projects/{a.slug}/plates/shot.mp4", "fps": S["fps"], "frames": S["frames"],
+                                 "events": S["events"],
                                  "texts": [{**t, "in": ev(t["in"]), "out": ev(t["out"])} for t in S["texts"]]}, ensure_ascii=False))
     if a.comp:
         for f in a.comp.split(","):
-            remotion("still", out / f"comp_{int(f):04d}.png", props, f"--frame={f}")
+            remotion("still", comp, out / f"comp_{int(f):04d}.png", props, f"--frame={f}")
         return
     pic, wav, mp4 = build / "picture.mp4", build / "sound.wav", out / f"{a.slug}.mp4"
     if not a.sound_only:
-        run(blender)
-        plate.write_bytes(raw.read_bytes())
-        remotion("render", pic, props, "--codec=h264", "--crf=16", "--muted", "--color-space=bt709")
+        if comp == "Wide":
+            run(blender)
+            plate.write_bytes(raw.read_bytes())
+        remotion("render", comp, pic, props, "--codec=h264", "--crf=16", "--muted", "--color-space=bt709")
     sound(S, ev, wav)
     run(["ffmpeg", "-v", "error", "-y", "-i", pic, "-i", wav, "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-movflags",
          "+faststart", mp4])

@@ -1,0 +1,10 @@
+{
+  "slug": "candle-three",
+  "note": "Same shot as link-test, drawn by Three.js inside Remotion (comparison only, not an approved style). Text: the channel's own approved tagline; no facts, no brand asset.",
+  "composition": "CandleThree",
+  "fps": 24,
+  "frames": 132,
+  "events": {"ignite": 14, "settled": 44, "title": 52},
+  "texts": [{"text": "من ظلام السؤال إلى نور المعرفة", "gold": "نور المعرفة", "in": "title", "out": 124, "y": 0.2}],
+  "sfx": [{"name": "fire", "at": "ignite", "db": -30, "fade": 0.5}, {"name": "room_tone", "at": 0, "db": -44, "fade": 0.4}]
+}

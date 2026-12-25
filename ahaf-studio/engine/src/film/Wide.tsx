@@ -9,7 +9,7 @@ export type WideProps = {plate: string; fps: number; frames: number; texts: Wide
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
-const Line: React.FC<{t: WideText}> = ({t}) => {
+export const Line: React.FC<{t: WideText}> = ({t}) => {
   const f = useCurrentFrame();
   const a = interpolate(f, [t.in, t.in + 16], [0, 1], {...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1)});
   const b = interpolate(f, [t.out - 10, t.out], [1, 0], clamp);

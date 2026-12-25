@@ -5,6 +5,7 @@ import {OneScene, RenderData, Short} from './Short';
 import {Cover} from './Cover';
 import {Sheet} from './dev/Sheet';
 import {Wide, WideProps} from './film/Wide';
+import {CandleProps, CandleThree} from './film/CandleThree';
 
 loadFonts();
 
@@ -37,6 +38,9 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{slug: 'container-box', sceneId: 's01'} as SceneProps} calculateMetadata={sceneMeta} />
     <Composition id="Wide" component={Wide} durationInFrames={120} fps={24} width={1920} height={1080}
       defaultProps={{plate: '', fps: 24, frames: 120, texts: []} as WideProps}
+      calculateMetadata={({props}) => ({durationInFrames: props.frames, fps: props.fps})} />
+    <Composition id="CandleThree" component={CandleThree} durationInFrames={132} fps={24} width={1920} height={1080}
+      defaultProps={{fps: 24, frames: 132, texts: [], events: {ignite: 14, settled: 44}} as CandleProps}
       calculateMetadata={({props}) => ({durationInFrames: props.frames, fps: props.fps})} />
     <Still id="Cover" component={Cover} width={1080} height={1920} defaultProps={{slug: 'container-box'}} />
     <Still id="Sheet" component={Sheet} width={1080} height={1920} defaultProps={{page: 0}} />
