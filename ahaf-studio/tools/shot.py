@@ -40,10 +40,12 @@ def sound(S, ev, dst):
     buf = np.zeros((n, 2), np.float32)
     for s in S.get("sfx", []):
         at = round(ev(s["at"]) / S["fps"] * SR)
-        made = sfx.make(s["name"], dur=(n - at) / SR + 0.1)
+        made = sfx.make(s["name"], dur=(n - at) / SR + 2.5)  # loops come back shorter than asked
         x = np.asarray(made[0] if isinstance(made, tuple) else made, np.float32)
         x = np.repeat(x[:, None], 2, 1) if x.ndim == 1 else x
         x = x[: n - at] / (np.sqrt(np.mean(x ** 2)) + 1e-9) * 10 ** (s["db"] / 20)
+        top = 10 ** ((s["db"] + s.get("crest", 14)) / 20)  # crackles and clicks stay near their bed, never a jump
+        x = np.tanh(x / top) * top
         k = min(len(x) // 2, round(s.get("fade", 0.05) * SR))
         ramp = np.linspace(0, 1, k, dtype=np.float32)[:, None]
         x[:k] *= ramp
@@ -57,6 +59,7 @@ def main():
     ap.add_argument("slug")
     ap.add_argument("--still")
     ap.add_argument("--comp")
+    ap.add_argument("--sound-only", action="store_true", help="new sound under the finished picture")
     a = ap.parse_args()
     pdir = STUDIO / "projects" / a.slug
     S = json.loads((pdir / "shot.json").read_text())
@@ -78,10 +81,11 @@ def main():
         for f in a.comp.split(","):
             remotion("still", out / f"comp_{int(f):04d}.png", props, f"--frame={f}")
         return
-    run(blender)
-    plate.write_bytes(raw.read_bytes())
     pic, wav, mp4 = build / "picture.mp4", build / "sound.wav", out / f"{a.slug}.mp4"
-    remotion("render", pic, props, "--codec=h264", "--crf=16", "--muted", "--color-space=bt709")
+    if not a.sound_only:
+        run(blender)
+        plate.write_bytes(raw.read_bytes())
+        remotion("render", pic, props, "--codec=h264", "--crf=16", "--muted", "--color-space=bt709")
     sound(S, ev, wav)
     run(["ffmpeg", "-v", "error", "-y", "-i", pic, "-i", wav, "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-movflags",
          "+faststart", mp4])

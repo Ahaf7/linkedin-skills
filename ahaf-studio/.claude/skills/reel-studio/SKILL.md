@@ -62,6 +62,7 @@ PY=/home/user/ahaf-venv/bin/python
 $PY tools/shot.py <slug> --still 6,60,130    # 1. Blender stills, look at them
 $PY tools/shot.py <slug>                     # 2. picture, text, sound, file checks (in the background: it is slow)
 $PY tools/shot.py <slug> --comp 20,60,110    # 3. finished frames to look at
+$PY tools/shot.py <slug> --sound-only        # new sound, same picture
 ```
 
 A new shot = `three-d/scenes/<name>.py` with `build(sc, ctx)`, built from `three-d/nfq3d/`, plus a `shot.json`. Episodes with a
