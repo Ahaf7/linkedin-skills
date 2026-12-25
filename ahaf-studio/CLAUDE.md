@@ -105,6 +105,16 @@ action per shot, cue on the spoken word, hold, look at real frames. One 16:9 sho
 scene; `tools/shot.py <slug>` runs Blender, Remotion, sound and checks on shared `events`. The Reel Studio app itself is
 Windows-only and is not installed. Example: `projects/link-test`.
 
+## Approved look for 3D shots: the mix (founder, 2026-12-25, «نعم» to `projects/candle-mix2`)
+Three.js wood and material detail + Blender light, flame, motion and shadows + Remotion text. Reference: `projects/candle-mix2`.
+- `three-d/bake.py` computes the light once in Blender (about 4 min here) with Blender's own colour table; `CandleMix2.tsx`
+  projects it on the exact geometry and moves camera, flame and shadows live (31 s for 5.5 s of 1080p). Shadows sway by
+  blending two baked lamp positions. `tools/shot.py candle-mix2` runs it all.
+- Use it where the camera stays near one view and only light moves. A moving object, a big camera turn or a moved lamp needs a
+  new bake or a full Blender render. No depth of field yet; people, fog and cloth are untested.
+- It is the look of 3D shots, not a reason for more 3D: the hybrid directive's shares, type and labels rules stay.
+- The Jack the Ripper film: NOT to be applied there until the founder says so explicitly.
+
 ## Motion and Three.js skills (founder's request, 2026-12-25)
 Unmodified MIT copies in `.claude/skills/`: `motion-design` (LottieFiles, commit d77a9fc8) and 18 `threejs-*`
 (CloudAI-X, commit 9dd1234d, for three.js r188). NFQ rules and `reel-studio` win over them. For NFQ:
@@ -112,11 +122,7 @@ Unmodified MIT copies in `.claude/skills/`: `motion-design` (LottieFiles, commit
   Playful/Energetic overshoot. Never suggest or connect its Creator MCP (external service): Remotion renders our files.
 - `threejs-*`: in Remotion every motion comes from `useCurrentFrame()` inside `<ThreeCanvas>` (`@remotion/three`); never
   `useFrame`, `setAnimationLoop`, clocks or CSS, which break frame-by-frame renders. Packages are in the engine.
-  Comparison shots, tests only, the founder has NOT approved any look (do not copy one into a film before that):
-  `projects/link-test` (all Blender), `candle-three` (all Three.js), `candle-mix` (mix: `three-d/bake.py` renders the light once
-  in Blender, `engine/src/film/CandleMix.tsx` projects it on the same geometry and moves camera and flame live; shadows are
-  fixed, the camera stays near the baked view, big moves of objects or lights need a new bake), `candle-mix2` (founder's pick of
-  parts, 2026-12-25: Three.js wood + Blender flame, motion and shadows; shadows sway by blending two baked lamp positions).
+  Older comparison shots, NOT approved looks: `projects/link-test`, `candle-three`, `candle-mix`.
 - Blender stays the tool for realistic hero shots; Three.js is for lighter 3D that has to live inside the Remotion scene.
 
 ## YouTube helper skills `yt-*` (installed 2026-12-23, founder: «ثبتيها في مشروع نفق بس الكومنتات لا تتدخلي فيها»)

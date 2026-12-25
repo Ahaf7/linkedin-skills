@@ -50,6 +50,7 @@ One row per beat, in the film's storyboard:
 | never Arabic text that must be read | never fake 3D of a real object |
 
 2.5D: render the background once or from a few cameras in Blender, then move layers. It is the cheapest cinematic shot here.
+Approved look for 3D shots: the mix of `projects/candle-mix2`, see `ahaf-studio/CLAUDE.md` (Approved look for 3D shots).
 
 ## One shot, one file, one command
 

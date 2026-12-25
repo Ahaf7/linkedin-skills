@@ -1,6 +1,6 @@
 {
   "slug": "candle-mix2",
-  "note": "Same shot as link-test, light baked once in Blender, Three.js wood with Blender flame, motion and moving shadows (comparison only, not an approved style). Text: the channel's own approved tagline; no facts, no brand asset.",
+  "note": "Same shot as link-test, light baked once in Blender, Three.js wood with Blender flame, motion and moving shadows (approved look for NFQ 3D shots, 2026-12-25). Text: the channel's own approved tagline; no facts, no brand asset.",
   "composition": "CandleMix2",
   "bake": "candle_mix2",
   "fps": 24,

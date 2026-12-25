@@ -1,4 +1,4 @@
-// Founder's pick of the two looks (2026-12-25): the Three.js wood with Blender's flame, motion and shadows. Test shot, not approved.
+// Founder's pick of the two looks (2026-12-25): the Three.js wood with Blender's flame, motion and shadows. Approved look for NFQ 3D shots.
 // Light: three-d/bake.py + scenes/candle_mix2.py. Motion below is candle_desk.py line for line, so timing and sway are Blender's.
 import React, {useEffect, useLayoutEffect, useMemo, useState} from 'react';
 import {AbsoluteFill, staticFile, useCurrentFrame, useDelayRender, useVideoConfig} from 'remotion';
