@@ -1,0 +1,11 @@
+{
+  "slug": "candle-mix2",
+  "note": "Same shot as link-test, light baked once in Blender, Three.js wood with Blender flame, motion and moving shadows (comparison only, not an approved style). Text: the channel's own approved tagline; no facts, no brand asset.",
+  "composition": "CandleMix2",
+  "bake": "candle_mix2",
+  "fps": 24,
+  "frames": 132,
+  "events": {"ignite": 14, "settled": 44, "title": 52},
+  "texts": [{"text": "من ظلام السؤال إلى نور المعرفة", "gold": "نور المعرفة", "in": "title", "out": 124, "y": 0.2}],
+  "sfx": [{"name": "fire", "at": "ignite", "db": -30, "fade": 0.5}, {"name": "room_tone", "at": 0, "db": -44, "fade": 0.4}]
+}

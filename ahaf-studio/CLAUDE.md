@@ -115,7 +115,8 @@ Unmodified MIT copies in `.claude/skills/`: `motion-design` (LottieFiles, commit
   Comparison shots, tests only, the founder has NOT approved any look (do not copy one into a film before that):
   `projects/link-test` (all Blender), `candle-three` (all Three.js), `candle-mix` (mix: `three-d/bake.py` renders the light once
   in Blender, `engine/src/film/CandleMix.tsx` projects it on the same geometry and moves camera and flame live; shadows are
-  fixed, the camera stays near the baked view, big moves of objects or lights need a new bake).
+  fixed, the camera stays near the baked view, big moves of objects or lights need a new bake), `candle-mix2` (founder's pick of
+  parts, 2026-12-25: Three.js wood + Blender flame, motion and shadows; shadows sway by blending two baked lamp positions).
 - Blender stays the tool for realistic hero shots; Three.js is for lighter 3D that has to live inside the Remotion scene.
 
 ## YouTube helper skills `yt-*` (installed 2026-12-23, founder: «ثبتيها في مشروع نفق بس الكومنتات لا تتدخلي فيها»)

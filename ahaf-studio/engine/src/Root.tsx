@@ -7,6 +7,7 @@ import {Sheet} from './dev/Sheet';
 import {Wide, WideProps} from './film/Wide';
 import {CandleProps, CandleThree} from './film/CandleThree';
 import {CandleMix} from './film/CandleMix';
+import {CandleMix2} from './film/CandleMix2';
 
 loadFonts();
 
@@ -44,6 +45,9 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{fps: 24, frames: 132, texts: [], events: {ignite: 14, settled: 44}} as CandleProps}
       calculateMetadata={({props}) => ({durationInFrames: props.frames, fps: props.fps})} />
     <Composition id="CandleMix" component={CandleMix} durationInFrames={132} fps={24} width={1920} height={1080}
+      defaultProps={{fps: 24, frames: 132, texts: [], events: {ignite: 14, settled: 44}} as CandleProps}
+      calculateMetadata={({props}) => ({durationInFrames: props.frames, fps: props.fps})} />
+    <Composition id="CandleMix2" component={CandleMix2} durationInFrames={132} fps={24} width={1920} height={1080}
       defaultProps={{fps: 24, frames: 132, texts: [], events: {ignite: 14, settled: 44}} as CandleProps}
       calculateMetadata={({props}) => ({durationInFrames: props.frames, fps: props.fps})} />
     <Still id="Cover" component={Cover} width={1080} height={1920} defaultProps={{slug: 'container-box'}} />
