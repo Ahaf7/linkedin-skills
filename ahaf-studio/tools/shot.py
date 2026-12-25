@@ -88,6 +88,8 @@ def main():
         if comp == "Wide":
             run(blender)
             plate.write_bytes(raw.read_bytes())
+        if S.get("bake"):  # Blender lights the room once, Three.js films it (three-d/bake.py, cached)
+            run([PY3D, STUDIO / "three-d/bake.py", S["bake"], pub])
         remotion("render", comp, pic, props, "--codec=h264", "--crf=16", "--muted", "--color-space=bt709")
     sound(S, ev, wav)
     run(["ffmpeg", "-v", "error", "-y", "-i", pic, "-i", wav, "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-movflags",

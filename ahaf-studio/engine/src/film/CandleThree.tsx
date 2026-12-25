@@ -14,12 +14,12 @@ export type CandleEvents = {ignite: number; settled: number};
 export type CandleProps = {fps: number; frames: number; texts: WideText[]; events: CandleEvents};
 
 /** Everything worth tuning is here: look, light and motion. */
-const T = {
+export const T = {
   candela: 0.3, flameColor: [1.0, 0.6, 0.27], exposure: 1.0, contrast: 1.0,
   bounce: 0.025, env: 0.32, moon: 0.3, glow: 0.3, dust: 14,
   camFrom: [0.1, -1.16, 0.4], camTo: [0.04, -0.94, 0.33], camTarget: [0.1, 0.1, 0.115],
 };
-const CANDLE = new THREE.Vector3(0.06, 0.2, 0);
+export const CANDLE = new THREE.Vector3(0.06, 0.2, 0);
 
 // ---- seeded noise and textures
 const hash = (x: number, y: number, s: number) => {
@@ -40,7 +40,7 @@ const fbm = (x: number, y: number, s: number, oct = 5) => {
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** fn(u, v) -> 0..1; `tint` gives a colour map (linear in, sRGB stored), without it a grey data map (bump, roughness). */
-const tex = (w: number, h: number, fn: (u: number, v: number) => number, tint?: (n: number) => number[]) => {
+export const tex = (w: number, h: number, fn: (u: number, v: number) => number, tint?: (n: number) => number[]) => {
   const d = new Uint8Array(w * h * 4), c = new THREE.Color();
   for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p += 4) {
     const n = fn((x + 0.5) / w, (y + 0.5) / h);
@@ -79,6 +79,54 @@ void main(){
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
+
+/** Flame, halo and dust: drawn live, whatever lights the room. */
+export const liveFlame = (root: THREE.Object3D) => {
+  // flame and halo
+  const fm = new THREE.ShaderMaterial({vertexShader: FLAME_VERT, fragmentShader: FLAME_FRAG, transparent: true, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    uniforms: {uK: {value: 0}, uBase: {value: 0}, uTip: {value: 0}, uSpark: {value: 0}}});
+  const flame = new THREE.Mesh(new THREE.PlaneGeometry(0.026, 0.055), fm); flame.renderOrder = 3; root.add(flame);
+  const hm = new THREE.ShaderMaterial({vertexShader: FLAME_VERT, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+    uniforms: {uK: {value: 0}}, fragmentShader: `varying vec2 vUv; uniform float uK; void main(){ float r = length(vUv - 0.5) * 2.0;
+      float g = 0.55 * exp(-r * 16.0) + 0.16 * exp(-r * 5.0) * smoothstep(1.0, 0.4, r);
+      float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
+      gl_FragColor = vec4(vec3(1.0, 0.46, 0.15) * g * uK + n / 255.0 * step(r, 1.0), 1.0); }`});
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), hm); halo.renderOrder = 4; root.add(halo);
+  // dust in the light: the quiet background layer
+  const soft = tex(32, 32, (u, v) => ss(1, 0, 2 * Math.hypot(u - 0.5, v - 0.5)) ** 2);
+  const dm = new THREE.PointsMaterial({size: 0.0034, map: soft, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true});
+  const dg = new THREE.BufferGeometry();
+  dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(T.dust * 3), 3));
+  dg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(T.dust * 3), 3));
+  const dust = new THREE.Points(dg, dm); dust.frustumCulled = false; root.add(dust);
+  const update = (f: number, events: CandleEvents, cam: THREE.Camera) => {
+    const {k, spark} = burn(f, events), light = burn(f - 1, events).k; // the room answers one frame after the flame
+    const sway = (g: number) => 0.0016 * flick(g, 400), s0 = sway(f), s1 = sway(f - 3);
+    flame.position.set(CANDLE.x, CANDLE.y, 0.1615 + 0.0275 - 0.0053);
+    flame.rotation.set(Math.PI / 2, 0, 0);
+    fm.uniforms.uK.value = 0.86 * k; fm.uniforms.uSpark.value = spark;
+    fm.uniforms.uBase.value = s0 * 12; fm.uniforms.uTip.value = s1 * 190; // tip lags the foot by three frames
+    halo.position.set(CANDLE.x + s1, CANDLE.y, 0.18); halo.quaternion.copy(cam.quaternion); hm.uniforms.uK.value = T.glow * light;
+    const p = dg.attributes.position as THREE.BufferAttribute, c = dg.attributes.color as THREE.BufferAttribute;
+    for (let i = 0; i < T.dust; i++) {
+      const r = (q: number) => hash(i, q, 500), g = f + 200 * r(4);
+      p.setXYZ(i, -0.35 + 0.8 * r(1) + 0.03 * Math.sin(g * 0.021 + 6 * r(5)), -0.25 + 0.5 * r(2), 0.09 + 0.26 * r(3) + 0.00022 * f + 0.008 * Math.sin(g * 0.034));
+      const d2 = (p.getX(i) - CANDLE.x) ** 2 + (p.getY(i) - CANDLE.y) ** 2 + (p.getZ(i) - 0.18) ** 2;
+      const b = light * Math.min(0.5, 0.018 / (d2 + 0.02)) * (0.6 + 0.4 * Math.sin(g * 0.06));
+      c.setXYZ(i, b, b * 0.55, b * 0.24);
+    }
+    p.needsUpdate = c.needsUpdate = true;
+  };
+  return {update};
+};
+
+/** Same camera path as the Blender scene. */
+export const moveCamera = (cam: THREE.Camera, f: number, n: number) => {
+  const u = interpolate(f, [0, n - 1], [0, 1]), e = u * u * u * (u * (u * 6 - 15) + 10);
+  const from = new THREE.Vector3(...(T.camFrom as [number, number, number])), to = new THREE.Vector3(...(T.camTo as [number, number, number]));
+  cam.up.set(0, 0, 1); cam.position.lerpVectors(from, to, e); cam.lookAt(...(T.camTarget as [number, number, number])); cam.updateMatrixWorld();
+};
 
 const build = () => {
   const root = new THREE.Group();
@@ -161,25 +209,8 @@ const build = () => {
   });
   const hemi = new THREE.HemisphereLight(new THREE.Color(0.35, 0.16, 0.07), new THREE.Color(1, 0.42, 0.14), 0); hemi.position.set(0, 0, 1); root.add(hemi);
   const moon = new THREE.DirectionalLight(new THREE.Color(0.35, 0.48, 0.75), T.moon); moon.position.set(-1.5, -0.3, 1.3); root.add(moon);
-  // flame and halo
-  const fm = new THREE.ShaderMaterial({vertexShader: FLAME_VERT, fragmentShader: FLAME_FRAG, transparent: true, depthWrite: false,
-    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    uniforms: {uK: {value: 0}, uBase: {value: 0}, uTip: {value: 0}, uSpark: {value: 0}}});
-  const flame = new THREE.Mesh(new THREE.PlaneGeometry(0.026, 0.055), fm); flame.renderOrder = 3; root.add(flame);
-  const hm = new THREE.ShaderMaterial({vertexShader: FLAME_VERT, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-    uniforms: {uK: {value: 0}}, fragmentShader: `varying vec2 vUv; uniform float uK; void main(){ float r = length(vUv - 0.5) * 2.0;
-      float g = 0.55 * exp(-r * 16.0) + 0.16 * exp(-r * 5.0) * smoothstep(1.0, 0.4, r);
-      float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
-      gl_FragColor = vec4(vec3(1.0, 0.46, 0.15) * g * uK + n / 255.0 * step(r, 1.0), 1.0); }`});
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), hm); halo.renderOrder = 4; root.add(halo);
-  // dust in the light: the quiet background layer
-  const soft = tex(32, 32, (u, v) => ss(1, 0, 2 * Math.hypot(u - 0.5, v - 0.5)) ** 2);
-  const dm = new THREE.PointsMaterial({size: 0.0034, map: soft, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true});
-  const dg = new THREE.BufferGeometry();
-  dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(T.dust * 3), 3));
-  dg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(T.dust * 3), 3));
-  const dust = new THREE.Points(dg, dm); dust.frustumCulled = false; root.add(dust);
-  return {root, pts, hemi, wax, flame, fm, halo, hm, dg};
+  const live = liveFlame(root);
+  return {root, pts, hemi, wax, live};
 };
 
 /** What the brass and the wood mirror: a dark room, a warm lit desk below, a small bright flame-side patch. */
@@ -194,7 +225,7 @@ const environment = (gl: THREE.WebGLRenderer) => {
   return t;
 };
 
-const flick = (f: number, s: number) => (vnoise(f * 0.21, 0.5, s) - 0.5) * 1.3 + (vnoise(f * 0.55, 0.5, s + 1) - 0.5) * 0.7;
+export const flick = (f: number, s: number) => (vnoise(f * 0.21, 0.5, s) - 0.5) * 1.3 + (vnoise(f * 0.55, 0.5, s + 1) - 0.5) * 0.7;
 
 /** motion-design: ember (anticipation) -> flare -> starved dip -> growth, small overshoot -> settle. Height and light are one event. */
 export const burn = (f: number, ev: CandleEvents) => {
@@ -215,30 +246,15 @@ const Desk: React.FC<{events: CandleEvents}> = ({events}) => {
     const {k, spark} = burn(f, events), light = burn(f - 1, events).k; // the room answers one frame after the flame
     scene.environment = env;
     scene.environmentIntensity = T.env * light;
-    const sway = (g: number) => 0.0016 * flick(g, 400), s0 = sway(f), s1 = sway(f - 3);
+    const s1 = 0.0016 * flick(f - 3, 400);
     w.pts.forEach(({l, o}) => {
       l.intensity = (T.candela / w.pts.length) * (light + 0.012 * spark);
       l.position.set(CANDLE.x + o[0] + s1 * 1.6, CANDLE.y + o[1], 0.176 + (o[2] + 0.004) * Math.max(0.3, k));
     });
     w.hemi.intensity = T.bounce * light;
     w.wax.emissiveIntensity = 0.8 * light;
-    const cam = camera as THREE.PerspectiveCamera, u = interpolate(f, [0, n - 1], [0, 1]), e = u * u * u * (u * (u * 6 - 15) + 10);
-    const from = new THREE.Vector3(...(T.camFrom as [number, number, number])), to = new THREE.Vector3(...(T.camTo as [number, number, number]));
-    cam.up.set(0, 0, 1); cam.position.lerpVectors(from, to, e); cam.lookAt(...(T.camTarget as [number, number, number])); cam.updateMatrixWorld();
-    w.flame.position.set(CANDLE.x, CANDLE.y, 0.1615 + 0.0275 - 0.0053);
-    w.flame.rotation.set(Math.PI / 2, 0, 0);
-    w.fm.uniforms.uK.value = 0.86 * k; w.fm.uniforms.uSpark.value = spark;
-    w.fm.uniforms.uBase.value = s0 * 12; w.fm.uniforms.uTip.value = s1 * 190; // tip lags the foot by three frames
-    w.halo.position.set(CANDLE.x + s1, CANDLE.y, 0.18); w.halo.quaternion.copy(cam.quaternion); w.hm.uniforms.uK.value = T.glow * light;
-    const p = w.dg.attributes.position as THREE.BufferAttribute, c = w.dg.attributes.color as THREE.BufferAttribute;
-    for (let i = 0; i < T.dust; i++) {
-      const r = (q: number) => hash(i, q, 500), g = f + 200 * r(4);
-      p.setXYZ(i, -0.35 + 0.8 * r(1) + 0.03 * Math.sin(g * 0.021 + 6 * r(5)), -0.25 + 0.5 * r(2), 0.09 + 0.26 * r(3) + 0.00022 * f + 0.008 * Math.sin(g * 0.034));
-      const d2 = (p.getX(i) - CANDLE.x) ** 2 + (p.getY(i) - CANDLE.y) ** 2 + (p.getZ(i) - 0.18) ** 2;
-      const b = light * Math.min(0.5, 0.018 / (d2 + 0.02)) * (0.6 + 0.4 * Math.sin(g * 0.06));
-      c.setXYZ(i, b, b * 0.55, b * 0.24);
-    }
-    p.needsUpdate = c.needsUpdate = true;
+    moveCamera(camera, f, n);
+    w.live.update(f, events, camera);
   }, [f, n, events, env, w, scene, camera]);
   return <primitive object={w.root} />;
 };

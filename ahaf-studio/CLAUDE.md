@@ -112,8 +112,10 @@ Unmodified MIT copies in `.claude/skills/`: `motion-design` (LottieFiles, commit
   Playful/Energetic overshoot. Never suggest or connect its Creator MCP (external service): Remotion renders our files.
 - `threejs-*`: in Remotion every motion comes from `useCurrentFrame()` inside `<ThreeCanvas>` (`@remotion/three`); never
   `useFrame`, `setAnimationLoop`, clocks or CSS, which break frame-by-frame renders. Packages are in the engine.
-  Comparison shot `projects/candle-three` (`engine/src/film/CandleThree.tsx`) against `projects/link-test`: a test only, the
-  founder has NOT approved either look; do not copy it into a film before that.
+  Comparison shots, tests only, the founder has NOT approved any look (do not copy one into a film before that):
+  `projects/link-test` (all Blender), `candle-three` (all Three.js), `candle-mix` (mix: `three-d/bake.py` renders the light once
+  in Blender, `engine/src/film/CandleMix.tsx` projects it on the same geometry and moves camera and flame live; shadows are
+  fixed, the camera stays near the baked view, big moves of objects or lights need a new bake).
 - Blender stays the tool for realistic hero shots; Three.js is for lighter 3D that has to live inside the Remotion scene.
 
 ## YouTube helper skills `yt-*` (installed 2026-12-23, founder: «ثبتيها في مشروع نفق بس الكومنتات لا تتدخلي فيها»)
