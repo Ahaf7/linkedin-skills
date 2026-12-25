@@ -113,7 +113,8 @@ Three.js wood and material detail + Blender light, flame, motion and shadows + R
 - Use it where the camera stays near one view and only light moves. A moving object, a big camera turn or a moved lamp needs a
   new bake or a full Blender render. No depth of field yet; people, fog and cloth are untested.
 - It is the look of 3D shots, not a reason for more 3D: the hybrid directive's shares, type and labels rules stay.
-- The Jack the Ripper film: NOT to be applied there until the founder says so explicitly.
+- Only in scenes that need it, never all of them (founder, 2026-12-25: «في المشاهد التي تستلزم وليس كلها», said of the film in
+  production). Coming scenes only; nothing approved is redone; show the founder one shot first.
 
 ## Motion and Three.js skills (founder's request, 2026-12-25)
 Unmodified MIT copies in `.claude/skills/`: `motion-design` (LottieFiles, commit d77a9fc8) and 18 `threejs-*`
