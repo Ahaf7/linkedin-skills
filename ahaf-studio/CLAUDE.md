@@ -105,6 +105,16 @@ action per shot, cue on the spoken word, hold, look at real frames. One 16:9 sho
 scene; `tools/shot.py <slug>` runs Blender, Remotion, sound and checks on shared `events`. The Reel Studio app itself is
 Windows-only and is not installed. Example: `projects/link-test`.
 
+## Motion and Three.js skills (founder's request, 2026-12-25)
+Unmodified MIT copies in `.claude/skills/`: `motion-design` (LottieFiles, commit d77a9fc8) and 18 `threejs-*`
+(CloudAI-X, commit 9dd1234d, for three.js r188). NFQ rules and `reel-studio` win over them. For NFQ:
+- `motion-design`: use its easing, weight, staging and layering. Its durations are for app UI, too short for film; ignore
+  Playful/Energetic overshoot. Never suggest or connect its Creator MCP (external service): Remotion renders our files.
+- `threejs-*`: in Remotion every motion comes from `useCurrentFrame()` inside `<ThreeCanvas>` (`@remotion/three`); never
+  `useFrame`, `setAnimationLoop`, clocks or CSS, which break frame-by-frame renders. The engine does NOT have `three`,
+  `@react-three/fiber` or `@remotion/three` yet: add them (`@remotion/three` at the Remotion version) with the first scene that needs them.
+- Blender stays the tool for realistic hero shots; Three.js is for lighter 3D that has to live inside the Remotion scene.
+
 ## YouTube helper skills `yt-*` (installed 2026-12-23, founder: «ثبتيها في مشروع نفق بس الكومنتات لا تتدخلي فيها»)
 Eleven skills in `.claude/skills/` from github.com/pedrambuilds/youtube-agent-skill (MIT, licence in each folder):
 title, seo, script, hook, thumb, shorts, human, retention, stats, ideas, plan. Their files: `youtube/channel.md`,
