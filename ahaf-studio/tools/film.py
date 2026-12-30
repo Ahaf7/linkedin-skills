@@ -437,8 +437,8 @@ def look_hand(f, F):
 def look_log(f, F):
     n = 8
     tag = f"_f{f}" if f < n else ""
-    p = .72 + .28 * math.sin(2 * math.pi * F / 40)
-    return dict(gain=dict(alarm=.50 * p, cold=1.05), move=(-.005 + .010 * f / 36, .003 * f / 36, .004 + .035 * f / 36), focus=.335, ap=7, tag=tag), 1.7
+    p = .62 + .38 * math.sin(2 * math.pi * F / 40)
+    return dict(gain=dict(alarm=.95 * p, cold=1.0), move=(-.005 + .010 * f / 36, .003 * f / 36, .004 + .035 * f / 36), focus=.335, ap=7, tag=tag), 1.7
 
 
 RELAY_T = [2, 7, 11, 14, 19, 22, 26]                                 # frames at which the call moves one cabinet row on (relay clicks)

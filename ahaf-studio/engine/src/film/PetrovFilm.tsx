@@ -52,6 +52,7 @@ export const PetrovEnd: React.FC<EndProps> = ({video, audio, logo, cues, frames}
       <div style={{...TITLE2, position: 'absolute', top: 1396, width: '100%', textAlign: 'center', direction: 'rtl', fontSize: 58, color: C.ivory, opacity: tw(f, [follow, follow + 9], [0, 1], easeOut)}}>
         تابع نَفَقْ <span style={{direction: 'ltr', unicodeBidi: 'isolate', fontFamily: FONT.latin, fontWeight: 600, color: C.gold}}>@nfqdoc</span>
       </div>
+      {audio && <Audio src={staticFile(audio)} />}
     </AbsoluteFill>
   );
 };
