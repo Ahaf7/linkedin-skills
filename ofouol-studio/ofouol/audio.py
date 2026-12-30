@@ -144,9 +144,11 @@ def mix_key(cfg, tl):
         names |= {(e if isinstance(e, str) else e["name"]) for e in s.spec.get("sfx", [])}
         tr = lib.transition(s.transition)
         names.add(s.spec.get("transition_sfx", tr.get("sfx")) or "")
+    for pool in (cfg["audio"].get("transition_sounds") or {}).values():
+        names |= set(pool)
     return stable_hash(code_sig("audio.py", "sfxgen.py", "separate.py"), cfg["audio"], cfg["style"].get("ambience"), tl.frames, tl.fps,
                        [(c.spec, c.start, file_sig(c.src["path"])) for c in tl.clips],
-                       [(s.f0, s.f1, s.transition, s.section, s.spec.get("sfx"), s.spec.get("transition_sfx"))
+                       [(s.f0, s.f1, s.transition, s.section, s.spec.get("sfx"), s.spec.get("transition_sfx"), s.spec.get("_title"))
                         for s in tl.shots], sorted(n for n in names if n),
                        {n: lib.sfx.get(n) for n in names if n}, cfg.get("audio_extra"))
 
@@ -195,16 +197,31 @@ def build_mix(cfg, tl, out_wav: Path, voice_wav: Path | None = None) -> dict:
 
     fx = np.zeros((n, 2), np.float32)
     events = []
+    tmap = au.get("transition_sounds") or {}      # {transition, "title" or "default": [sound, ...]} rotated per use
+    rot: dict = {}
     for s in tl.shots:
         t0, t1 = s.f0 / tl.fps, s.f1 / tl.fps
         if s.idx > 0:                                # sound on every cut
             tr = lib.transition(s.transition)
-            name = s.spec.get("transition_sfx", tr.get("sfx"))
+            name = s.spec.get("transition_sfx")
+            is_title = bool(s.spec.get("_title") and tmap.get("title"))
+            if not name:
+                kind = "title" if is_title else s.transition
+                pool = tmap.get(kind) or tmap.get("default")
+                if pool:
+                    name = pool[rot.get(kind, 0) % len(pool)]
+                    rot[kind] = rot.get(kind, 0) + 1
+                else:
+                    name = tr.get("sfx")
             if name:
                 a, meta = sound(name)
                 lvl = au["transition_db"] + float(tr.get("sfx_db", 0))
                 if s.section or tr.get("section"):
                     lvl = au["section_db"] + float(tr.get("sfx_db", 0))
+                if is_title:
+                    lvl = au["section_db"]
+                elif act[min(n - 1, int(t0 * SR)), 0] > 0.3:      # softer while someone is talking
+                    lvl += float(au.get("cut_talk_db", 0))
                 g = vpk * 10 ** (lvl / 20) / (np.max(np.abs(a)) + 1e-9)
                 place(fx, a, int(round((t0 - meta.get("peak", 0)) * SR)), g)
                 events.append({"t": round(t0, 2), "sound": name, "db": lvl})

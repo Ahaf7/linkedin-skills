@@ -96,14 +96,6 @@
  ],
  "shots": [
   {
-   "src": "media/dark.mp4",
-   "until": "cue:0",
-   "motion": "push_in_slow",
-   "sfx": [
-    "wind_gust"
-   ]
-  },
-  {
    "src": "media/split.jpg",
    "until": "cue:2",
    "motion": "drift_left",
@@ -137,6 +129,14 @@
    "transition": "dip",
    "sfx": [
     "sea"
+   ],
+   "until": "title"
+  },
+  {
+   "src": "media/dark.mp4",
+   "motion": "push_in_slow",
+   "sfx": [
+    "wind_gust"
    ]
   }
  ],

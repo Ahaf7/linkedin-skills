@@ -2,7 +2,7 @@
  "label": "Ice — جليدي",
  "mood": "انضباط، صلابة، فجر بارد (فيديو انضباط)",
  "text": {
-  "ar_font": "Lateef-SemiBold",
+  "ar_font": "Lateef-Regular",
   "en_font": "Cormorant-SemiBold",
   "tag_font": "Cormorant-SemiBold",
   "tag_font_ar": "Tajawal-Medium",
@@ -17,16 +17,18 @@
   "en_upper": false,
   "en_opacity": 0.92,
   "color": "#DCEEFF",
-  "dark": "#08121D"
+  "dark": "#08121D",
+  "ar_scale": 0.78
  },
  "grade": "steel_dark",
  "grain": 5,
  "vignette": 0.32,
  "transitions": {
-  "default": "whip",
-  "section": "whip_long"
+  "default": "cut",
+  "section": "cut"
  },
  "ambience": [
   "wind_soft"
- ]
+ ],
+ "motion": "static"
 }

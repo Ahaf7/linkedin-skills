@@ -2,7 +2,7 @@
  "label": "Verse — آية وذكر",
  "mood": "تذكير إسلامي: نص قرآني دقيق، خشوع، بلا موسيقى",
  "text": {
-  "ar_font": "Scheherazade-SemiBold",
+  "ar_font": "Lateef-Regular",
   "en_font": "Cormorant-SemiBold",
   "tag_font": "Cormorant-SemiBold",
   "tag_font_ar": "Tajawal-Medium",
@@ -24,10 +24,11 @@
  "grain": 5,
  "vignette": 0.4,
  "transitions": {
-  "default": "dip",
-  "section": "dip_slow"
+  "default": "cut",
+  "section": "cut"
  },
  "ambience": [
   "night_wind"
- ]
+ ],
+ "motion": "static"
 }

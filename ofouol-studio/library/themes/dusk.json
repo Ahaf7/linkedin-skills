@@ -2,7 +2,7 @@
  "label": "Dusk — غروب أُفول",
  "mood": "توقيع الحساب: ليس كل ما يغيب يزول",
  "text": {
-  "ar_font": "Lateef-SemiBold",
+  "ar_font": "Lateef-Regular",
   "en_font": "Cormorant-SemiBold",
   "tag_font": "Cormorant-SemiBold",
   "tag_font_ar": "Tajawal-Medium",
@@ -17,17 +17,19 @@
   "en_upper": false,
   "en_opacity": 0.92,
   "color": "#FFE2CF",
-  "dark": "#1A0E10"
+  "dark": "#1A0E10",
+  "ar_scale": 0.78
  },
  "grade": "dusk",
  "grain": 5,
  "vignette": 0.32,
  "transitions": {
-  "default": "whip",
-  "section": "whip_long"
+  "default": "cut",
+  "section": "cut"
  },
  "ambience": [
   "wind_soft",
   "sea_far"
- ]
+ ],
+ "motion": "static"
 }

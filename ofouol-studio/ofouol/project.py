@@ -147,7 +147,9 @@ def build_timeline(cfg: dict) -> Timeline:
     tl = cfg["timeline"]
     title = cfg.get("title") or {}
     lead_in = float(tl.get("lead_in", 0.0))
-    if title.get("ar") or title.get("en"):
+    has_title = bool(title.get("ar") or title.get("en"))
+    title_end = has_title and tl.get("title_at", "end") == "end"      # the owner's rule: title card closes the video
+    if has_title and not title_end:
         lead_in = max(lead_in, float(title.get("dur", 2.4)))
 
     # voice clips, laid end to end
@@ -162,6 +164,10 @@ def build_timeline(cfg: dict) -> Timeline:
         clips.append(c)
         t = c.end
     end_t = t + float(tl.get("tail", 0.5)) if clips else max(t, float(tl.get("min_dur", 6.0)))
+    title_t = None
+    if title_end:
+        title_t = (t + float(tl.get("title_gap", 0.25))) if clips else max(0.0, end_t - float(title.get("dur", 2.4)))
+        end_t = title_t + float(title.get("dur", 2.4))
     if cfg.get("duration"):
         end_t = float(cfg["duration"])
     frames = int(round(end_t * fps))
@@ -170,12 +176,14 @@ def build_timeline(cfg: dict) -> Timeline:
 
     # cues
     cues: list[Cue] = []
-    if title.get("ar") or title.get("en"):
-        cues.append(Cue(-1, strip_tashkeel(title.get("ar", "")), title.get("en", ""), 0.0, lead_in, "title"))
+    if has_title:
+        t0, t1 = (title_t, dur) if title_end else (0.0, lead_in)
+        cues.append(Cue(-1, strip_tashkeel(title.get("ar", "")), title.get("en", ""), t0, t1, "title"))
     pending: dict[str, list] = {}
     last_voice = clips[0].id if clips else None
     for i, q in enumerate(cfg.get("cues", [])):
-        ar = strip_tashkeel(q.get("ar", "")).strip()
+        # Quran and poetry keep their tashkeel when the cue says so ("keep_tashkeel": true)
+        ar = (q.get("ar", "") if q.get("keep_tashkeel") else strip_tashkeel(q.get("ar", ""))).strip()
         en = (q.get("en") or "").strip()
         voice = q.get("voice", last_voice)
         last_voice = voice
@@ -217,14 +225,19 @@ def build_timeline(cfg: dict) -> Timeline:
     body_by_idx = {q.idx: q for q in body}
     bounds: list = [None] * (len(specs) + 1)
     bounds[0], bounds[-1] = 0.0, dur
+    lead = float(tl.get("shot_lead", 0.0))        # the picture changes a touch before its line
     for i, s in enumerate(specs):
-        if "until" in s:                          # ends at a time, or at a cue's start: "cue:4"
+        if "until" in s:                          # ends at a time, at the title card, or at a cue's start: "cue:4"
             u = s["until"]
-            if isinstance(u, str) and u.startswith("cue:"):
+            if u == "title":
+                if title_t is None:
+                    raise StudioError(f"shot {i} until 'title' but the video has no closing title card")
+                bounds[i + 1] = title_t - lead
+            elif isinstance(u, str) and u.startswith("cue:"):
                 k = int(u[4:])
                 if k not in body_by_idx:
                     raise StudioError(f"shot {i} until cue:{k} but that cue does not exist")
-                bounds[i + 1] = body_by_idx[k].start
+                bounds[i + 1] = max(0.0, body_by_idx[k].start - lead)
             else:
                 bounds[i + 1] = parse_time(u)
         elif "dur" in s and bounds[i] is not None:   # after an un-timed shot, 'dur' cannot anchor
@@ -255,6 +268,8 @@ def build_timeline(cfg: dict) -> Timeline:
     for i, s in enumerate(specs):
         s = dict(s)
         s.update(s.get("by_format", {}).get(cfg["fmt"], {}))
+        if title_t is not None and i > 0 and abs(fb[i] / fps - (title_t - lead)) < 2 / fps:
+            s["_title"] = True                    # the cut into the title card gets its own sound
         tr = s.get("transition") or (style["transitions"]["section"] if s.get("section")
                                      else style["transitions"]["default"])
         if i == 0:

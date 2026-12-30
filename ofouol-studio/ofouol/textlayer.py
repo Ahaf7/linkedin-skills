@@ -105,6 +105,16 @@ def _icon(name: str, size: int) -> Image.Image:
     return im.resize((size, size), Image.LANCZOS)
 
 
+def en_lines(text, f, trk, max_w):
+    """The English line as is, or split at the space that gives two balanced
+    lines when it is too wide (it wraps instead of shrinking)."""
+    if not text or text_width(text, f, trk) <= max_w or " " not in text:
+        return [text]
+    words = text.split()
+    pairs = [(" ".join(words[:i]), " ".join(words[i:])) for i in range(1, len(words))]
+    return list(min(pairs, key=lambda p: max(text_width(p[0], f, trk), text_width(p[1], f, trk))))
+
+
 def cue_font_sizes(cfg, tl, W, H):
     """One size for the whole video (identity rule), shrunk only if the longest
     line would leave the safe width."""
@@ -118,7 +128,9 @@ def cue_font_sizes(cfg, tl, W, H):
         ar *= max_w / widest
     en = ar * lay["en_scale"] * float(st.get("en_scale", 1.0))
     trk = float(st.get("en_tracking", 0.12))
-    widest = max([text_width(_case(q.en, st), font(st["en_font"], int(en)), trk * en) for q in body if q.en] or [0])
+    f_en = font(st["en_font"], int(en))
+    widest = max([max(text_width(l, f_en, trk * en) for l in en_lines(_case(q.en, st), f_en, trk * en, max_w))
+                  for q in body if q.en] or [0])
     if widest > max_w:
         en *= max_w / widest
     return int(ar), int(en)
@@ -154,7 +166,7 @@ def build_layers(cfg, tl, W, H) -> list[Layer]:
             for kind, text, ff, base, tr in (
                     ("title_ar", q.ar, tf, tb, 0),
                     ("title_en", _case(q.en, st), font(st["en_font"], int(tsize * lay["en_scale"])),
-                     tb + lay["en_offset"] * tsize, float(st.get("en_tracking", 0.12)) * tsize * lay["en_scale"])):
+                     tb + lay.get("title_en_offset", lay["en_offset"]) * tsize, float(st.get("en_tracking", 0.12)) * tsize * lay["en_scale"])):
                 if not text:
                     continue
                 c = Image.new("L", (W, H), 0)
@@ -169,7 +181,9 @@ def build_layers(cfg, tl, W, H) -> list[Layer]:
             if not text:
                 continue
             c = Image.new("L", (W, H), 0)
-            draw_line(c, text, ff, cx, base, tr)
+            lines = en_lines(text, ff, tr, lay["max_w"] * W) if kind == "en" else [text]
+            for k, line in enumerate(lines):
+                draw_line(c, line, ff, cx, base + k * float(lay.get("en_leading", 1.23)) * en_px, tr)
             L = _crop_layer(c, kind, f0, f1, fade_in=fade, fade_out=fade, opacity=op, text=text)
             if L:
                 layers.append(L)
@@ -208,15 +222,17 @@ def build_layers(cfg, tl, W, H) -> list[Layer]:
         tf = font(st.get("wm_font", st["en_font"]), int(isz * 1.05))
         text = wm.get("text", brand["text"])
         icons = wm.get("icons", brand["icons"])
-        gap = int(isz * 0.55)
-        tw = text_width(text, tf, 0.08 * isz)
-        total = len(icons) * isz + len(icons) * gap + tw
+        gap = int(isz * 0.42)
+        trk_wm = float(wm.get("tracking", 0.34)) * isz
+        tw = text_width(text, tf, trk_wm)
+        lead_wm = int(isz * 0.62)                 # a wider gap between the icons and the handle
+        total = len(icons) * isz + max(0, len(icons) - 1) * gap + lead_wm + gap + tw
         c = Image.new("L", (W, H), 0)
         x = int(cx - total / 2)
         for name in icons:
             c.paste(_icon(name, isz), (x, y - isz // 2), _icon(name, isz))
             x += isz + gap
-        draw_line(c, text, tf, x + tw / 2, y + isz * 0.36, 0.08 * isz)
+        draw_line(c, text, tf, x + lead_wm + tw / 2, y + isz * 0.36, trk_wm)
         L = _crop_layer(c, "wm", 0, tl.frames, opacity=float(wm.get("opacity", 0.78)), text=text)
         if L:
             layers.append(L)

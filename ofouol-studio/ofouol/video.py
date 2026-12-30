@@ -217,6 +217,9 @@ class TextBlender:
         self.C = np.array(hex_rgb(style_text["color"]), np.float32)
         self.D = np.array(hex_rgb(style_text.get("dark", "#000000")), np.float32)
         self.lo, self.hi = style_text.get("adapt", [0.40, 0.64])
+        grad = style_text.get("color_grad")          # metallic look: colour stops from the top of a line to its foot
+        self.G = np.array([hex_rgb(c) for c in grad], np.float32) if grad else None
+        self.ta = float(style_text.get("text_alpha", 1.0))
         self.W, self.H = W, H
 
     def __call__(self, fr, f):
@@ -229,16 +232,22 @@ class TextBlender:
         x0 = max(0, min(L.x for L, _ in act))
         x1 = min(self.W, max(L.x + L.mask.shape[1] for L, _ in act))
         alpha = np.zeros((y1 - y0, x1 - x0), np.float32)
+        C = self.C if self.G is None else np.broadcast_to(self.C, (y1 - y0, 1, 3)).copy()
         for L, a in act:
             h, w = L.mask.shape
             ys, xs = L.y - y0, L.x - x0
             sub = alpha[ys:ys + h, xs:xs + w]
-            np.maximum(sub, L.mask[: sub.shape[0], : sub.shape[1]] * (a / 255.0), out=sub)
+            np.maximum(sub, L.mask[: sub.shape[0], : sub.shape[1]] * (a * self.ta / 255.0), out=sub)
+            if self.G is not None:                   # layers are stacked vertically, so a colour per row is enough
+                u = np.linspace(0, len(self.G) - 1, max(2, h))[: sub.shape[0]]
+                i = np.minimum(u.astype(int), len(self.G) - 2)
+                v = (u - i)[:, None]
+                C[ys:ys + sub.shape[0], 0] = self.G[i] * (1 - v) + self.G[i + 1] * v
         bg = fr[y0:y1, x0:x1].astype(np.float32) / 255.0
         if self.mode == "normal":
-            txt = np.broadcast_to(self.C, bg.shape)
+            txt = np.broadcast_to(C, bg.shape)
         else:
-            diff = np.abs(bg - self.C)
+            diff = np.abs(bg - C)
             if self.mode == "difference":
                 txt = diff
             else:
@@ -268,7 +277,8 @@ def segment_key(job) -> str:
     return stable_hash(code_sig("video.py", "textlayer.py", "designs"), job["W"], job["H"], job["fps"], job["q"], shot.spec, src_sig,
                        shot.f0, shot.f1, job["tin"], job["tout"], st.get("grade"), st.get("grain"),
                        st.get("vignette"), st.get("motion"), st["text"].get("color"), st["text"].get("dark"),
-                       st["text"].get("blend"), st["text"].get("adapt"), [layer_sig(L) for L in job["layers"]],
+                       st["text"].get("blend"), st["text"].get("adapt"), st["text"].get("color_grad"),
+                       st["text"].get("text_alpha"), [layer_sig(L) for L in job["layers"]],
                        job.get("designs"), get_library().filters.get(shot.spec.get("grade", st.get("grade"))))
 
 

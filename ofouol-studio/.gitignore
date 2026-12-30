@@ -5,3 +5,4 @@ projects/*/out/
 projects/*/media/
 sfx_preview/
 __pycache__/
+library/sfx/manifest.local.json

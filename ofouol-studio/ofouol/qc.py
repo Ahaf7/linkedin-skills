@@ -29,7 +29,7 @@ def preflight(name, fmt=None) -> list[tuple[str, str]]:
 
     for i, q in enumerate(raw.get("cues", [])):
         ar = q.get("ar", "")
-        if AR_DIACRITICS.search(ar):
+        if AR_DIACRITICS.search(ar) and not q.get("keep_tashkeel"):
             add("warn", f"cue {i}: diacritics (tashkeel) removed automatically: the identity uses none")
         if "\n" in ar or "\n" in q.get("en", ""):
             add("error", f"cue {i}: one line per cue (found a line break)")
@@ -65,7 +65,9 @@ def preflight(name, fmt=None) -> list[tuple[str, str]]:
             add("error", f"{L.kind} '{L.text[:30]}' leaves the safe area {safe}")
 
     for s in tl.shots:
-        if s.frames < tl.fps * 0.5:
+        if s.frames < 4:                           # the joined file loses frames around such a shot
+            add("error", f"shot {s.idx}: only {s.frames} frame(s): remove it or move its cut")
+        elif s.frames < tl.fps * 0.5:
             add("warn", f"shot {s.idx}: very short ({s.frames} frames)")
         if s.src["kind"] in ("video", "image") and not Path(s.src["path"]).exists():
             add("warn" if s.src.get("url") else "error",

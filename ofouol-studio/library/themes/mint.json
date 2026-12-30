@@ -2,7 +2,7 @@
  "label": "Mint — نعناعي",
  "mood": "طمأنينة، صحة نفسية، ذكر (فيديو طمأنينة)",
  "text": {
-  "ar_font": "Lateef-SemiBold",
+  "ar_font": "Lateef-Regular",
   "en_font": "Cormorant-SemiBold",
   "tag_font": "Cormorant-SemiBold",
   "tag_font_ar": "Tajawal-Medium",
@@ -17,17 +17,19 @@
   "en_upper": false,
   "en_opacity": 0.92,
   "color": "#D9F5E8",
-  "dark": "#0A1A14"
+  "dark": "#0A1A14",
+  "ar_scale": 0.78
  },
  "grade": "mint_soft",
  "grain": 5,
  "vignette": 0.28,
  "transitions": {
-  "default": "dip",
-  "section": "dip_slow"
+  "default": "cut",
+  "section": "cut"
  },
  "ambience": [
   "stream",
   "wind_soft"
- ]
+ ],
+ "motion": "static"
 }

@@ -2,7 +2,7 @@
  "label": "Ember — جمر",
  "mood": "النمو، الندم، الألم والعمل (فيديو النمو أو الندم)",
  "text": {
-  "ar_font": "Lateef-SemiBold",
+  "ar_font": "Lateef-Regular",
   "en_font": "Cormorant-SemiBold",
   "tag_font": "Cormorant-SemiBold",
   "tag_font_ar": "Tajawal-Medium",
@@ -17,17 +17,19 @@
   "en_upper": false,
   "en_opacity": 0.92,
   "color": "#FFD9C2",
-  "dark": "#1E0C06"
+  "dark": "#1E0C06",
+  "ar_scale": 0.78
  },
  "grade": "ember",
  "grain": 5,
  "vignette": 0.38,
  "transitions": {
-  "default": "whip",
-  "section": "whip_long"
+  "default": "cut",
+  "section": "cut"
  },
  "ambience": [
   "heartbeat_slow",
   "room_tone"
- ]
+ ],
+ "motion": "static"
 }

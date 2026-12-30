@@ -1,0 +1,41 @@
+{
+ "label": "Copper — نحاسي معدني",
+ "mood": "نص متدرج معدني بفرق شفاف (Difference)، يتغير لونه مع كل مشهد؛ غيّري اللون لكل فيديو",
+ "text": {
+  "ar_font": "Lateef-Regular",
+  "en_font": "Cormorant-SemiBold",
+  "tag_font": "Cormorant-SemiBold",
+  "tag_font_ar": "Tajawal-Medium",
+  "wm_font": "Cormorant-SemiBold",
+  "blend": "adaptive",
+  "adapt": [
+   0.4,
+   0.64
+  ],
+  "fade_ms": 90,
+  "en_tracking": 0.13,
+  "en_upper": false,
+  "en_opacity": 0.92,
+  "color": "#F2CDB8",
+  "dark": "#2B1A10",
+  "ar_scale": 0.78,
+  "color_grad": [
+   "#FFE9DA",
+   "#F2CDB8",
+   "#C98F6B",
+   "#F6DCCB"
+  ],
+  "text_alpha": 0.9
+ },
+ "grade": "warm_dark",
+ "grain": 5,
+ "vignette": 0.32,
+ "transitions": {
+  "default": "cut",
+  "section": "cut"
+ },
+ "ambience": [
+  "wind_soft"
+ ],
+ "motion": "static"
+}

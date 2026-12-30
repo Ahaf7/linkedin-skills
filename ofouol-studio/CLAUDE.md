@@ -43,6 +43,8 @@ Deliver: `out/<slug>_9x16.mp4`, the text of `out/caption.txt`, and source links 
   image before reading it.
 - Quote timings come from `transcribe` (cached per file+range) or `align` (writes `at` into the JSON),
   so Whisper never runs twice on the same audio.
+- The style is fixed since 2026-12-07 (IDENTITY.md, "الأسلوب المعتمد"): one static shot per line, hard cuts, title card at
+  the END (`timeline.title_at`), no speaker tag, 35-45 s. Those are the defaults now; do not add whips or moves.
 - `check` before `preview`, `preview` before `render`; never send a video whose `qc` fails.
 
 ## project.json in one screen
@@ -69,6 +71,9 @@ Deliver: `out/<slug>_9x16.mp4`, the text of `out/caption.txt`, and source links 
  "audio_extra": [{"sound": "impact_soft", "t": 12.3, "db": -10}],
  "design": [{"module": "letterbox", "z": "under", "params": {"bar": 0.06}}],
  "layout": {"9x16": {"ar_y": 0.5}},                                         // per-format layout overrides
+ // since 2026-12-30: "until": "title" (last shot before the closing card) | cue "keep_tashkeel": true (Quran, poetry)
+ // style.text: "color", "dark", "color_grad": [4 stops], "text_alpha" (theme "copper": give every video its own colour)
+ // audio: "transition_sounds": {"default": [...], "cut": [...], "title": [...]} rotate per cut; "cut_talk_db" softens cuts under speech
  "sources": [{"program": "بودكاست فنجان", "episode": "215", "title": "...", "speaker": "...",
               "url": "https://www.youtube.com/watch?v=...", "t": ["39:38", "39:59"], "handles": ["@x"]}]
 }
@@ -77,6 +82,14 @@ Deliver: `out/<slug>_9x16.mp4`, the text of `out/caption.txt`, and source links 
 Merge order: `library/defaults.json` <- template <- project; style = `library/themes/<theme>.json` <- `"style"`.
 `studio timeline <slug>` prints the resolved timeline; `studio library [kind]` lists names.
 
+## Two helpers
+
+- `python3 tools/sfx_prep.py <slug> projects/<slug>/sfx.json`: trims the sounds downloaded for this video
+  (`projects/<slug>/media/sfx/raw/*.mp3`) and registers them in `library/sfx/manifest.local.json`. That file and the
+  sounds are git-ignored: licensed effects are downloaded fresh per video and **never committed**.
+- `python3 tools/contrast.py <slug> [sheet.jpg]`: the weakest letters of every caption. Fix each `LOW` shot with
+  `gain`, or with a static `zoom` + `motion` x/y that moves the bright spot off the text.
+
 ## Layout of the folder
 
 - `studio.py` CLI · `ofouol/` engine (project, textlayer, video, audio, sfxgen, render, qc, registry,
@@ -84,7 +97,7 @@ Merge order: `library/defaults.json` <- template <- project; style = `library/th
   formats, filters, motions, transitions, sfx, templates, registry · `ui/index.html` the interface
   (`studio serve` locally; also works standalone as a JSON builder; refresh its embedded library with
   `studio ui-bundle` after changing the library) · `projects/<slug>/` content + `media/` (git-ignored) +
-  `out/` (git-ignored) · `tests/` synthetic demo media and smoke test.
+  `out/` (git-ignored) · `tools/` the two helpers · `tests/` synthetic demo media and smoke test.
 - Caches: `.cache/` (downloads, generated sounds, transcripts) and `projects/*/.build/` (segments,
   mixes). Cache keys include a fingerprint of the engine code, so editing `video.py` re-renders video
   segments and editing `audio.py` re-mixes, automatically.

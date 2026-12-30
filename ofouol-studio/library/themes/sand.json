@@ -2,7 +2,7 @@
  "label": "Sand — رملي",
  "mood": "أسمار، حكمة الكبار، ليل ونار (فيديو أسمار)",
  "text": {
-  "ar_font": "Lateef-SemiBold",
+  "ar_font": "Lateef-Regular",
   "en_font": "Cormorant-SemiBold",
   "tag_font": "Cormorant-SemiBold",
   "tag_font_ar": "Tajawal-Medium",
@@ -17,17 +17,19 @@
   "en_upper": false,
   "en_opacity": 0.92,
   "color": "#F2E2C4",
-  "dark": "#1A1209"
+  "dark": "#1A1209",
+  "ar_scale": 0.78
  },
  "grade": "fire_evening",
  "grain": 5,
  "vignette": 0.38,
  "transitions": {
-  "default": "dip",
-  "section": "whip_long"
+  "default": "cut",
+  "section": "cut"
  },
  "ambience": [
   "fire",
   "crickets"
- ]
+ ],
+ "motion": "static"
 }

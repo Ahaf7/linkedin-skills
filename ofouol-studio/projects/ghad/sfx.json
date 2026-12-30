@@ -1,0 +1,2 @@
+{"prefix":"gh","foley":["dust","dawn","laugh","flight","burner","night","city","wings","road","cliff","grass","lake","sea"],
+ "combine":{"clock":[["thick",0,null,1.0],["clock",0.4,4.2,0.8]]},"ambience":{"amb":[5,64]},"transitions":["swish","airy"],"title":"whoosh"}

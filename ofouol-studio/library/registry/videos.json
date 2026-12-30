@@ -141,5 +141,331 @@
    "أسمار (Mics)"
   ],
   "note": "user asked for filmed reciters only after this one (voice-only reciters rejected)"
+ },
+ {
+  "n": 12,
+  "date": "2026-12-06",
+  "title": "كل يوم",
+  "title_en": "Every Day",
+  "category": "motivation",
+  "theme": "dusk",
+  "speakers": [
+   "عبدالرحمن باسهل",
+   "Buzz Williams",
+   "Ryan Holiday"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 13,
+  "date": "2026-12-06",
+  "title": "حب الحياة",
+  "title_en": "Loving Life",
+  "category": "happiness",
+  "theme": "bloom",
+  "speakers": [
+   "ياسر الحزيمي",
+   "محمد عبدالرؤوف عاشور",
+   "محمد القحطاني",
+   "سعود العيدي"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 14,
+  "date": "2026-12-07",
+  "title": "الخوف",
+  "title_en": "Fear",
+  "category": "mental",
+  "theme": "ember",
+  "speakers": [
+   "Walter White",
+   "أسامة الجامع",
+   "مصطفى حسني",
+   "Tim Ferriss"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 15,
+  "date": "2026-12-08",
+  "title": "حب الحياة (نسخة متعددة الأصوات)",
+  "title_en": "Loving Life",
+  "category": "happiness",
+  "theme": "bloom",
+  "speakers": [
+   "David Steindl-Rast",
+   "Mike Posner",
+   "David Larbi"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 16,
+  "date": "2026-12-10",
+  "title": "الصحبة",
+  "title_en": "Companionship",
+  "category": "asmar",
+  "theme": "sand",
+  "speakers": [
+   "Robert Waldinger",
+   "Nicholas Epley",
+   "أسمار (Mics)"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 17,
+  "date": "2026-12-11",
+  "title": "محاسبة النفس",
+  "title_en": "Self-Reckoning",
+  "category": "islamic",
+  "theme": "verse",
+  "speakers": [
+   "ياسر الدوسري",
+   "فيصل غزاوي"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 18,
+  "date": "2026-12-11",
+  "title": "فضل يوم الجمعة",
+  "title_en": "Friday's Virtue",
+  "category": "islamic",
+  "theme": "verse",
+  "speakers": [
+   "عبدالعزيز الراجحي",
+   "إبراهيم الجهني",
+   "ابن عثيمين"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 19,
+  "date": "2026-12-14",
+  "title": "المسارعة إلى الخيرات",
+  "title_en": "Hasten to Good",
+  "category": "islamic",
+  "theme": "verse",
+  "speakers": [
+   "عبدالله الجهني",
+   "ياسر الدوسري",
+   "فيصل غزاوي"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 20,
+  "date": "2026-12-14",
+  "title": "الفرج بعد الشدة",
+  "title_en": "Relief After Hardship",
+  "category": "poetry",
+  "theme": "verse",
+  "speakers": [
+   "فيصل الشهراني"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 21,
+  "date": "2026-12-15",
+  "title": "التفكير الزائد",
+  "title_en": "Overthinking",
+  "category": "mental",
+  "theme": null,
+  "speakers": [
+   "مصطفى حسني",
+   "Guy Winch"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 22,
+  "date": "2026-12-16",
+  "title": "السعادة في داخلك",
+  "title_en": "Happiness Within",
+  "category": "happiness",
+  "theme": "gold",
+  "speakers": [
+   "سالم القحطاني",
+   "Ryan Holiday"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 23,
+  "date": "2026-12-17",
+  "title": "مشاهد الكرم (نسخة لم تُنشر)",
+  "title_en": "Fire of Welcome",
+  "category": "asmar",
+  "theme": "ember",
+  "speakers": [
+   "أسمار (Mics)",
+   "Chris Anderson"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 24,
+  "date": "2026-12-17",
+  "title": "احفظ لسانك",
+  "title_en": "Guard Your Tongue",
+  "category": "asmar",
+  "theme": "moon",
+  "speakers": [
+   "أسمار (Mics)",
+   "Celeste Headlee",
+   "Pico Iyer"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 25,
+  "date": "2026-12-18",
+  "title": "ما كتب لك",
+  "title_en": "Written for You",
+  "category": "motivation",
+  "theme": "mint",
+  "speakers": [
+   "عبدالرحمن الحرمي",
+   "محمد البيز",
+   "Massimo Pigliucci",
+   "Mufti Menk"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 26,
+  "date": "2026-12-21",
+  "title": "الشعر يكتبني",
+  "title_en": "Poetry Writes Me",
+  "category": "poetry",
+  "theme": "copper",
+  "speakers": [
+   "أنس الدغيم",
+   "مهذل الصقور"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 27,
+  "date": "2026-12-22",
+  "title": "لا تحمله وحدك",
+  "title_en": "Share the Weight",
+  "category": "mental",
+  "theme": "copper",
+  "speakers": [
+   "فهد العصيمي",
+   "أنس ابن عوف",
+   "Matt Haig"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 28,
+  "date": "2026-12-23",
+  "title": "لا تقارن",
+  "title_en": "Don't Compare",
+  "category": "happiness",
+  "theme": "copper",
+  "speakers": [
+   "الشيخ عبدالعزيز بن باز",
+   "الشيخ عبدالرزاق البدر",
+   "Arthur C. Brooks"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 29,
+  "date": "2026-12-24",
+  "title": "الوفاء",
+  "title_en": "Loyalty",
+  "category": "asmar",
+  "theme": "copper",
+  "speakers": [
+   "سالم القحطاني",
+   "أسمار (Mics)"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 30,
+  "date": "2026-12-25",
+  "title": "بر الوالدين",
+  "title_en": "Honour Parents",
+  "category": "islamic",
+  "theme": "copper",
+  "speakers": [
+   "الشيخ عبدالعزيز بن باز",
+   "الشيخ عبدالرزاق البدر"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 31,
+  "date": "2026-12-26",
+  "title": "أخلاق الرجال",
+  "title_en": "Noble Character",
+  "category": "poetry",
+  "theme": "copper",
+  "speakers": [
+   "محمد ياسين صالح",
+   "محمد حسان الطيان"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 32,
+  "date": "2026-12-27",
+  "title": "ما بين يديك",
+  "title_en": "In Front of You",
+  "category": "motivation",
+  "theme": "copper",
+  "speakers": [
+   "آدم بطاينة",
+   "Russell Wilson",
+   "Ryan Holiday"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 33,
+  "date": "2026-12-28",
+  "title": "الصدق طمأنينة",
+  "title_en": "Truth Is Peace",
+  "category": "islamic",
+  "theme": "copper",
+  "speakers": [
+   "الشيخ عبدالعزيز بن باز",
+   "الشيخ عبدالرزاق البدر"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 34,
+  "date": "2026-12-29",
+  "title": "ارفق بنفسك",
+  "title_en": "Self-Kindness",
+  "category": "mental",
+  "theme": "copper",
+  "speakers": [
+   "أسامة الجامع",
+   "Thomas Curran",
+   "Adam Grant"
+  ],
+  "note": "restored from the video log (2026-12-30)"
+ },
+ {
+  "n": 35,
+  "date": "2026-12-30",
+  "title": "وما أدراك ما غد؟",
+  "title_en": "What Wonders Might Tomorrow Hold?",
+  "category": "happiness",
+  "theme": "copper",
+  "speakers": [
+   "أفول",
+   "الشيخ محمد صديق المنشاوي"
+  ]
  }
 ]

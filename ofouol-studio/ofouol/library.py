@@ -21,6 +21,9 @@ class Library:
         self.motions = read_json(root / "motions.json")
         self.transitions = read_json(root / "transitions.json")
         self.sfx = read_json(root / "sfx" / "manifest.json")
+        local = root / "sfx" / "manifest.local.json"      # licensed sounds of the current video, git-ignored
+        if local.exists():
+            self.sfx = {**self.sfx, **read_json(local)}
         self.themes = {p.stem: read_json(p) for p in sorted((root / "themes").glob("*.json"))}
         self.templates = {p.stem: read_json(p) for p in sorted((root / "templates").glob("*.json"))}
 
