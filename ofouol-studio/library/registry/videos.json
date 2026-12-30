@@ -459,13 +459,28 @@
  {
   "n": 35,
   "date": "2026-12-30",
-  "title": "وما أدراك ما غد؟",
+  "title": "وما أدراك ما غد؟ (نسخة النص، مرفوضة)",
   "title_en": "What Wonders Might Tomorrow Hold?",
   "category": "happiness",
   "theme": "copper",
   "speakers": [
    "أفول",
    "الشيخ محمد صديق المنشاوي"
+  ],
+  "published": false
+ },
+ {
+  "n": 36,
+  "date": "2026-12-30",
+  "title": "وما أدراك ما غد؟",
+  "title_en": "And Tomorrow?",
+  "category": "happiness",
+  "theme": "copper",
+  "speakers": [
+   "Antonio Neves",
+   "Samwise Gamgee (Sean Astin)",
+   "إسلام رجب",
+   "محمد عبدالرحمن"
   ]
  }
 ]

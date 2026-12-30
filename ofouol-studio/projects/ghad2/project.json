@@ -1,0 +1,862 @@
+{
+ "theme": "copper",
+ "formats": [
+  "9x16"
+ ],
+ "style": {
+  "text": {
+   "color": "#E9F0F7",
+   "dark": "#1C2733",
+   "color_grad": [
+    "#FFFDF6",
+    "#E9F0F7",
+    "#C3D3E3",
+    "#F4E9D2"
+   ],
+   "title_font": "ArefRuqaa-Regular"
+  },
+  "grade": "gold_warm",
+  "grain": 7
+ },
+ "title": {
+  "ar": "وما أدراك ما غد؟",
+  "en": "And Tomorrow?",
+  "dur": 2.4
+ },
+ "audio": {
+  "ambience": [
+   "gb_amb"
+  ],
+  "ambience_open_db": -14,
+  "transition_sounds": {
+   "default": [
+    "gb_swish",
+    "gb_airy"
+   ],
+   "cut": [
+    "gb_swish",
+    "gb_airy"
+   ],
+   "title": [
+    "gb_whoosh"
+   ]
+  },
+  "cut_talk_db": -10
+ },
+ "meta": {
+  "title": "وما أدراك ما غد؟",
+  "title_en": "And Tomorrow?",
+  "category": "happiness",
+  "slug": "ghad2",
+  "date": "2026-12-30",
+  "hashtags": [
+   "#أفول",
+   "#OFOUOL",
+   "#الأمل",
+   "#الإيمان",
+   "#حسن_الظن_بالله",
+   "#تأملات"
+  ],
+  "research": {
+   "summary": "Year-end closing video (brief 014) with real voices: a question (Azraq podcast), fear of what is coming (Eslam Ragab), \"even darkness must pass\" (Samwise Gamgee, The Two Towers, 2002, heard in Classical Dialogues), the verse At-Talaq 65:1 quoted by Eslam Ragab, \"the best thing to happen to you hasn't happened yet\" (Antonio Neves), and the answer: yes (Azraq). Verse is quoted as Quran text, not as tafsir (its context is the rulings of divorce).",
+   "references": [
+    "https://podcasts.apple.com/us/podcast/id1543942230?i=1000684994786",
+    "https://podcasts.apple.com/us/podcast/id1707750602?i=1000683059484",
+    "https://podcasts.apple.com/us/podcast/id1475557283?i=1000521845234",
+    "https://podcasts.apple.com/us/podcast/id1448704228?i=1000555488702"
+   ]
+  }
+ },
+ "voice": [
+  {
+   "id": "az1",
+   "src": "media/az1.wav",
+   "in": 0,
+   "out": 2.38,
+   "gap": 0,
+   "speaker": "محمد عبدالرحمن",
+   "lang": "ar",
+   "gain_db": 0.0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 60
+  },
+  {
+   "id": "eg1",
+   "src": "media/eg1.wav",
+   "in": 0,
+   "out": 3.31,
+   "gap": 0.38,
+   "speaker": "إسلام رجب",
+   "lang": "ar",
+   "gain_db": 0.0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 30
+  },
+  {
+   "id": "film",
+   "src": "media/film.wav",
+   "in": 0,
+   "out": 12.19,
+   "gap": 0.42,
+   "speaker": "Samwise Gamgee (Sean Astin)",
+   "lang": "en",
+   "gain_db": 0.0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 200
+  },
+  {
+   "id": "eg2",
+   "src": "media/eg2.wav",
+   "in": 0,
+   "out": 9.52,
+   "gap": 0.42,
+   "speaker": "إسلام رجب",
+   "lang": "ar",
+   "gain_db": 0.0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 60
+  },
+  {
+   "id": "neves",
+   "src": "media/neves.wav",
+   "in": 0,
+   "out": 2.6,
+   "gap": 0.38,
+   "speaker": "Antonio Neves",
+   "lang": "en",
+   "gain_db": 0.0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 60
+  },
+  {
+   "id": "az2",
+   "src": "media/az2.wav",
+   "in": 0,
+   "out": 10.06,
+   "gap": 0.45,
+   "speaker": "محمد عبدالرحمن",
+   "lang": "ar",
+   "gain_db": 0.0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 120
+  }
+ ],
+ "cues": [
+  {
+   "ar": "هل حقا القادم أجمل؟",
+   "en": "Is what’s coming really more beautiful?",
+   "voice": "az1",
+   "at": [
+    0.001,
+    2.38
+   ]
+  },
+  {
+   "ar": "مش عارف يعدي الأيام",
+   "en": "Not knowing how to get through the days,",
+   "voice": "eg1",
+   "at": [
+    0.001,
+    1.1
+   ]
+  },
+  {
+   "ar": "ومش عارف إيه اللي جاي",
+   "en": "not knowing what is coming,",
+   "voice": "eg1",
+   "at": [
+    1.101,
+    2.07
+   ]
+  },
+  {
+   "ar": "وخايف من اللي جاي",
+   "en": "and afraid of what is coming",
+   "voice": "eg1",
+   "at": [
+    2.071,
+    3.31
+   ]
+  },
+  {
+   "ar": "لكنه في النهاية شيء عابر",
+   "en": "But in the end, it’s only a passing thing,",
+   "voice": "film",
+   "at": [
+    0.001,
+    3.12
+   ]
+  },
+  {
+   "ar": "هذا الظل",
+   "en": "this shadow.",
+   "voice": "film",
+   "at": [
+    3.121,
+    4.61
+   ]
+  },
+  {
+   "ar": "حتى الظلام لا بد أن يمضي",
+   "en": "Even darkness must pass.",
+   "voice": "film",
+   "at": [
+    4.611,
+    7.29
+   ]
+  },
+  {
+   "ar": "وسيأتي يوم جديد",
+   "en": "A new day will come.",
+   "voice": "film",
+   "at": [
+    7.291,
+    9.14
+   ]
+  },
+  {
+   "ar": "وحين تشرق الشمس",
+   "en": "And when the sun shines,",
+   "voice": "film",
+   "at": [
+    9.141,
+    10.41
+   ]
+  },
+  {
+   "ar": "ستشرق أوضح مما كانت",
+   "en": "it will shine out the clearer.",
+   "voice": "film",
+   "at": [
+    10.411,
+    12.19
+   ]
+  },
+  {
+   "ar": "لَا تَدْرِي لَعَلَّ اللَّهَ",
+   "en": "You do not know; perhaps Allah",
+   "voice": "eg2",
+   "at": [
+    0.001,
+    1.25
+   ],
+   "keep_tashkeel": true
+  },
+  {
+   "ar": "يُحْدِثُ بَعْدَ ذَٰلِكَ أَمْرًا",
+   "en": "will bring about something after that",
+   "voice": "eg2",
+   "at": [
+    1.251,
+    2.46
+   ],
+   "keep_tashkeel": true
+  },
+  {
+   "ar": "إنت ما تعرفش",
+   "en": "You don’t know",
+   "voice": "eg2",
+   "at": [
+    2.461,
+    3.2
+   ]
+  },
+  {
+   "ar": "إيه اللي ممكن يحصل بعد كده",
+   "en": "what might happen next",
+   "voice": "eg2",
+   "at": [
+    3.201,
+    4.36
+   ]
+  },
+  {
+   "ar": "إنت ما تعرفش إيه الحاجات",
+   "en": "You don’t know the things",
+   "voice": "eg2",
+   "at": [
+    4.361,
+    6.02
+   ]
+  },
+  {
+   "ar": "اللي ربنا شايلهالك فيما بعد",
+   "en": "our Lord is keeping for you later on",
+   "voice": "eg2",
+   "at": [
+    6.021,
+    7.4
+   ]
+  },
+  {
+   "ar": "لأن إنت لسه موجود",
+   "en": "Because you are still here,",
+   "voice": "eg2",
+   "at": [
+    7.401,
+    8.65
+   ]
+  },
+  {
+   "ar": "ولسه عايش",
+   "en": "still alive",
+   "voice": "eg2",
+   "at": [
+    8.651,
+    9.52
+   ]
+  },
+  {
+   "ar": "أجمل ما سيحدث لك لم يحدث بعد",
+   "en": "The best thing to happen to you hasn’t happened yet.",
+   "voice": "neves",
+   "at": [
+    0.001,
+    2.6
+   ]
+  },
+  {
+   "ar": "تسأل: القادم أجمل؟",
+   "en": "You ask: is what’s coming more beautiful?",
+   "voice": "az2",
+   "at": [
+    0.001,
+    2.05
+   ]
+  },
+  {
+   "ar": "سأخذل المتشائمين",
+   "en": "I will let the pessimists down",
+   "voice": "az2",
+   "at": [
+    2.051,
+    3.9
+   ]
+  },
+  {
+   "ar": "وأقول: نعم",
+   "en": "and say: yes",
+   "voice": "az2",
+   "at": [
+    3.901,
+    4.78
+   ]
+  },
+  {
+   "ar": "ليس لأن الحياة وعدت بذلك",
+   "en": "Not because life promised it,",
+   "voice": "az2",
+   "at": [
+    4.781,
+    7.43
+   ]
+  },
+  {
+   "ar": "بل لأن بالإمكان",
+   "en": "but because it is possible",
+   "voice": "az2",
+   "at": [
+    7.431,
+    8.81
+   ]
+  },
+  {
+   "ar": "أن نجعلها كذلك",
+   "en": "for us to make it so",
+   "voice": "az2",
+   "at": [
+    8.811,
+    10.06
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "src": "mixkit:1156",
+   "sfx": [
+    {
+     "name": "gb_ridge",
+     "db": -13
+    }
+   ],
+   "in": 0.5,
+   "gain": 0.75,
+   "x": 0.053,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:1"
+  },
+  {
+   "src": "mixkit:1149",
+   "sfx": [
+    {
+     "name": "gb_cars",
+     "db": -17
+    }
+   ],
+   "in": 1.0,
+   "gain": 1.25,
+   "x": -0.931,
+   "zoom": 1.2,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:2"
+  },
+  {
+   "src": "mixkit:4473",
+   "sfx": [
+    {
+     "name": "gb_steam",
+     "db": -15
+    }
+   ],
+   "in": 4.2,
+   "gain": 0.7,
+   "x": 0.024,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:4"
+  },
+  {
+   "src": "mixkit:2066",
+   "sfx": [
+    {
+     "name": "gb_thunder",
+     "db": -14
+    }
+   ],
+   "in": 1.5,
+   "gain": 0.45,
+   "x": 0.229,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:5"
+  },
+  {
+   "src": "mixkit:4427",
+   "sfx": [
+    {
+     "name": "gb_hollow",
+     "db": -16
+    }
+   ],
+   "in": 1.0,
+   "gain": 1.3,
+   "x": -0.298,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:6"
+  },
+  {
+   "src": "mixkit:2081",
+   "sfx": [
+    {
+     "name": "gb_valley",
+     "db": -14
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.7,
+   "x": 0.521,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:7"
+  },
+  {
+   "src": "mixkit:2125",
+   "sfx": [
+    {
+     "name": "gb_birds",
+     "db": -15
+    }
+   ],
+   "in": 3.0,
+   "gain": 1.15,
+   "x": -0.067,
+   "zoom": 1.35,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:8"
+  },
+  {
+   "src": "mixkit:1183",
+   "sfx": [
+    {
+     "name": "gb_waves",
+     "db": -15
+    }
+   ],
+   "in": 1.0,
+   "gain": 0.8,
+   "until": "cue:10"
+  },
+  {
+   "src": "mixkit:1280",
+   "sfx": [
+    {
+     "name": "gb_deep",
+     "db": -15
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.95,
+   "until": "cue:12"
+  },
+  {
+   "src": "mixkit:4204",
+   "sfx": [
+    {
+     "name": "gb_cabin",
+     "db": -16
+    }
+   ],
+   "in": 3.0,
+   "gain": 0.42,
+   "x": 0.053,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:14"
+  },
+  {
+   "src": "mixkit:1218",
+   "sfx": [
+    {
+     "name": "gb_lake",
+     "db": -14
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.48,
+   "x": 0.024,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:16"
+  },
+  {
+   "src": "mixkit:1133",
+   "sfx": [
+    {
+     "name": "gb_horse",
+     "db": -16
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.72,
+   "x": 0.039,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:18"
+  },
+  {
+   "src": "mixkit:1154",
+   "sfx": [
+    {
+     "name": "gb_hooves",
+     "db": -13
+    }
+   ],
+   "in": 5.6,
+   "gain": 0.72,
+   "x": -0.356,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:19"
+  },
+  {
+   "src": "mixkit:2072",
+   "sfx": [
+    {
+     "name": "gb_harbor",
+     "db": -15
+    }
+   ],
+   "in": 0.6,
+   "gain": 0.62,
+   "x": -0.569,
+   "zoom": 1.5,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:20"
+  },
+  {
+   "src": "mixkit:1134",
+   "sfx": [
+    {
+     "name": "gb_snort",
+     "db": -16
+    }
+   ],
+   "in": 0.4,
+   "gain": 0.85,
+   "x": -0.049,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:22"
+  },
+  {
+   "src": "mixkit:1197",
+   "sfx": [
+    {
+     "name": "gb_pier",
+     "db": -14
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.38,
+   "until": "cue:23"
+  },
+  {
+   "src": "mixkit:2088",
+   "sfx": [
+    {
+     "name": "gb_morning",
+     "db": -15
+    }
+   ],
+   "in": 2.0,
+   "gain": 1.15,
+   "x": -0.492,
+   "zoom": 1.2,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "title"
+  },
+  {
+   "src": "mixkit:4477",
+   "sfx": [
+    {
+     "name": "gb_sail",
+     "db": -14
+    }
+   ],
+   "in": 3.0,
+   "gain": 0.62,
+   "x": 0.009,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "sources": [
+  {
+   "program": "بودكاست أزرق",
+   "title": "هل القادم أجمل ؟",
+   "speaker": "محمد عبدالرحمن",
+   "handles": [
+    "micspod"
+   ]
+  },
+  {
+   "program": "قهوة بدون سكر",
+   "title": "خاطرة (٢) لا تدري لعل الله يُحدث بعد ذلك أمرًا",
+   "speaker": "إسلام رجب",
+   "handles": [
+    "eslamragabpage"
+   ]
+  },
+  {
+   "program": "Classical Dialogues",
+   "title": "What is worth fighting for? (The Lord of the Rings: The Two Towers, 2002)",
+   "speaker": "Samwise Gamgee (Sean Astin)",
+   "handles": []
+  },
+  {
+   "program": "A Little Less Of A Hot Mess",
+   "title": "An off the couch conversation: What It Means To Stop Living On Autopilot",
+   "speaker": "Antonio Neves",
+   "handles": [
+    "theantonioneves"
+   ]
+  }
+ ]
+}
