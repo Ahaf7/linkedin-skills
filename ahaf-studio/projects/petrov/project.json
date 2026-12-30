@@ -57,24 +57,31 @@
      "name": "phone_buzz",
      "anchor": "scene",
      "off": 0,
-     "db": -10
+     "db": -11
     },
     {
-     "name": "impact_soft",
+     "name": "buzzer",
      "cue": 0,
      "off": 1.36,
-     "db": -15
+     "db": -6
     },
     {
-     "name": "alarm",
+     "name": "r_launch",
      "cue": 0,
-     "off": 1.36,
-     "db": -13,
-     "until": {
-      "scene": "s01",
-      "cue": 1,
-      "off": 0.9
-     }
+     "off": 1.45,
+     "db": -25
+    },
+    {
+     "name": "r_switch",
+     "cue": 1,
+     "off": 0.05,
+     "db": -11
+    },
+    {
+     "name": "r_knock",
+     "cue": 1,
+     "off": 0.92,
+     "db": -6
     }
    ],
    "sources": [
@@ -113,40 +120,64 @@
    ],
    "sfx": [
     {
-     "name": "teletype",
-     "cue": 0,
+     "name": "r_page",
+     "anchor": "scene",
      "off": 0.05,
-     "db": -22
+     "db": -7
     },
     {
-     "name": "teletype",
+     "name": "r_stamp",
      "cue": 0,
-     "off": 1.0,
-     "db": -22
+     "off": 0.86,
+     "db": -11
     },
     {
      "name": "signal",
      "cue": 1,
      "off": 0.0,
-     "db": -20
+     "db": -11
     },
     {
-     "name": "tick",
+     "name": "r_launch",
      "cue": 1,
-     "off": 0.95,
-     "db": -18
+     "off": 0.97,
+     "db": -12
     },
     {
-     "name": "relay",
+     "name": "r_switch",
      "cue": 2,
-     "off": -0.03,
-     "db": -14
+     "off": 0.03,
+     "db": -10
     },
     {
-     "name": "alarm_far",
+     "name": "r_switch",
+     "cue": 2,
+     "off": 0.13,
+     "db": -11
+    },
+    {
+     "name": "r_switch",
+     "cue": 2,
+     "off": 0.23,
+     "db": -10
+    },
+    {
+     "name": "r_switch",
+     "cue": 2,
+     "off": 0.33000000000000007,
+     "db": -11
+    },
+    {
+     "name": "r_switch",
+     "cue": 2,
+     "off": 0.43000000000000005,
+     "db": -10
+    },
+    {
+     "name": "hall_hum",
      "cue": 2,
      "off": 0,
-     "db": -21,
+     "db": -29,
      "until": {
       "scene": "s07",
       "cue": 1,
@@ -192,28 +223,34 @@
    ],
    "sfx": [
     {
-     "name": "hall_hum",
+     "name": "r_chair",
      "cue": 0,
-     "len": "scene",
-     "db": -27
+     "off": 0.12,
+     "db": -13
     },
     {
-     "name": "relay",
+     "name": "r_page",
      "cue": 0,
-     "off": 1.25,
-     "db": -20
+     "off": 1.4,
+     "db": -13
     },
     {
-     "name": "clank",
+     "name": "r_toggle",
+     "cue": 1,
+     "off": 0.0,
+     "db": -10
+    },
+    {
+     "name": "r_knock",
      "cue": 1,
      "off": 0.72,
-     "db": -22
+     "db": -9
     },
     {
-     "name": "impact_soft",
+     "name": "r_handset",
      "cue": 2,
-     "off": -0.05,
-     "db": -18
+     "off": 0.05,
+     "db": -8
     }
    ],
    "sources": [
@@ -245,32 +282,33 @@
    ],
    "sfx": [
     {
-     "name": "tick",
+     "name": "r_switch",
      "cue": 0,
-     "off": 0.5,
-     "db": -18
+     "off": 0.05,
+     "db": -10
     },
     {
-     "name": "tick",
+     "name": "r_switch",
      "cue": 0,
-     "off": 1.5,
-     "db": -17
+     "off": 1.0,
+     "db": -9
     },
     {
-     "name": "tick",
+     "name": "r_switch2",
      "cue": 0,
-     "off": 2.5,
-     "db": -16
+     "off": 2.05,
+     "db": -8
     },
     {
-     "name": "console",
+     "name": "r_toggle",
      "cue": 1,
-     "off": 0.1,
-     "db": -22
+     "off": -0.02,
+     "db": -11
     }
    ],
    "sources": [
-    "S1"
+    "S1",
+    "S6"
    ],
    "animation": "1) the red climbs the chain of command by itself. 2) his desk: the phone waits",
    "plan": {
@@ -297,22 +335,35 @@
    ],
    "sfx": [
     {
-     "name": "console",
-     "cue": 0,
-     "off": 0,
+     "name": "r_teletype",
+     "anchor": "scene",
+     "off": 0.1,
      "db": -18
     },
     {
-     "name": "relay",
+     "name": "r_switch",
+     "cue": 0,
+     "off": 0.62,
+     "db": -9
+    },
+    {
+     "name": "r_switch2",
+     "cue": 0,
+     "off": 1.2,
+     "db": -9
+    },
+    {
+     "name": "r_stamp",
      "cue": 1,
-     "off": -0.05,
-     "db": -16
+     "off": 0.0,
+     "db": -9
     }
    ],
    "sources": [
-    "S1"
+    "S1",
+    "S6"
    ],
-   "animation": "1) two checks run and pass on a cold instrument screen. 2) the instrument on the desk",
+   "animation": "1) two checks run and pass on a cold instrument screen. 2) his picture monitor: the Earth's limb, clean",
    "plan": {
     "goal": "twist: the machine says it is healthy",
     "technique": "2D → 2.5D",
@@ -340,27 +391,28 @@
    ],
    "sfx": [
     {
-     "name": "impact_soft",
+     "name": "r_knock",
      "cue": 0,
      "off": 0.0,
-     "db": -17
+     "db": -8
+    },
+    {
+     "name": "r_stamp",
+     "cue": 0,
+     "off": 1.0,
+     "db": -14
     },
     {
      "name": "whoosh",
      "cue": 1,
-     "off": 0.3,
-     "db": -27
+     "off": 0.0,
+     "db": -14
     },
     {
-     "name": "alarm",
+     "name": "r_geiger",
      "cue": 1,
      "off": 1.36,
-     "db": -20,
-     "until": {
-      "scene": "s07",
-      "cue": 1,
-      "off": -0.5
-     }
+     "db": -13
     }
    ],
    "sources": [
@@ -393,25 +445,32 @@
      "name": "breath_in",
      "anchor": "scene",
      "off": 0.0,
-     "db": -13
+     "db": -14
     },
     {
-     "name": "handset_lift",
+     "name": "r_handset",
      "cue": 0,
-     "off": 0.62,
-     "db": -9
+     "off": 0.6,
+     "db": -3
     },
     {
      "name": "relay",
      "cue": 1,
      "off": -0.5,
-     "db": -9
+     "db": -11
+    },
+    {
+     "name": "r_chair",
+     "cue": 2,
+     "off": 0.1,
+     "db": -14
     }
    ],
    "sources": [
     "S1",
     "S2",
-    "S3"
+    "S3",
+    "S6"
    ],
    "lead": 0.25,
    "animation": "CLIMAX. 1) the phone on its cradle. 2) hard cut: the cradle is empty. 3) the siren and the red die together, half a second of silence, then «إنذار كاذب». 4) his shoulder in cold light",
@@ -436,15 +495,21 @@
    ],
    "sfx": [
     {
-     "name": "clock",
+     "name": "r_clock",
      "cue": 0,
      "off": 0,
-     "db": -15,
+     "db": -8,
      "until": {
       "scene": "s08",
       "cue": 1,
-      "off": -0.45
+      "off": -0.3
      }
+    },
+    {
+     "name": "r_sonar",
+     "cue": 1,
+     "off": 0.0,
+     "db": -15
     }
    ],
    "sources": [
@@ -478,16 +543,22 @@
      "db": -20
     },
     {
-     "name": "tick",
+     "name": "r_toggle",
      "cue": 0,
-     "off": 0.5,
-     "db": -20
+     "off": 0.1,
+     "db": -13
     },
     {
      "name": "whoosh",
      "cue": 1,
-     "off": 0.45,
-     "db": -24
+     "off": 0.15,
+     "db": -10
+    },
+    {
+     "name": "r_knock",
+     "cue": 1,
+     "off": 1.02,
+     "db": -12
     }
    ],
    "sources": [
@@ -520,28 +591,28 @@
    ],
    "sfx": [
     {
-     "name": "tick",
+     "name": "r_toggle",
      "cue": 0,
      "off": 0.84,
-     "db": -21
+     "db": -11
     },
     {
-     "name": "tick",
+     "name": "r_switch2",
      "cue": 0,
      "off": 1.52,
-     "db": -20
+     "db": -11
     },
     {
-     "name": "hall_hum",
-     "cue": 0,
-     "len": "scene",
-     "db": -29
-    },
-    {
-     "name": "relay",
+     "name": "r_toggle",
      "cue": 0,
      "off": 2.1,
-     "db": -22
+     "db": -12
+    },
+    {
+     "name": "r_chair",
+     "cue": 1,
+     "off": 0.05,
+     "db": -14
     }
    ],
    "sources": [
@@ -579,10 +650,16 @@
      "db": -13
     },
     {
-     "name": "tick",
+     "name": "r_switch",
      "cue": 1,
-     "off": "end0.12",
-     "db": -26
+     "off": 0.27,
+     "db": -10
+    },
+    {
+     "name": "r_switch2",
+     "cue": 1,
+     "off": 0.54,
+     "db": -10
     }
    ],
    "sources": [],
@@ -680,6 +757,12 @@
     "name": "Miami Herald (26 سبتمبر 2022)، نسخة أرشيف الأمن القومي الأمريكي، وفيها نقلٌ عن مقابلات BBC وWashington Post",
     "short": "Miami Herald",
     "url": "https://nsarchive.gwu.edu/sites/default/files/2022-09/2022-09-26_miamiherald.com-alert_showed_5_us_nukes_inbound_how_one_man_in_ussr_may_have_saved_the_world_in_1983.pdf"
+   },
+   {
+    "id": "S6",
+    "name": "دميتري ليخانوف، مجلة «رودينا» الروسية (سبتمبر 2017)، عن لقاءاته مع بيتروف",
+    "short": "مجلة رودينا",
+    "url": "https://rodina-history.ru/2017/09/19/rodina-stanislav-petrov.html"
    }
   ],
   "flags": [
@@ -687,9 +770,10 @@
    "هل منع حربًا؟ مختلف فيه: بودفيغ يرى أن الإنذار كان سيُكشف على الأرجح في كل حال، وبلير يرى أن الخطر كان حقيقيًا. لذلك قلنا «ربما».",
    "S4 وS5 يوحيان بأنه لم يبلّغ رؤساءه، وS1 وS2 وS3 تقول إنه بلّغهم أن الإنذار كاذب. أخذنا بالثانية.",
    "«نحو 23 دقيقة» من مقابلة معه نقلها S5، ولم نفتح المقابلة الأصلية.",
-   "فحص الطاقم بلا أعطال والصعود الآلي للإنذار: من S1 وحده. والمصدر نفسه يذكر أن الرصد البصري لم يؤكد الإطلاق.",
-   "كلمة «إطلاق» ترجمة للكلمة التي ذكرها في مقابلته، والقاعة والشاشة رسم من إنتاجنا وليستا صورة للمكان. مسارات الصواريخ على الخريطة تقريبية.",
-   "الصفارة وردت في المصدر (S5)، أما لحظة انقطاعها مع قراره فاختيار إخراجي لا واقعة موثّقة.",
+   "فحص الطاقم بلا أعطال والصعود الآلي للإنذار: من S1 وS6. والاثنان يذكران أن الرصد البصري لم يؤكد الإطلاق.",
+   "كلمة «إطلاق» ترجمة لكلمة «Старт». القاعة رسم من إنتاجنا، وتجهيزها مأخوذ من وصف S6: شاشات مراقبة صغيرة، ومصابيح، وهواتف خدمة، وخريطتان مضيئتان بالأخضر للاتحاد السوفيتي والولايات المتحدة. أما الشاشة الحمراء الكبيرة فمن S5. أشكال الأجهزة تقديرية، ولم نجد صورة للقاعة من عام 1983. مسارات الصواريخ على الخريطة تقريبية.",
+   "صوت الإنذار: S5 يقول صفارة، وS6 يصفه بطنين جرس كهربائي (зуммер). اخترنا الطنين، ونسمعه مرة واحدة في البداية. انطفاء الأحمر مع قراره اختيار إخراجي لا واقعة موثّقة.",
+   "S6 يذكر أربعة إطلاقات لا خمسة، وينسب السبب إلى خلل في برنامج الحاسوب بحسب قائد القوات. أخذنا بالخمسة وبضوء الشمس لأنهما في S3–S5.",
    "نال لاحقًا توبيخًا بسبب أخطاء في سجل المناوبة (S4، S5). لم يتّسع له الوقت."
   ],
   "pinned_flags": [

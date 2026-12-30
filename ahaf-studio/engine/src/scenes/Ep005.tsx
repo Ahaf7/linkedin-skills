@@ -1,5 +1,6 @@
 // EP.005 Petrov, «الرجل الذي لم يصدّق الشاشة». One governing picture: a screen (phone -> red launch screen -> phone again).
 // Cold dark world, alarm red the only accent, gold for key words. Hard cuts only; a new picture about every two seconds.
+// One icon per spoken idea (StoryIcons), each with its own sound; the alarm is a short buzzer, heard once.
 // The room is an illustration (Blender light, BakedRoom); no face, no re-enactment, no original screen is claimed.
 import React, {useMemo} from 'react';
 import {AbsoluteFill, Img, random, staticFile, useCurrentFrame} from 'remotion';
@@ -10,6 +11,7 @@ import {BRAND} from '../brand';
 import {C, FONT, NUM2, TITLE2} from '../theme';
 import {easeIn, easeOut, fadeIn, keys, tw} from '../lib/anim';
 import {Svg} from '../library/Stage';
+import {Icon, IconG, MissileHead} from '../library/StoryIcons';
 import {BakedRoom, Move} from '../library/BakedRoom';
 import {RING} from '../library/ClosingSlogan';
 import {at, endOf, SceneProps} from './types';
@@ -48,8 +50,10 @@ const push = (f: number, n: number, a = 1.03, b = 1.09, x = 0, y = 0, par = 0.5)
   const k = f / Math.max(1, n);
   return {zoom: a + (b - a) * k, x: x * (k - 0.5) * 2, y: y * (k - 0.5) * 2, par};
 };
-/** The alarm light turns: the red breathes with the siren (2.3 s), it never strobes. */
+/** The red breathes slowly (2.3 s), it never strobes. */
 const beat = (f: number) => 0.80 + 0.20 * Math.sin((f / 30) * ((2 * Math.PI) / 2.3));
+
+const Low: React.FC<{o?: number}> = ({o = 0.84}) => <AbsoluteFill style={{background: `linear-gradient(180deg, rgba(5,8,12,0) 46%, rgba(5,8,12,${o}) 66%)`}} />;
 
 // ------------------------------------------------------------------ the phone (first and last picture)
 const ALERT = {x: 540, y: 640, r: 74};
@@ -91,14 +95,15 @@ export const PtHook: React.FC<SceneProps> = (p) => {
     <Cuts dur={p.dur} shots={[
       [0, (f, n) => {
         const buzz = (f < 11 ? 1 : 0) + (f >= 15 && f < 26 ? 1 : 0);
-        return <Field><AbsoluteFill style={{scale: String(1.20 + 0.14 * (f / n)), transformOrigin: '540px 560px'}}><Handset f={f} shake={buzz} card={tw(f, [0, 5], [0.55, 1], easeOut)} title="تنبيه" /></AbsoluteFill></Field>;
+        return <Field><AbsoluteFill style={{scale: String(1.20 + 0.14 * (f / n)), transformOrigin: '540px 560px'}}><Handset f={f} shake={buzz} card={tw(f, [0, 5], [0.55, 1], easeOut)} title="تنبيه" /></AbsoluteFill><Key f={f} on={0} x={540} y={1130} size={104} color={C.gold}>اليوم</Key></Field>;
       }],
-      [cut, (f, n) => <BakedRoom shot="wide" mode="3d" cold={0.7} alarm={1.0 * beat(f + 12)} wordOn={0.95} move={{zoom: tw(f, [0, n], [1.0, 2.1], (t) => t), y: 0.05}} />],
-      [at(p, 1) - 3, (f, n) => <BakedRoom shot="low" cold={0.75} alarm={0.62 * beat(f)} word="" move={push(f, n, 1.03, 1.08, 0.012)} />],
+      [cut, (f, n) => <AbsoluteFill><BakedRoom shot="wide" mode="3d" cold={0.7} alarm={1.0 * beat(f + 12)} wordOn={0.95} move={{zoom: tw(f, [0, n], [1.0, 2.1], (t) => t), y: 0.05}} /><Low /><Icon name="missile" f={f} on={4} x={500} y={1330} s={1.7} /></AbsoluteFill>],
+      [at(p, 1) - 3, (f, n) => <AbsoluteFill><BakedRoom shot="low" cold={0.75} alarm={0.62 * beat(f)} word="" move={push(f, n, 1.03, 1.08, 0.012)} /><Low /><Icon name="speech" f={f} on={3} x={500} y={1330} s={1.6} /></AbsoluteFill>],
       [no - 2, (f) => (
         <AbsoluteFill>
           <BakedRoom shot="low" cold={0.5} alarm={0.16} word="" move={{zoom: 1.14 + f * 0.0007, par: 0.5}} />
-          <Key f={f} y={760} size={520} num>لا</Key>
+          <Key f={f} y={700} size={500} num>لا</Key>
+          <Icon name="missileOff" f={f} on={3} x={500} y={1280} s={1.7} />
         </AbsoluteFill>
       )],
     ]} />
@@ -147,7 +152,7 @@ const PolarMap: React.FC<{f: number; soviet?: number; us?: number; arcs?: number
             return (
               <g key={i}>
                 <path d={'M' + pts.slice(a, b + 1).map((q) => q.join(' ')).join('L')} fill="none" stroke={K.red} strokeWidth={7} strokeLinecap="round" opacity={0.92} />
-                <circle cx={head[0]} cy={head[1]} r={13 + 3 * Math.sin(f * 0.5 + i)} fill={C.ivory} />
+                {back < 1 && <MissileHead f={f + i * 3} x={head[0]} y={head[1]} deg={(Math.atan2(head[0] - pts[Math.max(0, b - 3)][0], pts[Math.max(0, b - 3)][1] - head[1]) * 180) / Math.PI} />}
                 <circle cx={pts[0][0]} cy={pts[0][1]} r={9} fill={K.red} opacity={back > 0 ? 0 : 1} />
               </g>
             );
@@ -191,8 +196,9 @@ export const PtAlarm: React.FC<SceneProps> = (p) => {
         <AbsoluteFill>
           <PolarMap f={f} soviet={tw(f, [10, 26], [0.1, 0.9])} labels={0} zoom={1.35 + 0.10 * (f / n)} fy={300} />
           <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,8,12,0.1) 30%, rgba(5,8,12,0.88) 58%)'}} />
-          <Key f={f} on={2} y={990} size={118} num>26 سبتمبر</Key>
-          <Key f={f} on={Math.round(n * 0.45)} y={1200} size={230} num color={C.gold}>1983</Key>
+          <Icon name="calendar" f={f} on={1} x={500} y={760} s={1.9} />
+          <Key f={f} on={3} y={1060} size={118} num>سبتمبر</Key>
+          <Key f={f} on={Math.round(n * 0.45)} y={1260} size={230} num color={C.gold}>1983</Key>
         </AbsoluteFill>
       )],
       [c1 - 2, (f, n) => <Watcher f={f} n={n} />],
@@ -200,12 +206,13 @@ export const PtAlarm: React.FC<SceneProps> = (p) => {
         <AbsoluteFill>
           <PolarMap f={f} soviet={0.9} us={1} arcs={[tw(f, [2, n + 14], [0, 0.9], (t) => t)]} zoom={1 + 0.05 * (f / n)} />
           <Key f={f} on={3} y={250} size={110} num>صاروخ واحد</Key>
+          <Icon name="missile" f={f} on={4} x={790} y={700} s={1.35} />
         </AbsoluteFill>
       )],
       [five - 1, (f, n) => (
         <AbsoluteFill>
           <PolarMap f={f} soviet={0.9} us={1} labels={0} zoom={1.10 + 0.05 * (f / n)} arcs={[0.72, 0, 0, 0, 0].map((a, i) => (i ? tw(f, [i * 3 - 2, i * 3 + 20], [0, 0.66 - i * 0.03], easeOut) : a + f * 0.002))} />
-                    <Key f={f} on={1} x={800} y={880} size={440} num color={C.ivory}>5</Key>
+          <Key f={f} on={1} x={790} y={700} size={400} num color={C.ivory}>5</Key>
         </AbsoluteFill>
       )],
     ]} />
@@ -217,11 +224,12 @@ export const PtMan: React.FC<SceneProps> = (p) => {
   const name = inside(p, 0, 0.45), btn = at(p, 1), ph = at(p, 2);
   return (
     <Cuts dur={p.dur} shots={[
-      [0, (f, n) => <BakedRoom shot="wide" mode="3d" cold={1.15} alarm={0.62 * beat(f)} move={{zoom: 0.15 + 0.75 * (f / n), x: -0.42 + 0.34 * (f / n), y: 0.1}} />],
+      [0, (f, n) => <AbsoluteFill><BakedRoom shot="wide" mode="3d" cold={1.15} alarm={0.62 * beat(f)} move={{zoom: 0.15 + 0.75 * (f / n), x: -0.42 + 0.34 * (f / n), y: 0.1}} /><Low /><Icon name="cap" f={f} on={5} x={500} y={1360} s={1.7} /></AbsoluteFill>],
       [name, (f, n) => (
         <AbsoluteFill>
           <BakedRoom shot="back" cold={0.95} alarm={0.55 * beat(f + 40)} word="" move={push(f, n, 1.04, 1.09, -0.015)} />
           <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,8,12,0) 48%, rgba(5,8,12,0.80) 68%)'}} />
+          <Icon name="board" f={f} on={5} x={500} y={1120} s={1.15} />
           <Key f={f} on={2} y={1290} size={92}>ستانيسلاف بيتروف</Key>
           {f >= 5 && <div style={{position: 'absolute', left: 70, right: 150, top: 1370, textAlign: 'center', fontFamily: FONT.latin, fontWeight: 600, fontSize: 44, color: C.silver, textShadow: '0 2px 12px rgba(0,0,0,.6)'}}>(Stanislav Petrov)</div>}
         </AbsoluteFill>
@@ -247,7 +255,9 @@ export const PtMan: React.FC<SceneProps> = (p) => {
       [ph - 2, (f, n) => (
         <AbsoluteFill>
           <BakedRoom shot="phone" cold={1.35} alarm={0.55 * beat(f)} move={push(f, n, 1.05, 1.12, 0, 0, 0.12)} />
-          <Key f={f} on={2} y={330} size={190} color={C.gold}>هاتف</Key>
+          <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,8,12,0.86) 0%, rgba(5,8,12,0) 40%)'}} />
+          <Icon name="handset" f={f} on={5} x={500} y={330} s={1.3} />
+          <Key f={f} on={2} y={560} size={170} color={C.gold}>هاتف</Key>
         </AbsoluteFill>
       )],
     ]} />
@@ -275,8 +285,9 @@ const Chain: React.FC<{climb: number; f: number; ask?: [number, number]; gone?: 
           return (
             <g key={l.t} opacity={i === 2 ? 1 - gone : 1}>
               <rect x={110} y={l.y - 108} width={860} height={216} rx={24} fill={hot ? '#2A0F0E' : '#121B22'} stroke={hot ? K.red : '#42545F'} strokeWidth={6} />
-              <text x={ask && i < 2 ? 590 : 540} y={l.y + 4} textAnchor="middle" dominantBaseline="central" direction="rtl" fontFamily={FONT.display} fontWeight={700} fontSize={88} fill={C.ivory}>{l.t}</text>
-              {ask && i < 2 && <text x={185} y={l.y + 6} textAnchor="middle" dominantBaseline="central" fontFamily={FONT.display} fontWeight={700} fontSize={130} fill={C.gold} opacity={fadeIn(f, ask[1 - i], 3)}>؟</text>}
+              <IconG name={(['staff', 'radar', 'cap'] as const)[i]} f={f} on={ask ? 0 : [Math.round(6 + 30), 16, 2][i]} x={856} y={l.y} s={0.72} />
+              <text x={ask && i < 2 ? 510 : 460} y={l.y + 4} textAnchor="middle" dominantBaseline="central" direction="rtl" fontFamily={FONT.display} fontWeight={700} fontSize={i === 1 ? (ask ? 62 : 74) : 84} fill={C.ivory}>{l.t}</text>
+              {ask && i < 2 && <text x={190} y={l.y + 6} textAnchor="middle" dominantBaseline="central" fontFamily={FONT.display} fontWeight={700} fontSize={130} fill={C.gold} opacity={fadeIn(f, ask[1 - i], 3)}>؟</text>}
             </g>
           );
         })}
@@ -291,7 +302,8 @@ export const PtChain: React.FC<SceneProps> = (p) => (
       <AbsoluteFill>
         <BakedRoom shot="desk" cold={1.1} alarm={0.75 * beat(f)} word="" move={push(f, n, 1.04, 1.13, 0, -0.01, 0.35)} />
         <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,8,12,0.62) 0%, rgba(5,8,12,0) 34%)'}} />
-        <Key f={f} on={Math.round(n * 0.18)} y={330} size={150}>ماذا يُبلّغ؟</Key>
+        <Icon name="ask" f={f} on={2} x={500} y={330} s={1.35} />
+        <Key f={f} on={Math.round(n * 0.18)} y={560} size={140}>ماذا يُبلّغ؟</Key>
       </AbsoluteFill>
     )],
   ]} />
@@ -312,7 +324,8 @@ export const PtCheck: React.FC<SceneProps> = (p) => {
                 const on = Math.round(n * (0.16 + i * 0.36)), y = 690 + i * 240, k = tw(f, [on, on + 12], [0, 1], (t) => t);
                 return (
                   <g key={r}>
-                    <text x={850} y={y - 26} textAnchor="start" direction="rtl" fontFamily={FONT.arabic} fontWeight={700} fontSize={84} fill={K.pale}>{r}</text>
+                    <IconG name={i ? 'tape' : 'chip'} f={f} on={Math.max(0, on - 5)} x={792} y={y - 40} s={0.62} />
+                    <text x={700} y={y - 26} textAnchor="start" direction="rtl" fontFamily={FONT.arabic} fontWeight={700} fontSize={84} fill={K.pale}>{r}</text>
                     <rect x={230} y={y + 34} width={620} height={16} fill="#1C2F37" /><rect x={850 - 620 * k} y={y + 34} width={620 * k} height={16} fill={K.pale} />
                     {k >= 1 && <path d={`M 238 ${y - 58} l 26 28 l 52 -62`} fill="none" stroke={C.ivory} strokeWidth={15} strokeLinecap="round" strokeLinejoin="round" />}
                   </g>
@@ -328,7 +341,8 @@ export const PtCheck: React.FC<SceneProps> = (p) => {
         <AbsoluteFill>
           <BakedRoom shot="scope" cold={1.25} alarm={0.6 * beat(f)} word="" move={push(f, n, 1.05, 1.12, 0.012, 0, 0.2)} />
           <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,8,12,0.72) 0%, rgba(5,8,12,0) 46%)'}} />
-          <Key f={f} on={1} y={420} size={230}>لا عطل</Key>
+          <Icon name="gear" f={f} on={0} x={500} y={330} s={1.35} />
+          <Key f={f} on={1} y={580} size={200}>لا عطل</Key>
         </AbsoluteFill>
       )],
     ]} />
@@ -341,7 +355,9 @@ export const PtDoubt: React.FC<SceneProps> = (p) => {
   const c1 = at(p, 1), only = inside(p, 1, 0.55);
   return (
     <Cuts dur={p.dur} shots={[
-      [0, (f, n) => <Field y={42} glow="rgba(94,18,13,0.55)"><Key f={f} on={0} y={800} size={900 + f * 1.6} num>5</Key><Key f={f} on={inside(p, 0, 0.62)} y={1290} size={190} color={C.gold}>فقط؟</Key>
+      [0, (f, n) => <Field y={42} glow="rgba(94,18,13,0.55)"><Key f={f} on={0} y={700} size={760 + f * 1.6} num>5</Key>
+        {[0, 1, 2, 3, 4].map((i) => <Icon key={i} name="missile" f={f} on={2 + i * 2} x={180 + i * 165} y={1150} s={0.86} />)}
+        <Key f={f} on={inside(p, 0, 0.62)} y={1390} size={180} color={C.gold}>فقط؟</Key>
         <AbsoluteFill style={{opacity: 0.10 * (n > 0 ? 1 : 0), background: 'repeating-linear-gradient(0deg, #000 0 4px, transparent 4px 12px)'}} /></Field>],
       // pull back: five lit silos among a field that stays dark (an idea, not a count)
       [c1 - 2, (f, n) => {
@@ -352,7 +368,7 @@ export const PtDoubt: React.FC<SceneProps> = (p) => {
               <g transform={`translate(540 860) scale(${z}) translate(-540 -860)`}>
                 {Array.from({length: COLS * ROWS}).map((_, i) => {
                   const x = 40 + (i % COLS) * 40 + (Math.floor(i / COLS) % 2) * 20, y = 30 + Math.floor(i / COLS) * 41, lit = LIT.has(i);
-                  return <g key={i}><circle cx={x} cy={y} r={11} fill={lit ? K.red : '#0E171D'} stroke={lit ? '#F0B7A8' : '#33454F'} strokeWidth={2.4} />
+                  return lit ? <IconG key={i} name="missile" f={f} x={x} y={y} s={0.40} /> : <g key={i}><circle cx={x} cy={y} r={11} fill={lit ? K.red : '#0E171D'} stroke={lit ? '#F0B7A8' : '#33454F'} strokeWidth={2.4} />
                     {lit && <circle cx={x} cy={y} r={20 + 3 * Math.sin(f * 0.35)} fill="none" stroke={K.red} strokeWidth={3} opacity={0.7} />}</g>;
                 })}
               </g>
@@ -364,7 +380,8 @@ export const PtDoubt: React.FC<SceneProps> = (p) => {
         <AbsoluteFill>
           <BakedRoom shot="back" cold={0.8} alarm={0.95 * beat(f)} move={push(f, n, 1.10, 1.20, 0, 0, 0.35)} />
           <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,8,12,0) 50%, rgba(5,8,12,0.82) 70%)'}} />
-          <Key f={f} on={Math.round(n * 0.38)} y={1290} size={190} color={C.gold}>هكذا؟</Key>
+          <Icon name="trefoil" f={f} on={2} x={500} y={1170} s={1.3} />
+          <Key f={f} on={Math.round(n * 0.38)} y={1400} size={160} color={C.gold}>هكذا؟</Key>
         </AbsoluteFill>
       )],
     ]} />
@@ -377,15 +394,16 @@ export const PtDecision: React.FC<SceneProps> = (p) => {
   return (
     <Cuts dur={p.dur} shots={[
       [0, (f, n) => <BakedRoom shot="phone" cold={1.1} alarm={0.95 * beat(f)} move={push(f, n, 1.05, 1.10, 0, 0, 0.12)} />],
-      [up, (f, n) => <BakedRoom shot="phone_up" cold={1.1} alarm={0.95 * beat(f + up)} move={push(f, n, 1.12, 1.16, 0, 0, 0.12)} />],
+      [up, (f, n) => <AbsoluteFill><BakedRoom shot="phone_up" cold={1.1} alarm={0.95 * beat(f + up)} move={push(f, n, 1.12, 1.16, 0, 0, 0.12)} /><AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,8,12,0.86) 0%, rgba(5,8,12,0) 40%)'}} /><Icon name="handset" f={f} on={1} x={500} y={360} s={1.6} /></AbsoluteFill>],
       [off, (f, n) => ( // the red dies in two frames with the siren
         <AbsoluteFill>
-          <BakedRoom shot="back" cold={tw(f, [0, 10], [0.7, 2.7])} alarm={f < 2 ? 0.4 : 0} wordOn={0} move={push(f, n, 1.03, 1.07)} />
+          <BakedRoom shot="back" cold={tw(f, [0, 10], [0.7, 2.7])} alarm={f < 2 ? 0.4 : 0} word=":maps" wordOn={tw(f, [4, 12], [0, 0.8])} move={push(f, n, 1.03, 1.07)} />
           <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,8,12,0) 50%, rgba(5,8,12,0.80) 70%)'}} />
-          <Key f={f} on={16} y={1290} size={176} color={C.gold}>إنذار كاذب</Key>
+          <Icon name="bellOff" f={f} on={16} x={500} y={1130} s={1.35} />
+          <Key f={f} on={16} y={1360} size={160} color={C.gold}>إنذار كاذب</Key>
         </AbsoluteFill>
       )],
-      [doubt - 4, (f, n) => <BakedRoom shot="low" cold={2.4} alarm={0} word="" move={push(f, n, 1.03, 1.10, 0.01, 0, 0.6)} />],
+      [doubt - 4, (f, n) => <AbsoluteFill><BakedRoom shot="low" cold={2.4} alarm={0} word=":maps" wordOn={0.8} move={push(f, n, 1.03, 1.10, 0.01, 0, 0.6)} /><Low /><Icon name="scales" f={f} on={4} x={500} y={1340} s={1.6} /></AbsoluteFill>],
     ]} />
   );
 };
@@ -414,7 +432,7 @@ export const PtWait: React.FC<SceneProps> = (p) => {
           </Field>
         );
       }],
-      [nothing - 8, (f, n) => <PolarMap f={f} soviet={0.9} us={0.8} labels={0} zoom={1.08 + 0.04 * (f / n)} arcs={[0.95, 0.9, 0.92, 0.88, 0.9]} back={tw(f, [3, Math.round(n * 0.55)], [0, 1], easeIn)} />],
+      [nothing - 8, (f, n) => <AbsoluteFill><PolarMap f={f} soviet={0.9} us={0.8} labels={0} zoom={1.08 + 0.04 * (f / n)} arcs={[0.95, 0.9, 0.92, 0.88, 0.9]} back={tw(f, [3, Math.round(n * 0.55)], [0, 1], easeIn)} /><Icon name="sweep" f={f} on={8} x={540} y={900} s={2.1} /></AbsoluteFill>],
     ]} />
   );
 };
@@ -446,9 +464,9 @@ export const PtReveal: React.FC<SceneProps> = (p) => {
   const real = at(p, 1), cl = inside(p, 1, 0.62);
   return (
     <Cuts dur={p.dur} shots={[
-      [0, (f, n) => <Limb f={f} n={n} red />],
-      [real - 2, (f, n) => <AbsoluteFill><Limb f={f} n={n * 1.5} /><Key f={f} on={Math.round(n * 0.35)} y={330} size={150} color={C.gold}>ضوء الشمس</Key></AbsoluteFill>],
-      [cl, (f, n) => <AbsoluteFill style={{scale: '1.9', transformOrigin: '56% 50%'}}><Limb f={f + 30} n={n * 3} /></AbsoluteFill>],
+      [0, (f, n) => <AbsoluteFill><Limb f={f} n={n} red /><Icon name="eye" f={f} on={3} x={500} y={400} s={1.6} /></AbsoluteFill>],
+      [real - 2, (f, n) => <AbsoluteFill><Limb f={f} n={n * 1.5} /><Icon name="sunCloud" f={f} on={Math.round(n * 0.2)} x={500} y={330} s={1.4} /><Key f={f} on={Math.round(n * 0.35)} y={560} size={140} color={C.gold}>ضوء الشمس</Key></AbsoluteFill>],
+      [cl, (f, n) => <AbsoluteFill><AbsoluteFill style={{scale: '1.9', transformOrigin: '56% 50%'}}><Limb f={f + 30} n={n * 3} /></AbsoluteFill><Icon name="missileOff" f={f} on={2} x={500} y={420} s={1.6} /></AbsoluteFill>],
     ]} />
   );
 };
@@ -459,8 +477,10 @@ export const PtNuance: React.FC<SceneProps> = (p) => (
     [0, (f, n) => <Chain f={f} climb={0} ask={[inside(p, 0, 0.32), inside(p, 0, 0.58)]} gone={0.88 * tw(f, [inside(p, 0, 0.80), inside(p, 0, 0.80) + 5], [0, 1])} zoom={1.0 + 0.07 * (f / n)} />],
     [at(p, 1) - 2, (f, n) => (
       <AbsoluteFill>
-        <BakedRoom shot="wide" mode="3d" cold={1.9} alarm={0} wordOn={0} move={{zoom: 0.9 - 0.55 * (f / n), x: 0.12, y: 0.08}} />
-        <Key f={f} on={Math.round(n * 0.4)} y={1330} size={140}>لم يكن يعلم</Key>
+        <BakedRoom shot="wide" mode="3d" cold={1.9} alarm={0} word=":maps" wordOn={0.8} move={{zoom: 0.9 - 0.55 * (f / n), x: 0.12, y: 0.08}} />
+        <Low />
+        <Icon name="eyeOff" f={f} on={4} x={500} y={1190} s={1.4} />
+        <Key f={f} on={Math.round(n * 0.4)} y={1390} size={130}>لم يكن يعلم</Key>
       </AbsoluteFill>
     )],
   ]} />
@@ -484,7 +504,10 @@ export const PtQuestion: React.FC<SceneProps> = (p) => {
       <AbsoluteFill style={{opacity: k, background: `radial-gradient(420px 420px at ${ALERT.x}px ${y}px, rgba(197,137,83,0.30), rgba(197,137,83,0))`}} />
       <Svg><AlertMark x={ALERT.x} y={y} r={r * (1.24 - 0.24 * Math.min(1, f / end))} color={mix} mark={1 - tw(f, [end - 6, end + 2], [0, 1])} fill={1 - tw(f, [end - 6, end + 6], [0, 1])} /></Svg>
       <div style={{opacity: 1 - dim}}>
-        <Key f={f} on={q} y={1120} x={540} size={116} color={C.gold}>هل تصدقها؟</Key>
+        {f < q && <Key f={f} on={2} y={1130} x={540} size={104} color={C.gold}>اليوم</Key>}
+        <Key f={f} on={q} y={1090} x={540} size={116} color={C.gold}>هل تصدقها؟</Key>
+        <Icon name="yes" f={f} on={q + 8} x={690} y={1330} s={0.95} />
+        <Icon name="no" f={f} on={q + 16} x={390} y={1330} s={0.95} />
       </div>
     </AbsoluteFill>
   );

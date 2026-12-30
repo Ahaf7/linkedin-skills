@@ -72,6 +72,12 @@ efficiency always. Every scene earns its place; every extra cost must buy someth
   1 s after the subtitle line they sit with, smaller than it. **Drawn colours are muted** (`mute()` in `theme.ts` and
   in `three-d/nfq3d/materials.py`); 3D sand one step darker and warmer, to sit with the 2D maps. **First 3 s:** the hook
   as text (a question, no unsourced claim) and a sound from frame 0.
+- **Icon + sound for every spoken idea** (founder, EP.005 review, 2026-12-30: «أيقونات معبرة للوصف كل ثانيتين ومؤثرات صوتية
+  مناسبة»): about every 2 s an expressive animated icon (`library/StoryIcons.tsx`, extend it there) lands on the word with a
+  sound of the same kind. Prefer real CC0 recordings (`RECORDED` in `tools/sfx.py`) to synthesized ones for objects.
+- **Alarms are heard once and briefly**, never looped or brought back under speech (same review: «مزعج خصوصًا بعدما يتكرر»).
+- **Period objects at true size and from a source** (same review): find a written or pictured description of the place before
+  modelling it; an object no source mentions is left out.
 - **Render cap:** a whole episode renders in 2 h at most on this machine (3D Cycles 26.6 s/frame, Eevee slower here,
   2D 0.07 s/frame). Over it: swap the heaviest shots for a lighter style without asking, and say so in the report.
 - **Before each episode:** the scene plan (§9): a `plan` block per scene (goal, technique, why, transition, lighter way);

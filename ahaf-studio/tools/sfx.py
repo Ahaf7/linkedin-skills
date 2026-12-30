@@ -1,6 +1,7 @@
 """AHAF sound effects: the copied procedural library (sfxgen.py) plus AHAF additions.
 
-Everything is synthesized with numpy (48 kHz stereo, deterministic): no downloads, no licences to track.
+Synthesized with numpy (48 kHz stereo, deterministic), plus RECORDED: real CC0 recordings from freesound.org, fetched on first use
+into .cache/sfx (never committed). A new one needs its CC0 page checked and a line in the project's assets.md.
 Each generator returns (audio[n, 2] float32, meta). Add a sound once here and reuse it in every video."""
 from __future__ import annotations
 
@@ -304,6 +305,63 @@ SOUNDS.update(horn=horn, stamp=stamp, pop=pop, clank=clank, buzz=buzz, tick=tick
 SOUNDS.update(alarm=alarm, alarm_far=alarm_far, phone_buzz=phone_buzz, handset_lift=handset_lift, relay=relay, console=console,
               teletype=teletype, hall_hum=hall_hum)   # EP.005
 SOUNDS.update(nfqsound.SOUNDS)   # NFQ sonic logo and outro soundtrack (tools/nfqsound.py)
+
+
+# name: (freesound preview path, start s, length s, high-pass, low-pass, fade-out s). All CC0, pages read 2026-12-30.
+RECORDED = {
+    "r_page": ("511/511402_8938826", 0.76, 0.46, 200, 9000, 0.08),            # KikeVilaplana, magazine page
+    "r_switch": ("877/877181_1501590", 2.92, 0.20, 150, 8000, 0.08),           # adamdavidsmith, metal toggle switch
+    "r_switch2": ("877/877181_1501590", 4.58, 0.28, 150, 8000, 0.08),
+    "r_toggle": ("700/700985_7943867", 0.06, 0.24, 120, 7000, 0.08),           # CC0 button switch
+    "r_knock": ("384/384701_1067129", 0.02, 0.42, 60, 4500, 0.15),             # bassmosphere, relay-driven knocker
+    "r_stamp": ("470/470710_9906084", 0.48, 0.45, 60, 6500, 0.15),             # I.fekry, rubber stamp
+    "r_chair": ("568/568378_12775992", 3.86, 0.62, 120, 5000, 0.12),           # LuizPSC, office chair
+    "r_handset": ("616/616840_97550", 8.52, 0.52, 120, 7000, 0.10),            # TRP, rotary phone handset picked up
+    "r_teletype": ("675/675940_2524442", 3.0, 1.5, 150, 5000, 0.12),           # craigsmith, teletype
+    "r_geiger": ("616/616517_13566779", 4.0, 1.5, 300, 7000, 0.20),            # JustLaz, Geiger counter
+    "r_launch": ("854/854476_71257", 0.6, 1.3, 50, 1500, 0.7),                 # qubodup / US Army public domain, rocket launch
+    "r_sonar": ("736/736851_13504080", 0.0, 2.0, 150, 2200, 1.2),              # xkeril, metal hit like a radar echo
+    "r_clock": ("733/733928_15803939", 4.9, 5.0, 100, 6000, 0.05),             # JJTaynos, chess clock
+    "r_buzzer": ("763/763483_5365416", 4.60, 0.46, 180, 3400, 0.03),           # tt_runscript, buzzer of a 1960s office phone
+}
+
+
+def recorded(name, dur=None):
+    import subprocess
+    from pathlib import Path
+    path, a, n, hp, lp, fade = RECORDED[name]
+    f = Path(__file__).resolve().parents[1] / ".cache" / "sfx" / (path.split("/")[1] + ".mp3")
+    if not f.exists():
+        f.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["curl", "-fsS", "-m", "60", "-o", str(f), f"https://cdn.freesound.org/previews/{path}-hq.mp3"], check=True)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a), "-t", str(n), "-i", str(f), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
+                         check=True, capture_output=True).stdout
+    x = np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+    if dur and _n(dur) > len(x):                       # hold a steady sound longer: its own body crossfaded with itself
+        c, out = _n(0.06), x
+        up = np.linspace(0, 1, c, dtype=np.float32)[:, None]
+        while len(out) < _n(dur):
+            out = np.concatenate([out[:-c], out[-c:] * np.sqrt(1 - up) + x[:c] * np.sqrt(up), x[c:]])
+        x = out
+    if dur:
+        x = x[:_n(dur)]
+    x = np.stack([band(x[:, k], hp, lp) for k in (0, 1)], 1)
+    i, o = _n(0.003), min(_n(fade), len(x))
+    x[:i] *= np.linspace(0, 1, i)[:, None]
+    x[-o:] *= np.linspace(1, 0, o)[:, None]
+    return normalize(x.astype(np.float32), -4), {"peak": 0.0}
+
+
+def buzzer(dur=1.25):
+    """The hall's alarm (EP.005): one press of a real electromechanical buzzer, cut dead, with a short concrete tail. Use it once."""
+    x, m = recorded("r_buzzer", dur)
+    x = np.concatenate([x, np.zeros((_n(0.5), 2), np.float32)])
+    return normalize(normalize(x, -6) + normalize(nfqsound.tunnel_verb(x, rt=0.5, tone=2200)[:len(x)], -15), -6), m
+
+
+SOUNDS["buzzer"] = buzzer
+for _k in RECORDED:
+    SOUNDS[_k] = lambda dur=None, k=_k: recorded(k, dur)
 
 
 def make(name: str, dur: float | None = None):

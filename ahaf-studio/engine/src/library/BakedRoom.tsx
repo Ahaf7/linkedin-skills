@@ -7,6 +7,9 @@ import {AbsoluteFill, staticFile, useDelayRender, useVideoConfig} from 'remotion
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
+import {geoMercator, geoPath} from 'd3-geo';
+import {feature, merge} from 'topojson-client';
+import world from 'world-atlas/countries-50m.json';
 import {FONT, loadFonts} from '../theme';
 
 const LUT = 48;
@@ -18,6 +21,22 @@ const buf = async (p: string) => {
   if (!r.ok) throw new Error(`${p} missing: run three-d/petrov_room.py`);
   return r.arrayBuffer();
 };
+/** Word ":maps": the hall at rest, two dim green electronic maps side by side (S6: the USSR and the USA). */
+const drawMaps = (g: CanvasRenderingContext2D) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const topo = world as any, all = topo.objects.countries.geometries;
+  const half = (ids: string[], x0: number, rotate: number, clip: [[number, number], [number, number]]) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const shape = merge(topo, all.filter((q: any) => ids.includes(String(q.id)))) as any;
+    const box = {type: 'MultiPoint' as const, coordinates: [clip[0], clip[1]]};
+    const pr = geoMercator().rotate([rotate, 0]).fitExtent([[x0 + 40, 130], [x0 + 650, 700]], box).clipExtent([[x0 + 20, 100], [x0 + 670, 730]]), path = geoPath(pr, g);
+    g.beginPath(); path(feature(topo, topo.objects.countries) as never); g.strokeStyle = 'rgba(110,190,150,0.20)'; g.lineWidth = 2; g.stroke();
+    g.beginPath(); path(shape); g.fillStyle = 'rgba(96,190,140,0.30)'; g.fill(); g.strokeStyle = 'rgba(150,235,190,0.95)'; g.lineWidth = 4; g.stroke();
+    g.strokeStyle = 'rgba(110,190,150,0.55)'; g.lineWidth = 4; g.strokeRect(x0 + 20, 100, 650, 630);
+  };
+  half(['643', '804', '112', '398', '860', '795', '417', '762', '268', '051', '031', '498', '440', '428', '233'], 20, -100, [[24, 36], [179, 74]]);
+  half(['840'], 730, 97, [[-126, 23], [-66, 51]]);
+};
 /** The word on the wall screen, drawn once as a transparent texture (Arabic shaping comes from the browser). */
 const wordTexture = async (word: string) => {
   await loadFonts();
@@ -27,7 +46,8 @@ const wordTexture = async (word: string) => {
   const g = c.getContext('2d') as CanvasRenderingContext2D;
   g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
   g.font = `700 430px "${FONT.kufi}"`;
-  g.fillText(word, 720, 400);
+  if (word === ':maps') drawMaps(g);
+  else g.fillText(word, 720, 400);
   const t = new THREE.CanvasTexture(c);
   t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
   return t;
@@ -56,7 +76,7 @@ export type Move = {
 const GRADE = `precision highp sampler3D; uniform sampler3D tG;
   vec3 grade(vec3 c){ vec3 p = clamp((log2(max(c, vec3(1e-6))) + 14.0) / 20.0, 0.0, 1.0); return texture(tG, (p * ${LUT - 1}.0 + 0.5) / ${LUT}.0).rgb; }`;
 
-const World: React.FC<{d: Data; deep: boolean; move: Move; cold: number; alarm: number; word: number}> = ({d, deep, move, cold, alarm, word}) => {
+const World: React.FC<{d: Data; deep: boolean; move: Move; cold: number; alarm: number; word: number; maps: boolean}> = ({d, deep, move, cold, alarm, word, maps}) => {
   const {camera} = useThree();
   const w = useMemo(() => {
     const root = new THREE.Group(), {cam, tex} = d, u = {tG: {value: d.grade}, uC: {value: 0}, uA: {value: 0}, uW: {value: 0}};
@@ -86,15 +106,16 @@ const World: React.FC<{d: Data; deep: boolean; move: Move; cold: number; alarm: 
     q.setAttribute('position', new THREE.BufferAttribute(new Float32Array([...a, ...b, ...c, ...a, ...c, ...e]), 3));
     q.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0]), 2));
     const t = new THREE.Mesh(q, new THREE.ShaderMaterial({side: THREE.DoubleSide, transparent: true, depthWrite: false, depthTest: deep,
-      uniforms: {...u, uP, uL: layer.bg, tW: {value: d.word}},
+      uniforms: {...u, uP, uL: layer.bg, tW: {value: d.word}, uM: {value: maps ? 1 : 0}},
       vertexShader: deep
         ? `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`
         : `uniform mat4 uP; uniform vec4 uL; varying vec2 vU; void main(){ vU = uv; vec4 p = uP * vec4(position, 1.0); gl_Position = vec4(p.xy * uL.xy + uL.zw * p.w, 0.0, p.w); }`,
-      fragmentShader: `${GRADE} uniform sampler2D tW; uniform float uW; varying vec2 vU; void main(){ gl_FragColor = vec4(grade(vec3(1.0, 0.84, 0.70) * 1.5 * uW), texture2D(tW, vU).a * min(1.0, uW)); }`}));
+      fragmentShader: `${GRADE} uniform sampler2D tW; uniform float uW, uM; varying vec2 vU; void main(){ vec4 w = texture2D(tW, vU);
+        gl_FragColor = vec4(uM > 0.5 ? grade(vec3(0.20, 0.42, 0.30) * uW) : grade(vec3(1.0, 0.84, 0.70) * 1.5 * uW), w.a * min(1.0, uW)); }`}));
     t.frustumCulled = false; t.renderOrder = 1;
     root.add(t);
     return {root, u, layer};
-  }, [d, deep]);
+  }, [d, deep, maps]);
   useLayoutEffect(() => {
     w.u.uC.value = cold; w.u.uA.value = alarm; w.u.uW.value = word;
     const {zoom = deep ? 0 : 1.04, x = 0, y = 0, par = 0.5} = move, c = camera as THREE.PerspectiveCamera;
@@ -134,7 +155,7 @@ export const BakedRoom: React.FC<{dir?: string; shot: string; mode?: '3d' | '25d
       {d ? (
         <ThreeCanvas width={width} height={height} linear flat gl={{antialias: true}}>
           <color attach="background" args={['#050608']} />
-          <World d={d} deep={deep} move={move} cold={cold} alarm={alarm} word={wordOn ?? (alarm > 0.3 ? 1 : 0)} />
+          <World d={d} deep={deep} move={move} cold={cold} alarm={alarm} word={wordOn ?? (alarm > 0.3 ? 1 : 0)} maps={word === ':maps'} />
         </ThreeCanvas>
       ) : null}
     </AbsoluteFill>

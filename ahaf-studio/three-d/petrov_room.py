@@ -166,55 +166,154 @@ for side in (-1, 1):                          # instrument racks left and right 
                     ob = loft("knob", [(0, 0, 0, 0.018, 0.018), (0, 0, 0.022, 0.016, 0.016)], black, 14, 0)
                     ob.location, ob.rotation_euler = (x - 0.22 + c * 0.11, 4.37, 0.37 + r * 0.32), (math.pi / 2, 0, 0)
 
-# far row of consoles, then the duty desk (y = 0): the officer sits at y = -0.75 and looks to +y
+# desks: what the sources describe (S6 Rodina: lamps, flickering "video control devices", service phones; the officer's own
+# monitor shows the Earth's limb, half in sun, half in night, and stays clean). Shapes are ours; no labels.
+key_m, key2_m = mat("key", (0.30, 0.31, 0.28), 0.5), mat("key_dark", (0.035, 0.04, 0.04), 0.45)
+
+
+def console(x, y, rz=0.0, w=0.54, seed=0):
+    """A low sloped control panel: rows of keys, a few steady lamps, no text."""
+    d, h0, h1 = 0.24, 0.035, 0.125
+    me = bpy.data.meshes.new("console")
+    v = [(sx * w / 2, sy * d / 2, z) for sx in (-1, 1) for sy, z in ((-1, 0), (1, 0), (1, h1), (0.62, h1), (-1, h0))]
+    me.from_pydata(v, [], [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5), (0, 5, 6, 1), (1, 6, 7, 2), (2, 7, 8, 3), (3, 8, 9, 4), (4, 9, 5, 0)])
+    me.materials.append(panel)
+    body = add(bpy.data.objects.new("console", me))
+    bv = body.modifiers.new("b", "BEVEL")
+    bv.width, bv.segments = .005, 3
+    y0, y1 = -d / 2, .62 * d / 2
+    tilt = math.atan2(h1 - h0, y1 - y0)
+    out = [body]
+    for r_ in range(4):
+        for c in range(12):
+            if c in (3, 8):
+                continue
+            k, u = (r_ * 5 + c * 3 + seed) % 11, (r_ + .75) / 4.5
+            lamp = r_ == 3 and k % 3 == 0
+            o = box("key", 0, 0, 0, .024, .022, .004 if lamp else .009, lamp_m if lamp else (key2_m if k < 3 else key_m), 0 if lamp else .002)
+            o.location = ((c - 5.5) * w / 13.5, y0 + (y1 - y0) * u, h0 + (h1 - h0) * u)
+            o.rotation_euler = (tilt, 0, 0)
+            o.parent = body
+            out.append(o)
+    body.location, body.rotation_euler = (x, y, 0.79), (0, 0, rz)
+    return out
+
+
+def limb_image(n=512):
+    """What the monitor shows: a dark planet edge, one half lit, black sky, no trails."""
+    import numpy as np
+    yy, xx = np.mgrid[0:n, 0:n] / n
+    r_ = np.hypot(xx - .5, (yy + 1.02) * 1.0)
+    disc = np.clip((1.52 - r_) / .006, 0, 1)
+    sun = 1 / (1 + np.exp((xx - .52 - .10 * (yy - .3)) / .035))
+    rim = np.exp(-((r_ - 1.52) / .014) ** 2)
+    v = disc * (.025 + .52 * sun * (.86 + .14 * np.sin(xx * 23 + 3 * np.sin(yy * 13)) * np.sin(yy * 31))) + rim * (.10 + .75 * sun)
+    v *= .80 + .20 * (np.arange(n) % 6 < 3)[:, None]                     # scan lines
+    v *= np.clip(1.25 - 2.2 * np.maximum(abs(xx - .5), abs(yy - .5)) ** 2, 0, 1)
+    px = np.dstack([v * .62, v, v * .86, np.ones_like(v)]).astype(np.float32)
+    im = bpy.data.images.new("limb", n, n, float_buffer=True)
+    im.pixels.foreach_set(px.ravel())
+    im.pack()
+    return im
+
+
+vku_m = mat("vku_glass", (0.008, 0.012, 0.012), 0.12, emit=(1, 1, 1), strength=0.0)
+_nt = vku_m.node_tree
+_tex = _nt.nodes.new("ShaderNodeTexImage")
+_tex.image = limb_image()
+_nt.links.new(_tex.outputs["Color"], _nt.nodes["Principled BSDF"].inputs["Emission Color"])
+bezel_m = mat("bezel", (0.03, 0.034, 0.034), 0.5)
+
+
+def monitor(x, y, rz=0.0, s=1.0):
+    """A small steel-cased picture monitor, 30 cm wide, slightly tilted up."""
+    w, h, d = .30 * s, .255 * s, .30 * s
+    body = box("vku", 0, 0, 0, w, d, h, panel, .012)
+    out = [body, box("bezel", -.022 * s, -d / 2 - .004, .030 * s, w * .78, .016, h * .80, bezel_m, .010)]
+    me = bpy.data.meshes.new("vku_glass")
+    N, v, f, uv = 14, [], [], []
+    for j in range(N + 1):
+        for i in range(N + 1):
+            a_, b_ = i / N * 2 - 1, j / N * 2 - 1
+            v.append((-.022 * s + a_ * w * .34, -d / 2 - .012 - .012 * s * (1 - a_ * a_) * (1 - b_ * b_ * .8), .030 * s + h * .40 + b_ * h * .335))
+            uv.append((i / N, j / N))
+    for j in range(N):
+        for i in range(N):
+            q = j * (N + 1) + i
+            f.append((q, q + 1, q + N + 2, q + N + 1))
+    me.from_pydata(v, [], f)
+    lay = me.uv_layers.new()
+    for lp in me.loops:
+        lay.data[lp.index].uv = uv[lp.vertex_index]
+    me.materials.append(vku_m)
+    me.shade_smooth()
+    out.append(add(bpy.data.objects.new("vku_glass", me)))
+    for k in range(4):
+        o = loft("vku_knob", [(0, 0, 0, .009, .009), (0, 0, .012, .008, .008)], black, 14, 0)
+        o.location, o.rotation_euler = (w * .43, -d / 2 - .001, (.05 + k * .045) * s), (math.pi / 2, 0, 0)
+        out.append(o)
+    e = add(bpy.data.objects.new("E_vku", None))
+    for o in out:
+        o.parent = e
+    e.location, e.rotation_euler = (x, y, .796), (math.radians(-3), 0, rz)
+    return out
+
+
 for x in (-1.35, 1.35):
     model("metal_office_desk", (x, 2.7, 0), math.pi)
-    model("television_02", (x - 0.35, 2.75, 0.79), math.pi * 0 + 0.0)
-    model("vintage_spacecraft_instrument", (x + 0.35, 2.75, 0.79), 0)
+    console(x + .22, 2.58, 0, 0.5, int(x * 10))
+    monitor(x - .32, 2.68)
 model("metal_office_desk", (0, 0, 0), 0)
-TV = model("television_02", (-0.44, 0.13, 0.79), -0.32)
-SCOPE = model("vintage_spacecraft_instrument", (0.60, 0.16, 0.79), 0.30, 1.15)
+DESK_L, DESK_R = console(-0.42, 0.14, 0.16, .50, 1), monitor(0.50, 0.20, -0.30)
 paper = mat("paper", (0.42, 0.40, 0.35), 0.9, noise=0.06, scale=30)
 for sx in (-1, 1):                            # the duty log: an open book, no readable text
     pg = box("log", 0.20 + sx * 0.108, -0.27, 0.792, 0.21, 0.29, 0.012, paper, 0.005)
     pg.rotation_euler = (0, sx * 0.03, 0)
 pen = tube("pen", [(0.25, -0.36, 0.812), (0.33, -0.24, 0.812)], 0.004, black)
 
-# desk phone (own model): sloped body, dial plate, cradle, handset on its own, coiled cord
-PX, PY, PZ = 0.10, 0.10, 0.79
-body = loft("phone_body", [(0, 0, 0, .115, .10, .55), (0, 0, .02, .118, .103, .55), (0, .012, .05, .10, .082, .6), (0, .03, .085, .075, .045, .6),
-                           (0, .034, .10, .068, .034, .6)], black, 48)
-dial = loft("phone_dial", [(0, 0, 0, .052, .052), (0, 0, .010, .050, .050), (0, 0, .011, .020, .020), (0, 0, .015, .018, .018)],
-            mat("dial", (0.22, 0.23, 0.22), 0.35, 0.6), 40, 0)
-dial.location, dial.rotation_euler = (0, -.052, .052), (math.radians(47), 0, 0)
-holes, hole_m = [], mat("hole", (0.004, 0.004, 0.004), 1.0)
+# desk phone (own model) at its true size: a plain Soviet office set of the 1970s-80s, 21 cm wide, flat wedge body,
+# straight handset lying across the back. (The first version was a 26 cm pre-war shape.)
+PX, PY, PZ = 0.10, 0.06, 0.79
+ivory = mat("phone_ivory", (0.40, 0.37, 0.29), 0.36)
+grey = mat("phone_grey", (0.085, 0.09, 0.088), 0.4)
+me = bpy.data.meshes.new("phone_body")
+prof = [(-.095, 0), (.080, 0), (.085, .050), (.080, .066), (.018, .066), (.010, .070), (-.088, .030), (-.097, .022)]    # y, z from the side
+v = [(sx * (.105 - (.007 if z > .03 else 0)), y, z) for sx in (-1, 1) for y, z in prof]
+np_ = len(prof)
+me.from_pydata(v, [], [tuple(range(np_)), tuple(reversed(range(np_, 2 * np_)))] + [(i, i + np_, (i + 1) % np_ + np_, (i + 1) % np_) for i in range(np_)])
+me.materials.append(ivory)
+body = add(bpy.data.objects.new("phone_body", me))
+bv = body.modifiers.new("b", "BEVEL")
+bv.width, bv.segments = .006, 4
+dial = loft("phone_dial", [(0, 0, 0, .040, .040), (0, 0, .006, .039, .039), (0, 0, .0066, .016, .016), (0, 0, .009, .015, .015)], grey, 48, 0)
+dial.location, dial.rotation_euler = (0, -.042, .0495), (math.atan2(.040, .098), 0, 0)
+holes, hole_m = [], mat("hole", (0.36, 0.34, 0.28), 0.6)
 for i in range(10):
-    t = math.radians(60 + i * 30)
-    h = loft("hole", [(0, 0, 0, .0075, .0075), (0, 0, .0006, .0075, .0075)], hole_m, 16, 0)
+    t = math.radians(-20 + i * 29)
+    h = loft("hole", [(0, 0, 0, .0056, .0056), (0, 0, .0005, .0056, .0056)], hole_m, 16, 0)
     h.data.shade_flat()
-    h.parent, h.location = dial, (.036 * math.cos(t), .036 * math.sin(t), .0105)
+    h.parent, h.location = dial, (.0285 * math.cos(t), .0285 * math.sin(t), .0063)
     holes.append(h)
 for sx in (-1, 1):
-    pr = box("prong", sx * .05, .034, .095, .018, .05, .022, black, .004)
+    pr = box("prong", sx * .040, .049, .064, .020, .034, .010, ivory, .003)
     pr.parent = body
-HAND = [tube("hs_bar", [(-.085, 0, .012), (-.05, 0, .034), (0, 0, .04), (.05, 0, .034), (.085, 0, .012)], .0135, black)]
+HAND = [box("hs_bar", 0, 0, .012, .150, .026, .020, ivory, .008)]
 for sx in (-1, 1):
-    HAND.append(loft("hs_cup", [(sx * .088, 0, -.022, .030, .030), (sx * .088, 0, -.014, .031, .031), (sx * .086, 0, .004, .024, .024),
-                                (sx * .083, 0, .020, .015, .015)], black, 32))
+    HAND.append(box("hs_cup", sx * .085, 0, -.010, .050, .046, .036, ivory, .012))
 hs = add(bpy.data.objects.new("handset", None))
 for o in HAND:
     o.parent = hs
-hs.location = (0, .034, .128)
+hs.location = (0, .049, .070)
 root = add(bpy.data.objects.new("phone", None))
 for o in (body, dial, hs):
     o.parent = root
-root.location, root.rotation_euler, root.scale = (PX, PY, PZ), (0, 0, math.radians(-14)), (1.12,) * 3
+root.location, root.rotation_euler, root.scale = (PX, PY, PZ), (0, 0, math.radians(-14)), (1.0,) * 3
 cord_pts = []
 for i in range(260):
     t = i / 259
-    x, y = PX - .12 - .16 * t, PY + .02 - .10 * math.sin(t * math.pi)
+    x, y = PX - .10 - .13 * t, PY + .05 - .11 * math.sin(t * math.pi)
     cord_pts.append((x + .007 * math.cos(i * 0.9), y + .007 * math.sin(i * .9) * .4, PZ + .010 + .007 * math.sin(i * .9)))
-tube("cord", cord_pts, .0022, black)
+tube("cord", cord_pts, .0022, grey)
 PHONE = [body, dial, *HAND, *holes, *body.children]
 
 # ------------------------------------------------------------------ the duty officer: from behind only, no face
@@ -296,10 +395,10 @@ sc.world.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1)
 CAMS = {
     "wide": ((0, -3.7, 1.55), (0, 2.2, 1.55), 30, FIG, []),
     "back": ((0.34, -2.15, 1.45), (0.02, 1.8, 1.50), 38, FIG, []),
-    "desk": ((-0.10, -1.25, 1.52), (0.02, 0.5, 0.92), 32, TV + SCOPE + PHONE, FIG),
-    "phone": ((0.40, -0.56, 1.20), (0.085, 0.10, 0.87), 46, PHONE, FIG),
-    "phone_up": ((0.40, -0.56, 1.20), (0.085, 0.10, 0.87), 46, [o for o in PHONE if o not in HAND], FIG + HAND),
-    "scope": ((0.42, -0.92, 1.16), (0.585, 0.16, 0.95), 46, SCOPE, FIG),
+    "desk": ((-0.10, -1.25, 1.52), (0.02, 0.5, 0.92), 32, DESK_L + DESK_R + PHONE, FIG),
+    "phone": ((0.52, -0.92, 1.42), (0.10, 0.10, 0.86), 46, PHONE, FIG),
+    "phone_up": ((0.52, -0.92, 1.42), (0.10, 0.10, 0.86), 46, [o for o in PHONE if o not in HAND], FIG + HAND),
+    "scope": ((0.20, -0.66, 1.08), (0.47, 0.10, 0.92), 44, DESK_R, FIG),
     "low": ((0.72, -1.95, 1.06), (-0.22, 3.0, 1.78), 34, FIG, []),
 }
 
@@ -363,7 +462,7 @@ for name, (pos, at, lens, fg, hide) in CAMS.items():
             for l in ls:
                 l.hide_render = k != g
         glass_m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.42 if g == "alarm" else 0.0
-        for m_, s_ in ((lamp_m, 2.5), (tube_m, 9)):
+        for m_, s_ in ((lamp_m, 2.5), (tube_m, 9), (vku_m, 1.1)):
             m_.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = s_ if g == "cold" else 0
         for layer in ("bg", "fg"):
             for o in allm:
