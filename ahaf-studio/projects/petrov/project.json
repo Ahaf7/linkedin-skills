@@ -26,7 +26,7 @@
   "lufs": -14,
   "tp": -1.5,
   "bed": "room_tone",
-  "bed_db": -38,
+  "bed_db": -24,
   "sfx_db": -20
  },
  "caption_style": "v2",
@@ -73,7 +73,7 @@
      "until": {
       "scene": "s01",
       "cue": 1,
-      "off": 0.86
+      "off": 0.9
      }
     }
    ],
@@ -133,7 +133,7 @@
     {
      "name": "tick",
      "cue": 1,
-     "off": 1.9,
+     "off": 0.95,
      "db": -18
     },
     {
@@ -172,7 +172,7 @@
    "id": "s03",
    "role": "man",
    "visual": "pt-man",
-   "narration": "ضابِطُ المُناوَبَة، Stanislav Petrov. ⏸ لا يَمْلِكُ زِرَّ الإِطْلاق، ⏸ بَلْ هاتِفًا.",
+   "narration": "الضّابِطُ المُناوِب، Stanislav Petrov. ⏸ لا يَمْلِكُ زِرَّ الإِطْلاق، ⏸ بَلْ هاتِفًا.",
    "captions": false,
    "onscreen": [
     {
@@ -195,13 +195,13 @@
     {
      "name": "relay",
      "cue": 0,
-     "off": 1.75,
+     "off": 1.25,
      "db": -20
     },
     {
      "name": "clank",
      "cue": 1,
-     "off": 0.95,
+     "off": 0.72,
      "db": -22
     },
     {
@@ -228,7 +228,7 @@
    "id": "s04",
    "role": "chain",
    "visual": "pt-chain",
-   "narration": "الإِنْذارُ وَصَلَ القِيادَةَ آلِيًّا. ⏸ فَماذا سَيُبَلِّغُهُمْ هُوَ؟",
+   "narration": "الإِنْذارُ وَصَلَ القِيادَةَ آلِيًّا. ⏸ فَماذا يُبَلِّغُ هُوَ؟",
    "captions": false,
    "onscreen": [
     {
@@ -242,19 +242,19 @@
     {
      "name": "tick",
      "cue": 0,
-     "off": 0.55,
+     "off": 0.5,
      "db": -18
     },
     {
      "name": "tick",
      "cue": 0,
-     "off": 1.35,
+     "off": 1.5,
      "db": -17
     },
     {
      "name": "tick",
      "cue": 0,
-     "off": 2.1,
+     "off": 2.5,
      "db": -16
     },
     {
@@ -343,13 +343,13 @@
     {
      "name": "whoosh",
      "cue": 1,
-     "off": 0.7,
+     "off": 0.3,
      "db": -27
     },
     {
      "name": "alarm",
      "cue": 1,
-     "off": 2.0,
+     "off": 1.36,
      "db": -20,
      "until": {
       "scene": "s07",
@@ -458,7 +458,7 @@
    "id": "s09",
    "role": "reveal",
    "visual": "pt-reveal",
-   "narration": "ما ظَنَّهُ القَمَرُ الصِّناعِيُّ صَواريخ، ⏸ كانَ ضَوْءَ الشَّمْسِ عَلى الغُيوم.",
+   "narration": "ما رَآهُ القَمَرُ الصِّناعِيّ، ⏸ كانَ ضَوْءَ الشَّمْسِ عَلى الغُيوم.",
    "captions": false,
    "onscreen": [
     {

@@ -138,7 +138,7 @@ const PolarMap: React.FC<{f: number; soviet?: number; us?: number; arcs?: number
           <path d={m.us} fill="#33454F" opacity={us} />
           <path d={m.su} fill="#3B4D57" stroke={K.pale} strokeWidth={2.6} opacity={soviet} />
           {labels > 0 && lab(610, 1480, 'الولايات المتحدة', us * labels)}
-          {labels > 0 && lab(330, 560, 'الاتحاد السوفيتي', soviet * labels)}
+          {labels > 0 && lab(400, 440, 'الاتحاد السوفيتي', soviet * labels)}
           {arcs.map((k, i) => {
             if (k <= 0) return null;
             const pts = lines[i], a = Math.floor(back * 60), b = Math.max(a, Math.round(k * 60));
@@ -191,8 +191,8 @@ export const PtAlarm: React.FC<SceneProps> = (p) => {
         <AbsoluteFill>
           <PolarMap f={f} soviet={tw(f, [10, 26], [0.1, 0.9])} labels={0} zoom={1.35 + 0.10 * (f / n)} fy={300} />
           <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,8,12,0.1) 30%, rgba(5,8,12,0.88) 58%)'}} />
-          <Key f={f} on={2} y={1010} size={112} num>26 سبتمبر</Key>
-          <Key f={f} on={Math.round(n * 0.45)} y={1180} size={230} num color={C.gold}>1983</Key>
+          <Key f={f} on={2} y={990} size={118} num>26 سبتمبر</Key>
+          <Key f={f} on={Math.round(n * 0.45)} y={1200} size={230} num color={C.gold}>1983</Key>
         </AbsoluteFill>
       )],
       [c1 - 2, (f, n) => <Watcher f={f} n={n} />],
@@ -373,7 +373,7 @@ export const PtDoubt: React.FC<SceneProps> = (p) => {
 
 // ------------------------------------------------------------------ the decision: the cradle empties, the alarm stops
 export const PtDecision: React.FC<SceneProps> = (p) => {
-  const up = inside(p, 0, 0.36), off = at(p, 1), doubt = at(p, 2);
+  const up = inside(p, 0, 0.36), off = at(p, 1) - 15, doubt = at(p, 2);
   return (
     <Cuts dur={p.dur} shots={[
       [0, (f, n) => <BakedRoom shot="phone" cold={1.1} alarm={0.95 * beat(f)} move={push(f, n, 1.05, 1.10, 0, 0, 0.12)} />],
@@ -382,7 +382,7 @@ export const PtDecision: React.FC<SceneProps> = (p) => {
         <AbsoluteFill>
           <BakedRoom shot="back" cold={tw(f, [0, 10], [0.7, 2.0])} alarm={f < 2 ? 0.4 : 0} wordOn={0} move={push(f, n, 1.03, 1.07)} />
           <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,8,12,0) 50%, rgba(5,8,12,0.80) 70%)'}} />
-          <Key f={f} on={2} y={1290} size={176} color={C.gold}>إنذار كاذب</Key>
+          <Key f={f} on={16} y={1290} size={176} color={C.gold}>إنذار كاذب</Key>
         </AbsoluteFill>
       )],
       [doubt - 4, (f, n) => <BakedRoom shot="low" cold={2.0} alarm={0} word="" move={push(f, n, 1.03, 1.10, 0.01, 0, 0.6)} />],
@@ -410,7 +410,7 @@ export const PtWait: React.FC<SceneProps> = (p) => {
               <path d={`M 540 800 L ${540 + 350 * Math.sin(a)} ${800 - 350 * Math.cos(a)}`} stroke={C.ivory} strokeWidth={13} strokeLinecap="round" />
               <circle cx={540} cy={800} r={20} fill={C.ivory} />
             </Svg>
-            <Key f={f} on={1} y={1330} x={520} size={130} num><span style={{color: C.gold}}>{Math.round(k * 23)}</span> دقيقة</Key>
+            <Key f={f} on={1} y={1330} x={520} size={130} num><span style={{color: C.gold}}>{Math.round(k * 23)}</span> {Math.round(k * 23) > 10 ? 'دقيقة' : 'دقائق'}</Key>
           </Field>
         );
       }],
@@ -482,7 +482,7 @@ export const PtQuestion: React.FC<SceneProps> = (p) => {
       </AbsoluteFill>
       <Svg><AlertMark x={ALERT.x} y={y} r={r * (1.24 - 0.24 * Math.min(1, f / end))} color={mix} mark={1 - tw(f, [end - 6, end + 2], [0, 1])} fill={1 - tw(f, [end - 6, end + 6], [0, 1])} /></Svg>
       <div style={{opacity: 1 - dim}}>
-        <Key f={f} on={q} y={1120} x={540} size={128} color={C.gold}>هل تصدّقها؟</Key>
+        <Key f={f} on={q} y={1120} x={540} size={128} color={C.gold}>هل تصدقها؟</Key>
       </div>
     </AbsoluteFill>
   );
