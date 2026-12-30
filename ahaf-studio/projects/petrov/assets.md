@@ -12,6 +12,6 @@
 | الأيقونات المتحركة (22 أيقونة) | كل المشاهد | رسم من إنتاجنا (`engine/src/library/StoryIcons.tsx`) | ملك القناة |
 | Reem Kufi Bold / El Messiri Bold / Inter | النصوص | Google Fonts | SIL OFL 1.1 |
 | السرد | الصوت | Audar-TTS-V1-Flash محليًا، narrator_m1 (صوت اصطناعي، لا استنساخ لشخص حقيقي) | AudarAI Open License v1.0 (يسمح بالاستخدام التجاري) |
-| تسجيلات حقيقية من freesound.org: طنين الإنذار 763483 (tt_runscript)، سماعة هاتف 616840 (TRP)، مفاتيح 877181 (adamdavidsmith) و700985، ورق 511402 (KikeVilaplana)، ختم 470710 (I.fekry)، كرسي 568378 (LuizPSC)، طرقة 384701 (bassmosphere)، طابعة 675940 (craigsmith)، عدّاد إشعاع 616517 (JustLaz)، إطلاق صاروخ 854476 (qubodup)، صدى رادار 736851 (xkeril)، ساعة 733928 (JJTaynos) | الصوت | freesound.org/s/الرقم، والقائمة في `tools/sfx.py` | CC0 |
+| تسجيلات حقيقية من freesound.org: طنين الإنذار 763483 (tt_runscript)، سماعة هاتف 616840 (TRP)، مفاتيح 877181 (adamdavidsmith) و700985 (DustyWind)، ورق 511402 (KikeVilaplana)، ختم 470710 (I.fekry)، كرسي 568378 (LuizPSC)، طرقة 384701 (bassmosphere)، طابعة 675940 (craigsmith)، عدّاد إشعاع 616517 (JustLaz)، إطلاق صاروخ 854476 (qubodup)، صدى رادار 736851 (xkeril)، ساعة 733928 (JJTaynos) | الصوت | freesound.org/s/الرقم، والقائمة في `tools/sfx.py` | CC0 |
 | بقية المؤثرات: اهتزاز الجوال، همهمة القاعة، تنفّس، إشارة، مرحّل | الصوت | توليد إجرائي من إنتاجنا (`tools/sfx.py`، `sfxgen.py`، `nfqsound.py`) | ملك القناة |
 | الشعار المنطوق | الأوترو | لقطات الصوت المعتمدة في EP.001 | ملك القناة |

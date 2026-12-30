@@ -312,7 +312,7 @@ RECORDED = {
     "r_page": ("511/511402_8938826", 0.76, 0.46, 200, 9000, 0.08),            # KikeVilaplana, magazine page
     "r_switch": ("877/877181_1501590", 2.92, 0.20, 150, 8000, 0.08),           # adamdavidsmith, metal toggle switch
     "r_switch2": ("877/877181_1501590", 4.58, 0.28, 150, 8000, 0.08),
-    "r_toggle": ("700/700985_7943867", 0.06, 0.24, 120, 7000, 0.08),           # CC0 button switch
+    "r_toggle": ("700/700985_7943867", 0.06, 0.24, 120, 7000, 0.08),           # CC0 DustyWind, button switch
     "r_knock": ("384/384701_1067129", 0.02, 0.42, 60, 4500, 0.15),             # bassmosphere, relay-driven knocker
     "r_stamp": ("470/470710_9906084", 0.48, 0.45, 60, 6500, 0.15),             # I.fekry, rubber stamp
     "r_chair": ("568/568378_12775992", 3.86, 0.62, 120, 5000, 0.12),           # LuizPSC, office chair
