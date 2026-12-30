@@ -27,7 +27,9 @@ export const PetrovFilm: React.FC<FilmProps> = ({video, audio, words}) => {
 
 export type EndProps = {video: string; audio?: string; logo: string | null; cues: number[]; frames: number};
 const LINES = ['لكلِّ قصةٍ رواية،', 'وهنا ستجدُ رواياتٍ', 'شكَّلتْ عالمنا الحالي.'];
-const D = 780;
+const D = 860;
+// the channel image is shown as it is: its bronze ring (centre 622, 616.5, radius 621 of 1254 px) is the edge of the circle
+const RING = {x: 622, y: 616.5, r: 621, size: 1254}, KS = D / (2 * RING.r);
 
 export const PetrovEnd: React.FC<EndProps> = ({video, audio, logo, cues, frames}) => {
   const f = useCurrentFrame();
@@ -35,19 +37,19 @@ export const PetrovEnd: React.FC<EndProps> = ({video, audio, logo, cues, frames}
   return (
     <AbsoluteFill style={{background: '#000', opacity: tw(f, [frames - 8, frames - 1], [1, 0])}}>
       <OffthreadVideo src={staticFile(video)} muted />
-      <div style={{position: 'absolute', left: 540 - D / 2, top: 210, width: D, height: D, borderRadius: '50%', overflow: 'hidden', boxShadow: '0 30px 90px rgba(0,0,0,.75)',
+      <div style={{position: 'absolute', left: 540 - D / 2, top: 150, width: D, height: D, borderRadius: '50%', overflow: 'hidden', background: '#000', boxShadow: '0 30px 90px rgba(0,0,0,.75)',
         opacity: tw(f, [0, 7], [0, 1], easeOut)}}>
         {logo
-          ? <Img src={staticFile(logo)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+          ? <Img src={staticFile(logo)} style={{position: 'absolute', width: RING.size * KS, height: RING.size * KS, left: (RING.r - RING.x) * KS, top: (RING.r - RING.y) * KS}} />
           : <div style={{width: '100%', height: '100%', boxSizing: 'border-box', borderRadius: '50%', border: '5px dashed rgba(238,228,206,.55)', background: 'rgba(5,8,12,.72)', display: 'flex', alignItems: 'center',
               justifyContent: 'center', textAlign: 'center', direction: 'rtl', fontFamily: FONT.arabic, fontWeight: 600, fontSize: 50, lineHeight: 1.5, color: 'rgba(238,228,206,.8)'}}>مكان صورة القناة الأصلية<br />بانتظار الملف</div>}
       </div>
-      <div style={{...TITLE2, position: 'absolute', top: 1050, width: '100%', textAlign: 'center', direction: 'rtl', lineHeight: 1.34}}>
+      <div style={{...TITLE2, position: 'absolute', top: 1062, width: '100%', textAlign: 'center', direction: 'rtl', lineHeight: 1.34}}>
         {LINES.map((l, i) => (
           <div key={i} style={{fontSize: i ? 66 : 76, color: i ? C.ivory : C.gold, opacity: tw(f, [cues[i] - 2, cues[i] + 8], [0, 1], easeOut)}}>{l}</div>
         ))}
       </div>
-      <div style={{...TITLE2, position: 'absolute', top: 1392, width: '100%', textAlign: 'center', direction: 'rtl', fontSize: 58, color: C.ivory, opacity: tw(f, [follow, follow + 9], [0, 1], easeOut)}}>
+      <div style={{...TITLE2, position: 'absolute', top: 1396, width: '100%', textAlign: 'center', direction: 'rtl', fontSize: 58, color: C.ivory, opacity: tw(f, [follow, follow + 9], [0, 1], easeOut)}}>
         تابع نَفَقْ <span style={{direction: 'ltr', unicodeBidi: 'isolate', fontFamily: FONT.latin, fontWeight: 600, color: C.gold}}>@nfqdoc</span>
       </div>
     </AbsoluteFill>

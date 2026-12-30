@@ -470,7 +470,7 @@ def look_macro(f, F):
 def look_end(f, F):
     """After the story: the alarm is dark, the hall falls out of focus behind the channel image."""
     d = 1 - .45 * ramp(f, 0, 40)
-    return dict(gain=dict(alarm=0, cold=.62 * d, crt=.55 * d), move=(.0, .0, .24 - .20 * f / 179), focus=.62, ap=17, tube=phosphor(tube_limb, f + 20), tube_k=.6 * d), 1.7
+    return dict(gain=dict(alarm=0, cold=.40 * d, crt=.30 * d), move=(.0, .0, .24 - .20 * f / 179), focus=.62, ap=17, tube=phosphor(tube_limb, f + 20), tube_k=.28 * d), 1.7
 
 
 LOOK = dict(end=look_end, wide=look_wide, crt=look_crt, shoulder=look_shoulder, hand=look_hand, log=look_log, relay=look_relay, map=look_map, macro=look_macro)
