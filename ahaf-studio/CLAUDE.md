@@ -72,9 +72,12 @@ efficiency always. Every scene earns its place; every extra cost must buy someth
   1 s after the subtitle line they sit with, smaller than it. **Drawn colours are muted** (`mute()` in `theme.ts` and
   in `three-d/nfq3d/materials.py`); 3D sand one step darker and warmer, to sit with the 2D maps. **First 3 s:** the hook
   as text (a question, no unsourced claim) and a sound from frame 0.
-- **Icon + sound for every spoken idea** (founder, EP.005 review, 2026-12-30: «أيقونات معبرة للوصف كل ثانيتين ومؤثرات صوتية
-  مناسبة»): about every 2 s an expressive animated icon (`library/StoryIcons.tsx`, extend it there) lands on the word with a
-  sound of the same kind. Prefer real CC0 recordings (`RECORDED` in `tools/sfx.py`) to synthesized ones for objects.
+- **No icons, stickers or floating symbols; every idea is a real thing in the scene** (founder, second EP.005 review, 2026-12-30:
+  «كل معنى يظهر كشيء حقيقي داخل العالم، لا كرمز فوقه»; replaces the icon rule of the same day). A picture change about every 2 s
+  comes from framing, focus, light or new information inside the shot. Text is one NFQ key word over the film, never the film itself.
+- **Sound only from causes in the picture** (same review): a quiet room bed, each object at its own distance and echo, silence
+  before the decision; no whoosh, pop, ding or boom, no sample repeated at the same strength. EP.005: `tools/petrov_sound.py`.
+- **Approval gate** (same review): send the first 10 s in final quality with the end card and wait before the full render.
 - **Alarms are heard once and briefly**, never looped or brought back under speech (same review: «مزعج خصوصًا بعدما يتكرر»).
 - **Period objects at true size and from a source** (same review): find a written or pictured description of the place before
   modelling it; an object no source mentions is left out.

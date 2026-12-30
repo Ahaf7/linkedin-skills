@@ -1,0 +1,521 @@
+#!/usr/bin/env python3
+"""EP.005: the camera department. Plays the Blender plates of three-d/petrov_film.py over time, in linear light:
+true parallax from depth, focus pulls with real disc bokeh, light groups that flicker, live CRT pictures on the curved glass,
+lamps switched one by one, then lens and film (bloom, halation, grain, weave). No icon, no text: Remotion adds the NFQ caption.
+
+film.py <plates> <out.mp4> [--from f] [--to f] [--scale .5] [--still f,f out.jpg]"""
+import argparse
+import math
+import subprocess
+import sys
+from functools import lru_cache
+from multiprocessing import Pool
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from petrov_art import SOVIET, geo  # noqa: E402
+
+cv2.setNumThreads(1)
+FPS, W, H, OVER = 30, 1080, 1920, 1.16                             # the plates are 16 % larger than the picture
+FONT = cv2.FONT_HERSHEY_PLAIN
+smooth = lambda x: x * x * (3 - 2 * x)
+clip01 = lambda x: float(min(1, max(0, x)))
+ramp = lambda f, a, b: smooth(clip01((f - a) / max(1e-6, b - a)))
+
+
+# ------------------------------------------------------------------ pictures on the tubes (linear intensity, one phosphor)
+@lru_cache(1)
+def outlines():
+    return geo()
+
+
+def polar(lo, la):
+    """Equal-area map around the pole, turned so that the track climbs the tall picture: America below, the USSR above."""
+    th, r = np.radians(np.asarray(lo, float) + 33.8), 2 * np.sin(np.radians(90 - np.asarray(la, float)) / 2)
+    return r * np.cos(th), r * np.sin(th)
+
+
+def great(a, b, n=120):
+    v = lambda p: np.array([math.cos(math.radians(p[1])) * math.cos(math.radians(p[0])), math.cos(math.radians(p[1])) * math.sin(math.radians(p[0])), math.sin(math.radians(p[1]))])
+    A, B = v(a), v(b)
+    w = math.acos(A @ B)
+    t = np.linspace(0, 1, n)[:, None]
+    P = (np.sin((1 - t) * w) * A + np.sin(t * w) * B) / math.sin(w)
+    return np.degrees(np.arctan2(P[:, 1], P[:, 0])), np.degrees(np.arcsin(P[:, 2]))
+
+
+SITE, AIM = (-104.8, 41.2), (37.6, 55.7)                          # a Minuteman field; the direction is schematic
+PX = (1400, 1120)                                                  # drawing size of a tube picture
+
+
+GLYPH = {"С": "01110 10001 10000 10000 10000 10001 01110", "Т": "11111 00100 00100 00100 00100 00100 00100", "А": "00100 01010 10001 10001 11111 10001 10001", "Р": "11110 10001 10001 11110 10000 10000 10000",
+         "Ш": "10101 10101 10101 10101 10101 10101 11111"}
+
+
+@lru_cache(4)
+def raster(s, d):
+    """Letters in a five-by-seven dot raster, as a character generator of the time writes them."""
+    o = np.zeros((7 * d + d, len(s) * 6 * d + d), np.uint8)
+    for i, c in enumerate(s):
+        for y, row in enumerate(GLYPH[c].split()):
+            for x, b in enumerate(row):
+                if b == "1":
+                    cv2.circle(o, (int((i * 6 + x + .8) * d * 16), int((y + .8) * d * 16)), int(d * .42 * 16), 255.0, -1, cv2.LINE_AA, 4)
+    return o.astype(np.float32) / 255
+
+
+@lru_cache(2)
+def map_base():
+    """Coast lines, the USA and the USSR in its 1983 borders (today's borders elsewhere are left out on purpose)."""
+    w, h = PX
+    im = np.zeros((h, w), np.uint8)
+    S, cx, cy = 560, w * .5 - 560 * .23, h * .5 - 560 * .11
+    P = lambda lo, la: np.stack([cx + S * polar(lo, la)[0], cy - S * polar(lo, la)[1]], -1).reshape(-1, 2)
+    sh = lambda p, k=1: (np.round(p * 16 * k)).astype(np.int32).reshape(-1, 1, 2)
+    for la in (0, 15, 30, 45, 60, 75):
+        cv2.polylines(im, [sh(P(np.linspace(-180, 180, 361), np.full(361, la)))], False, 50, 1, cv2.LINE_AA, 4)
+    for lo in range(-180, 180, 15):
+        cv2.polylines(im, [sh(P(np.full(60, lo), np.linspace(-8, 86, 60)))], False, 44, 1, cv2.LINE_AA, 4)
+    for ids, v, th in ((None, 105, 1), (("840",), 190, 2), (SOVIET, 190, 2)):
+        m = np.zeros((h * 2, w * 2), np.uint8)
+        for c, rings in outlines().items():
+            if ids is None or c in ids:
+                for q in rings:
+                    if q[:, 1].max() > 0 and len(q) > 9:
+                        cv2.fillPoly(m, [sh(P(q[:, 0], np.maximum(q[:, 1], -12)), 2)], 255, cv2.LINE_8, 4)
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+        for q in cv2.findContours(m, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)[0]:
+            if len(q) > 26:
+                q = cv2.GaussianBlur(np.pad(q[:, 0].astype(np.float32), ((6, 6), (0, 0)), "wrap"), (1, 7), 1.6)[6:-6] / 2
+                cv2.polylines(im, [sh(q)], True, v, th, cv2.LINE_AA, 4)
+    im = im.astype(np.float32) / 255
+    for s, x, y in (("США", 596, 965), ("СССР", 452, 130)):
+        g = raster(s, 7) * .8
+        im[y:y + g.shape[0], x:x + g.shape[1]] = np.maximum(im[y:y + g.shape[0], x:x + g.shape[1]], g)
+    a, b = great(SITE, AIM)
+    return im, P(a, b)
+
+
+Q = 60.0                                                           # OpenCV smooths lines on 8-bit pictures only: 60 = intensity 1
+lv = lambda v: float(min(255, max(0, v * Q)))
+
+
+def digits(seed, n):
+    return "".join(str(x) for x in np.random.default_rng(seed).integers(0, 10, n))
+
+
+def text(im, s, x, y, k=1.0, v=1.0, th=1):
+    cv2.putText(im, s, (int(x), int(y)), FONT, k, lv(v), th, cv2.LINE_AA)
+
+
+def side_data(im, f, x, n=26, k=1.15, tick=5, v=.42):
+    """Columns of small changing figures: texture of a working display, never a readable claim."""
+    for i in range(n):
+        y = 70 + i * 38
+        s = (f + i * 3) // (tick * (2 + i % 4))
+        a = v * (1.6 if (f + i * 3) % (tick * (2 + i % 4)) < 2 else 1)
+        text(im, digits(1000 * i + s, 4) + " " + digits(77 * i + s // 2, 3), x, y, k, a)
+
+
+def tube_map(f, start=8, speed=1 / 96):
+    """The operations picture: grid, coast lines, a flash at the site, then the track creeps out in radar steps."""
+    base, path = map_base()
+    im = np.ascontiguousarray((base * .80 * Q).astype(np.uint8))
+    w, h = PX
+    if f >= start:
+        g = f - start
+        fl = math.exp(-g / 5.0) * 3.2 + (.65 + .35 * (g % 14 < 7))
+        p = path[0]
+        cv2.circle(im, (int(p[0] * 16), int(p[1] * 16)), 6 * 16, lv(fl), -1, cv2.LINE_AA, 4)
+        for q in range(1, 3):
+            cv2.circle(im, (int(p[0]), int(p[1])), int(16 + g * 2.6 * q % 60), lv(.45 * math.exp(-g / 26)), 1, cv2.LINE_AA)
+        st = max(0, g - 8) // 5 * 5                                # one radar step every 5 frames
+        n = int(min(.66, st * speed) * (len(path) - 1))
+        if n > 1:
+            q = np.round(path[:n + 1] * 16).astype(np.int32)
+            cv2.polylines(im, [q.reshape(-1, 1, 2)], False, lv(.95), 3, cv2.LINE_AA, 4)
+            for m in range(0, n + 1, 5):
+                cv2.circle(im, tuple(int(v) for v in q[m]), 5 * 16, lv(1.5), -1, cv2.LINE_AA, 4)
+            e = path[n]
+            fr = (g - 8) % 5
+            cv2.circle(im, (int(e[0] * 16), int(e[1] * 16)), int((9 + 6 * math.exp(-fr / 2)) * 16), lv(2.6), -1, cv2.LINE_AA, 4)
+            b = 26
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    cv2.line(im, (int(e[0] + sx * b), int(e[1] + sy * b)), (int(e[0] + sx * b), int(e[1] + sy * (b - 10))), lv(1.1), 2, cv2.LINE_AA)
+                    cv2.line(im, (int(e[0] + sx * b), int(e[1] + sy * b)), (int(e[0] + sx * (b - 10)), int(e[1] + sy * b)), lv(1.1), 2, cv2.LINE_AA)
+            text(im, digits(st + 5, 5), e[0] + 36, e[1] - 12, 1.7, 1.1, 2)
+            text(im, digits(st + 9, 4), e[0] + 36, e[1] + 16, 1.7, .8, 2)
+    side_data(im, f, w - 190)
+    text(im, "26 09 83", 60, 74, 2.0, .7, 2)
+    im = im.astype(np.float32) / Q
+    if start <= f < start + 24:                                    # the flash is light spilling in the phosphor, not a drawn ball
+        x, y = path[0].astype(int)
+        yy, xx = np.mgrid[-150:151, -150:151]
+        q = np.hypot(xx, yy)
+        g = f - start
+        b = math.exp(-g / 4.5) * (5.5 * np.exp(-(q / 13) ** 2) + 1.1 * np.exp(-(q / 42) ** 2) + .3 * np.exp(-(q / 95) ** 2))
+        im[y - 150:y + 151, x - 150:x + 151] += b[:im[y - 150:y + 151].shape[0]].astype(np.float32)
+    return im
+
+
+def tube_limb(f):
+    """The officer's own picture (S6): the Earth's edge, half in sun, half in night. Then figures start to come in."""
+    w, h = PX
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    xx, yy = xx / w, yy / h
+    r = np.hypot((xx - .46) * 1.25, yy - 2.02)
+    disc = np.clip((1.52 - r) / .004, 0, 1)
+    sun = 1 / (1 + np.exp((xx - .50 - .16 * (yy - .6)) / .035))
+    n = cloud()
+    im = disc * (.03 + .70 * sun * (.45 + .85 * n)) + np.exp(-((r - 1.522) / .006) ** 2) * (.12 + 1.1 * sun)
+    o = np.zeros((h, w), np.uint8)
+    side_data(o, f, 60, 8, 1.3, 4, .7)
+    side_data(o, f + 40, w - 210, 8, 1.3, 4, .7)
+    return im.astype(np.float32) + o.astype(np.float32) / Q
+
+
+@lru_cache(1)
+def cloud():
+    r, v = np.random.default_rng(9), np.zeros(PX[::-1], np.float32)
+    for c, a in ((7, .5), (19, .3), (47, .2), (110, .14)):
+        v += a * cv2.resize(r.random((c, int(c * 2.2))).astype(np.float32), PX, interpolation=cv2.INTER_CUBIC)
+    return np.clip((v - .42) * 2.6, 0, 1)
+
+
+def tube_alert(f):
+    """Lines of figures come in one after another; СТАРТ in the middle of the frame, blinking slowly."""
+    w, h = PX
+    im = np.zeros((h, w), np.uint8)
+    rows = min(22, 5 + f // 2)
+    for i in range(rows):
+        new = i == rows - 1
+        s = "  ".join(digits(31 * i + q + (f // 9 if i > 12 else 0), c) for q, c in enumerate((2, 6, 4, 5, 3, 5)))
+        if 8 <= i <= 12:
+            continue
+        text(im, s, 110, 90 + i * 45, 3.3, 1.3 if new else .50, 2)
+    on = 1.7 if (f % 26) < 18 else .35
+    cv2.rectangle(im, (300, 430), (1100, 640), lv(.5 * on), 4, cv2.LINE_AA)
+    im = im.astype(np.float32) / Q
+    word = raster("СТАРТ", 20)
+    y0, x0 = 535 - word.shape[0] // 2, 700 - word.shape[1] // 2
+    im[y0:y0 + word.shape[0], x0:x0 + word.shape[1]] += word * on
+    return im
+
+
+PHOS = np.array([.30, 1.0, .56], np.float32)
+
+
+def phosphor(fn, f, lines=300, persist=3):
+    """Beam, persistence, scan lines, a slow hum bar, a trace of jitter."""
+    im = fn(f)
+    for p in range(1, persist + 1):
+        if f - p >= 0:
+            im = np.maximum(im, fn(f - p) * .52 ** p)
+    h, w = im.shape
+    im = cv2.GaussianBlur(im, (0, 0), 1.3) * 1.15 + .30 * cv2.GaussianBlur(im, (0, 0), 9) + .10 * cv2.resize(cv2.GaussianBlur(cv2.resize(im, (w // 8, h // 8), interpolation=cv2.INTER_AREA), (0, 0), 8), (w, h))
+    y = np.arange(h, dtype=np.float32)
+    scan = .62 + .38 * np.cos(2 * np.pi * y * lines / h) + .0
+    hum = 1 + .07 * np.cos(2 * np.pi * (y / h - f * .011))
+    fl = 1 + .035 * math.sin(f * 2.9) + .02 * math.sin(f * 1.3)
+    j = .5 * math.sin(f * 1.7)
+    im = cv2.warpAffine(im, np.float32([[1, 0, j], [0, 1, 0]]), (w, h))
+    return (im + .016) * (scan * hum * fl)[:, None]
+
+
+# ------------------------------------------------------------------ plates
+class Shot:
+    def __init__(self, d, scale):
+        import json
+        self.d, self.s = Path(d), scale
+        self.cam = json.loads((self.d / "cam.json").read_text())
+        self.c = {}
+        w, h = self.cam["size"]
+        self.k = min(1.0, scale * W * OVER / w)
+        self.size = (int(round(w * self.k)), int(round(h * self.k)))
+        self.layers = [l for l in ("bg", "fg") if (self.d / f"{l}_z.npy").exists()]
+
+    def get(self, n, ch=4):
+        if n not in self.c:
+            p = self.d / f"{n}.npy"
+            if not p.exists():
+                self.c[n] = None
+            else:
+                v = np.load(p).astype(np.float32)
+                if self.k < .999:
+                    v = cv2.resize(v, self.size, interpolation=cv2.INTER_NEAREST if n.endswith(("_z", "_uv", "_id")) else cv2.INTER_AREA)
+                self.c[n] = v
+        return self.c[n]
+
+
+@lru_cache(64)
+def disc(r):
+    n = int(math.ceil(r))
+    y, x = np.mgrid[-n:n + 1, -n:n + 1]
+    k = np.clip(r + .5 - np.hypot(x, y), 0, 1).astype(np.float32)
+    return k / k.sum()
+
+
+def blur(v, r):
+    if r < .6:
+        return v
+    if r <= 7:
+        return cv2.filter2D(v, -1, disc(round(r * 4) / 4), borderType=cv2.BORDER_REPLICATE)
+    q = 2 if r <= 16 else 4
+    s = cv2.resize(v, (v.shape[1] // q, v.shape[0] // q), interpolation=cv2.INTER_AREA)
+    return cv2.resize(cv2.filter2D(s, -1, disc(round(r / q * 4) / 4), borderType=cv2.BORDER_REPLICATE), (v.shape[1], v.shape[0]), interpolation=cv2.INTER_LINEAR)
+
+
+def defocus(v, coc):
+    """v premultiplied RGBA, coc in px (h, w): interpolate between a few disc blurs."""
+    mx = float(np.percentile(coc, 99.7))
+    if mx < .8:
+        return v
+    R = [0.0]
+    for r in (1.6, 3.5, 7, 13, 22, 34):
+        R.append(min(r, mx))
+        if r >= mx:
+            break
+    out, c = np.zeros_like(v), np.clip(coc, 0, R[-1])
+    stack = [blur(v, r) for r in R]
+    for i in range(len(R) - 1):
+        t = np.clip((c - R[i]) / (R[i + 1] - R[i]), 0, 1)
+        m = ((c >= R[i]) & ((c < R[i + 1]) | (i == len(R) - 2)))[..., None]
+        out += m * (stack[i] * (1 - t[..., None]) + stack[i + 1] * t[..., None])
+    return out
+
+
+def compose(sh, f, look):
+    """One frame in linear light. look: dict(gain={group: g}, move=(dx, dy, dz) metres, focus m, ap px·m, tube fn, ids fn, fg=(dx, dy) px)."""
+    sw, sht = sh.size
+    ow, oh = int(round(W * sh.s)), int(round(H * sh.s))
+    fl = sh.cam["lens"] / 36 * sht                                    # focal length in px (sensor height 36 mm)
+    dx, dy, dz = look.get("move", (0, 0, 0))
+    X, Y = np.meshgrid(np.arange(ow, dtype=np.float32) + (sw - ow) / 2, np.arange(oh, dtype=np.float32) + (sht - oh) / 2)
+    zoom = look.get("zoom", 1.0)
+    X, Y = (X - sw / 2) / zoom, (Y - sht / 2) / zoom
+    roll = look.get("roll", 0.0)
+    if roll:
+        c, s = math.cos(roll), math.sin(roll)
+        X, Y = c * X - s * Y, s * X + c * Y
+    out = None
+    for l in sh.layers:
+        v = None
+        tag = look.get("tag", "")
+        for g, k in look["gain"].items():
+            p = sh.get(f"{l}_{g}{tag}") if (sh.d / f"{l}_{g}{tag}.npy").exists() else sh.get(f"{l}_{g}")
+            if p is None or k == 0:
+                continue
+            q = p * np.array([k, k, k, 0], np.float32)
+            if g == "cold" and sh.get(f"{l}_id") is not None and look.get("ids"):
+                idm = sh.get(f"{l}_id")
+                on = idm[..., 2] > .5
+                n = np.round(idm[..., 0] * 1000).astype(int) * on
+                lut = np.array([1.0] + [look["ids"](i) for i in range(1, n.max() + 1)], np.float32)
+                q[..., :3] *= cv2.GaussianBlur(lut[n], (0, 0), .7)[..., None]
+            v = q if v is None else v + q
+            al = p[..., 3]
+        v[..., 3] = al
+        uv = sh.get(f"{l}_uv")
+        if uv is not None and look.get("tube") is not None:
+            m = uv[..., 2]
+            t = look["tube"]
+            th, tw = t.shape
+            spanx = max(40, np.ptp(np.where(m.max(0) > .5)[0])) if (m > .5).any() else tw
+            q = min(1.0, spanx * 1.25 / tw)
+            if q < 1:
+                t = cv2.resize(t, (int(tw * q), int(th * q)), interpolation=cv2.INTER_AREA)
+            th, tw = t.shape
+            mm = np.maximum(m, 1e-4)
+            pic = cv2.remap(t, uv[..., 0] / mm * (tw - 1), (1 - uv[..., 1] / mm) * (th - 1), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+            v[..., :3] += (np.maximum(pic, 0) * m * look.get("tube_k", 1.0))[..., None] * PHOS
+        z = sh.get(f"{l}_z")
+        Z = z[..., 0] / np.maximum(z[..., 1], 1e-3)
+        Z = np.where(z[..., 1] < .02, np.nan, Z)
+        if np.isnan(Z).any():
+            Z = np.where(np.isnan(Z), np.nanmedian(Z), Z).astype(np.float32)
+        Z = np.maximum(Z.astype(np.float32), .05)
+        # parallax: where in the plate does this output pixel look, given the depth it finds there
+        qx, qy = X + sw / 2, Y + sht / 2
+        lx, ly = look.get("fg", (0, 0)) if l == "fg" else (0, 0)
+        for _ in range(3):
+            zz = cv2.remap(Z, qx.astype(np.float32), qy.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            zz = cv2.blur(zz, (3, 3)) if l == "fg" else zz
+            k = np.maximum(.05, zz - dz) / zz
+            qx, qy = sw / 2 + X * k + fl * dx / zz - lx, sht / 2 + Y * k - fl * dy / zz - ly
+        look["oob"] = max(look.get("oob", 0), float(np.mean((qx < 0) | (qy < 0) | (qx > sw - 1) | (qy > sht - 1))))
+        v = cv2.remap(v, qx.astype(np.float32), qy.astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+        v[..., 3] = np.clip(v[..., 3], 0, 1)
+        v = np.maximum(v, 0)
+        zz = np.maximum(.05, cv2.remap(Z, qx.astype(np.float32), qy.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) - dz)
+        coc = look.get("ap", 0) * sh.s * np.abs(1 / zz - 1 / max(.05, look.get("focus", 2) - dz))
+        if l == "fg":
+            coc = cv2.dilate(coc, np.ones((3, 3), np.uint8))
+        v = defocus(v, coc)
+        out = v[..., :3] if out is None else out * (1 - v[..., 3:]) + v[..., :3]
+    return out
+
+
+@lru_cache(1)
+def grain_bank():
+    r = np.random.default_rng(1)
+    return [cv2.GaussianBlur(r.normal(0, 1, (H + 64, W + 64, 3)).astype(np.float32) * np.array([1.0, .8, 1.25], np.float32), (0, 0), .85) for _ in range(3)]
+
+
+def film(x, f, s, expo=1.0, sat=.92):
+    """Lens and stock: haze and halation around lamps, an S curve that keeps red red, grain in the middle tones."""
+    h, w = x.shape[:2]
+    x = np.maximum(x, 0) * expo
+    q = cv2.resize(x, (w // 4, h // 4), interpolation=cv2.INTER_AREA)
+    hot = np.maximum(q - .35, 0)
+    hot = np.minimum(hot, 6)
+    b1, b2, b3 = (cv2.GaussianBlur(hot, (0, 0), r * s) for r in (3.0, 11, 46))
+    glow = b1 * np.array([.16, .07, .05], np.float32) + b2 * np.array([.085, .055, .050], np.float32) + b3 * .060
+    x = x + cv2.resize(glow, (w, h), interpolation=cv2.INTER_LINEAR)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    rr = ((xx / w - .5) / .62) ** 2 + ((yy / h - .5) / .66) ** 2
+    x *= (1 - .42 * np.clip(rr, 0, 1.3) ** 1.3)[..., None]
+    L = (x @ np.array([.2627, .678, .0593], np.float32))[..., None]
+    x = L + (x - L) * sat
+    x = np.maximum(x, 0)
+    pk = x.max(2, keepdims=True)                                     # tone-map the peak, keep the hue, let only the hottest bleach
+    t = pk * (2.35 * pk + .02) / (pk * (2.30 * pk + .62) + .11)
+    y = x / np.maximum(pk, 1e-6) * t
+    wh = np.clip((pk - 1.8) / 9, 0, 1) * .75
+    y = y * (1 - wh) + t * wh * np.array([1, .86, .76], np.float32) + y * 0
+    y = np.clip(y + np.array([.0016, .0022, .0030], np.float32), 0, 1) ** (1 / 2.2)
+    r = np.random.default_rng(f + 7)
+    g = grain_bank()[f % 3]
+    ox, oy = r.integers(0, 64, 2)
+    g = g[oy:oy + H, ox:ox + W]
+    if s != 1:
+        g = cv2.resize(g, (w, h), interpolation=cv2.INTER_AREA) * 1.4
+    l = y.max(2, keepdims=True)
+    y = y + g * (.010 + .034 * np.sqrt(np.clip(l, 0, 1)) * (1 - .75 * l))
+    return np.clip(y, 0, 1)
+
+
+# ------------------------------------------------------------------ the first ten seconds, shot by shot
+def strike(f, t0):
+    """Old tubes behind the glass catching: two false starts, then they hold and breathe a little."""
+    g = f - t0
+    if g < 0:
+        return 0.0
+    k = {0: .55, 1: .12, 2: .02, 3: .80, 4: .35, 5: .75}.get(int(g), 1.0)
+    return k * (1 + .035 * math.sin(f * 2.3) + .025 * math.sin(f * .71))
+
+
+breathe = lambda f: math.sin(2 * math.pi * f / 118)
+CUTS = [("wide", 0, 57), ("crt", 57, 108), ("shoulder", 108, 139), ("hand", 139, 167), ("log", 167, 203), ("relay", 203, 234), ("map", 234, 272), ("macro", 272, 310), ("end", 1000, 1179)]                         # the end card has its own clock
+
+
+def look_wide(f, F):
+    a = strike(F, 9)
+    return dict(gain=dict(alarm=.62 * a, cold=.50, crt=.55), move=(.008 - .02 * f / 57, .01 * f / 57, .02 + .30 * f / 57), focus=2.1 + 5.2 * ramp(f, 2, 16), ap=9,
+                fg=(0, .9 * breathe(f)), tube=phosphor(tube_limb, f + 20), tube_k=.8), 1.9
+
+
+def look_crt(f, F):
+    pull = ramp(f, 24, 36)
+    return dict(gain=dict(alarm=.60 * strike(F, -99), cold=.80, crt=1.0), move=(-.010 + .022 * f / 51, .002, .02 + .10 * f / 51), focus=.86 + 5.4 * pull, ap=17,
+                tube=phosphor(tube_alert, f), tube_k=1.0), 1.9
+
+
+def look_shoulder(f, F):
+    p = .80 + .20 * math.sin(2 * math.pi * F / 40)
+    return dict(gain=dict(alarm=.95 * p, cold=.42), move=(.012 - .026 * f / 31, .002 * breathe(f + 20), .02 + .05 * f / 31), focus=.80, ap=20, fg=(0, 1.3 * breathe(f + 25)), tube=phosphor(tube_alert, f + 40), tube_k=.7), 2.6
+
+
+def look_hand(f, F):
+    return dict(gain=dict(alarm=.62 * strike(F, -99), cold=.40, crt=.8), move=(.010 - .012 * f / 28, 0, .012 + .030 * f / 28), focus=.60, ap=15, fg=(.5 * math.sin(f * .33), 1.6 * math.sin(f * .21) + .10 * f),
+                tube=phosphor(tube_alert, f + 51), tube_k=.8), 2.3
+
+
+def look_log(f, F):
+    n = 8
+    tag = f"_f{f}" if f < n else ""
+    p = .72 + .28 * math.sin(2 * math.pi * F / 40)
+    return dict(gain=dict(alarm=.50 * p, cold=1.05), move=(-.005 + .010 * f / 36, .003 * f / 36, .004 + .035 * f / 36), focus=.335, ap=7, tag=tag), 1.7
+
+
+RELAY_T = [2, 7, 11, 14, 19, 22, 26]                                 # frames at which the call moves one cabinet row on (relay clicks)
+
+
+def look_relay(f, F):
+    n = sum(f >= t for t in RELAY_T)
+    last = RELAY_T[n - 1] if n else 0
+
+    def ids(i):
+        h = (i * 2654435761) % 997 / 997
+        if i % 11 < n * 1.6 and i % 3 != 1:
+            return 7.0 + 9.0 * math.exp(-(f - last) / 2.0) * (i % 11 >= (n - 1) * 1.6)
+        return .8 if h > .7 else .05
+    return dict(gain=dict(alarm=.55 * (.8 + .2 * math.sin(2 * math.pi * F / 40)), cold=.62), move=(-.022 + .044 * f / 31, .0, .02 + .06 * f / 31), focus=.62 + .34 * ramp(f, 4, 20), ap=15, ids=ids), 2.4
+
+
+def look_map(f, F):
+    return dict(gain=dict(alarm=1.0 * (.8 + .2 * math.sin(2 * math.pi * F / 40)), cold=1.5, crt=.8), move=(-.006 + .010 * f / 38, .0, .01 + .09 * f / 38), focus=.66, ap=11,
+                tube=phosphor(tube_map, f), tube_k=1.15), 1.45
+
+
+def look_macro(f, F):
+    g = f + 38
+    return dict(gain=dict(alarm=1.0 * (.8 + .2 * math.sin(2 * math.pi * F / 40)), cold=.60, crt=.7), move=(.003 - .006 * f / 38, -.008 + .018 * f / 38, .0 + .030 * f / 38), focus=.36, ap=7,
+                tube=phosphor(tube_map, g, persist=5), tube_k=1.0), 1.45
+
+
+def look_end(f, F):
+    """After the story: the alarm is dark, the hall falls out of focus behind the channel image."""
+    d = 1 - .45 * ramp(f, 0, 40)
+    return dict(gain=dict(alarm=0, cold=.62 * d, crt=.55 * d), move=(.0, .0, .24 - .20 * f / 179), focus=.62, ap=17, tube=phosphor(tube_limb, f + 20), tube_k=.6 * d), 1.7
+
+
+LOOK = dict(end=look_end, wide=look_wide, crt=look_crt, shoulder=look_shoulder, hand=look_hand, log=look_log, relay=look_relay, map=look_map, macro=look_macro)
+_S = {}
+
+
+def frame(args):
+    F, plates, s = args
+    n, a, b = next(c for c in CUTS if c[1] <= F < c[2])
+    if n not in _S:
+        _S.clear()
+        _S[n] = Shot(Path(plates) / {"end": "wide"}.get(n, n), s)
+    look, expo = LOOK[n](F - a, F)
+    r = np.random.default_rng(F)                                      # gate weave: well under a pixel
+    look["roll"] = look.get("roll", 0) + .0004 * math.sin(F * .31)
+    mv = look["move"]
+    look["move"] = (mv[0] + .0006 * math.sin(F * .19) * look["focus"] ** .5, mv[1] + .0005 * math.sin(F * .27 + 1) * look["focus"] ** .5, mv[2])
+    y = film(compose(_S[n], F - a, look), F, s, expo)
+    if look["oob"] > .0005:
+        print(f"frame {F} ({n}): {look['oob']:.1%} of the picture looks past the plate's edge", flush=True)
+    return (y * 255 + r.uniform(-.5, .5, y.shape).astype(np.float32)).clip(0, 255).astype(np.uint8)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("plates"), ap.add_argument("out"), ap.add_argument("--from", dest="a", type=int, default=0), ap.add_argument("--to", dest="b", type=int, default=310)
+    ap.add_argument("--scale", type=float, default=1.0), ap.add_argument("--still")
+    q = ap.parse_args()
+    if q.still:
+        fs = [int(x) for x in q.still.split(",")]
+        with Pool(4) as p:
+            ims = p.map(frame, [(f, q.plates, q.scale) for f in fs], chunksize=1)
+        cols = 6
+        rows = [np.hstack(ims[i:i + cols] + [np.zeros_like(ims[0])] * (cols - len(ims[i:i + cols]))) for i in range(0, len(ims), cols)] if len(ims) > cols else [np.hstack(ims)]
+        cv2.imwrite(q.out, np.vstack(rows)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 90])
+        return
+    w, h = int(round(W * q.scale)), int(round(H * q.scale))
+    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "9",
+                           "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", q.out], stdin=subprocess.PIPE)
+    with Pool(4) as p:
+        for im in p.imap(frame, [(f, q.plates, q.scale) for f in range(q.a, q.b)], chunksize=6):
+            ff.stdin.write(im.tobytes())
+    ff.stdin.close()
+    sys.exit(ff.wait())
+
+
+if __name__ == "__main__":
+    main()
