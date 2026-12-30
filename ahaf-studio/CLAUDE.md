@@ -28,6 +28,8 @@ $PY tools/ahaf.py cover <slug>
 - Same fix failing twice: stop and find the root cause.
 - Names: add once to `lexicon/pronunciation.json` (screen, voice, original, asr_alias).
 - No paid services, no publishing, no new brand assets without the user's approval.
+- A sound that runs over cuts: sfx `"until": {"scene": "s07", "cue": 1, "off": -0.5}` (generated to length, stops dead there).
+- Voice and Blender together starve each other (4 cores): finish `voice.py build` first, then render plates.
 - Outputs (`out/`, `audio/`, `.build/`) are git-ignored; the repo is public: never commit media or keys.
 - Brand files are git-ignored (public repo): the two official originals `engine/public/brand/nfq-identity.png`
   and `nfq-outro-v2-4k.mov` (never edit, regenerate or imitate them), and everything `python tools/brandkit.py`
@@ -112,6 +114,8 @@ Three.js wood and material detail + Blender light, flame, motion and shadows + R
   blending two baked lamp positions. `tools/shot.py candle-mix2` runs it all.
 - Use it where the camera stays near one view and only light moves. A moving object, a big camera turn or a moved lamp needs a
   new bake or a full Blender render. No depth of field yet; people, fog and cloth are untested.
+- Reusable form (EP.005): `library/BakedRoom.tsx` + a room script such as `three-d/petrov_room.py` (light groups × room/foreground
+  per camera, alpha kept). `mode="3d"` travels through the geometry, `mode="25d"` moves the same two layers as flat pictures (cheap).
 - It is the look of 3D shots, not a reason for more 3D: the hybrid directive's shares, type and labels rules stay.
 - Only in scenes that need it, never all of them (founder, 2026-12-25: «في المشاهد التي تستلزم وليس كلها», said of the film in
   production). Coming scenes only; nothing approved is redone; show the founder one shot first.

@@ -11,6 +11,7 @@ import {D7Hook, D7Map, D7Layers, D7Office, D7Guide, D7GuideClose, D7Geologist, D
 import {EgGrounding3D} from './scenes/Plate3D';
 import {CsAnchor, CsHook, CsLength, CsMatsu, CsRepair, CsWait, CsWorld} from './scenes/Ep003';
 import {Gps2016, GpsCost, GpsCut, GpsFix, GpsHome, GpsHook, GpsQuestion, GpsSky, GpsSync} from './scenes/Ep004';
+import {PtAlarm, PtChain, PtCheck, PtDecision, PtDoubt, PtHook, PtMan, PtNuance, PtQuestion, PtReveal, PtWait} from './scenes/Ep005';
 import {EgDelayDiagram, EgGrounding3DV2} from './scenes/TypeTest';
 import {ClosingFollow} from './library/ClosingFollow';
 import {ClosingShort} from './library/ClosingShort';
@@ -77,6 +78,17 @@ export const REGISTRY: Record<string, React.FC<SceneProps>> = {
   'gps-cost': GpsCost,
   'gps-home': GpsHome,
   'gps-question': GpsQuestion,
+  'pt-hook': PtHook, // EP.005 Petrov
+  'pt-alarm': PtAlarm,
+  'pt-man': PtMan,
+  'pt-chain': PtChain,
+  'pt-check': PtCheck,
+  'pt-doubt': PtDoubt,
+  'pt-decision': PtDecision,
+  'pt-wait': PtWait,
+  'pt-reveal': PtReveal,
+  'pt-nuance': PtNuance,
+  'pt-question': PtQuestion,
 };
 
 export type RenderScene = {

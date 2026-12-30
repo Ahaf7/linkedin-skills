@@ -84,6 +84,12 @@
    "original": "Matsu Islands (Lienchiang County, Taiwan)",
    "note": "MAHT-soo. Spoken in English (Latin in the narration only), written in Arabic «ماتسو» / «جزر ماتسو»; the Latin only in the NamePlate's small line at first presentation",
    "screen_ar": "جزر ماتسو"
+  },
+  {
+   "screen": "ستانيسلاف بيتروف",
+   "voice": "Stanislav Petrov",
+   "original": "Stanislav Petrov",
+   "note": "spoken in English, written in Arabic; English in parentheses at first appearance"
   }
  ],
  "subtitle": {
@@ -95,7 +101,9 @@
   "Ever Given": "إيفر غيفن",
   "Matsu": "ماتسو",
   "الجي بي إس": "الـGPS",
-  "جي بي إس": "GPS"
+  "جي بي إس": "GPS",
+  "Stanislav Petrov": "ستانيسلاف بيتروف",
+  "Petrov": "بيتروف"
  },
  "engine": {
   "ذلِك": "ذالِك",
@@ -140,7 +148,9 @@
   "سؤل": "سئل",
   "متسو": "ماتسو",
   "ماتزو": "ماتسو",
-  "ماتشو": "ماتسو"
+  "ماتشو": "ماتسو",
+  "re:ستا?ني?سلا[فڤ]": "Stanislav",
+  "re:[بپ]ي?ترو[فڤ]": "Petrov"
  },
  "latin_ok": [
   "GPS"

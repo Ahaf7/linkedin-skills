@@ -489,6 +489,11 @@ def mix(slug):
             if e.get("len") == "scene":
                 a, _ = sfx.make(e["name"])
                 place(fx, fit(a, int(sdur * SR)), t0, db)
+            elif e.get("until"):                          # runs on over the cuts until a phrase of another scene starts
+                u = next(q for q in data["scenes"] if q["id"] == e["until"]["scene"])
+                stop = (u["from"] + u["cues"][e["until"].get("cue", 0)]["start"]) / fps + e["until"].get("off", 0)
+                a, _ = sfx.make(e["name"], stop - t0 - at)
+                place(fx, a, t0 + at, db)
             elif e.get("len") == "exact":                 # generated to length (e.g. the closing bed): from `at` to the scene end
                 a, _ = sfx.make(e["name"], sdur - at)
                 place(fx, a, t0 + at, db)

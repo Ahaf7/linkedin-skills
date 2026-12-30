@@ -208,11 +208,101 @@ def signal(dur=0.5, seed=61):
     x = band(noise(n, "white", rng), 2500, 9000) * np.exp(-t / 0.05) * 0.6 + np.sin(2 * np.pi * 1760 * t) * np.exp(-t / 0.07) * 0.35
     return normalize(stereo(x.astype(np.float32), pan=0.2), -8), {"peak": 0.0}
 
+# ------------------------------------------------------------------ EP.005: an early-warning control room
+def _ticks(n, rng, at, lo=1500, hi=6000, decay=0.006, body=220):
+    """Mechanical switch clicks at the given times (s): a bright snap over a small dull body."""
+    out, t = np.zeros(n, np.float32), _t(_n(0.12))
+    for a, amp in at:
+        c = band(noise(len(t), "white", rng), lo, hi) * np.exp(-t / decay) + 0.7 * np.sin(2 * np.pi * body * rng.uniform(.85, 1.15) * t) * np.exp(-t / 0.014)
+        i = int(a * SR)
+        m = min(len(t), n - i)
+        if m > 0:
+            out[i:i + m] += (c * amp)[:m]
+    return out
+
+
+def alarm(dur=4.0, seed=90):
+    """Motor siren howling in a concrete hall. It stops dead at `dur`; only the hall's short tail follows."""
+    n, rng = _n(dur), _rng(seed)
+    t = _t(n)
+    f = 580 - 250 * np.exp(-t / 0.35) - 95 * (0.5 - 0.5 * np.cos(2 * np.pi * t / 2.3))     # spins up fast, then howls up and down
+    ph = 2 * np.pi * np.cumsum(f * (1 + 0.002 * smooth(n, 9, rng))) / SR
+    x = sum(np.sin(k * ph + k) / k ** 0.9 for k in range(1, 8)) * (0.9 + 0.1 * np.sin(2 * np.pi * 27 * t))
+    x = band(np.tanh(x * 0.9).astype(np.float32), 260, 3200) + band(noise(n, "pink", rng), 500, 2500) * 0.05
+    x *= np.minimum(1, t / 0.05) * np.minimum(1, (dur - t) / 0.008)
+    x = np.concatenate([x, np.zeros(_n(0.7), np.float32)])
+    dry = stereo(x.astype(np.float32))
+    wet = nfqsound.tunnel_verb(dry, rt=0.7, tone=2600)[:len(dry)]
+    return normalize(normalize(dry, -6) + normalize(wet, -11), -6), {"peak": 0.0}
+
+
+def smooth(n, rate, rng):
+    return g.smooth_noise(n, rate, rng)
+
+
+def alarm_far(dur=10.0, seed=91):
+    """The same siren behind a steel door: only its low body comes through, so the narration stays clear."""
+    a, m = alarm(dur, seed)
+    return normalize(np.stack([band(a[:, c], 180, 620) for c in (0, 1)], 1), -8), m
+
+
+def phone_buzz(dur=0.95, seed=92):
+    """A mobile phone vibrating twice on a table: motor hum plus the rattle of the case."""
+    n, rng = _n(dur), _rng(seed)
+    t = _t(n)
+    gate = sum(np.clip((t - a) / 0.02, 0, 1) * np.clip((b - t) / 0.03, 0, 1) for a, b in ((0.0, 0.34), (0.48, 0.86)))
+    m = np.sign(np.sin(2 * np.pi * 172 * t)) * 0.5 + np.sin(2 * np.pi * 344 * t) * 0.5
+    rattle = band(noise(n, "white", rng), 900, 4200) * np.clip(np.sin(2 * np.pi * 172 * t), 0, 1) ** 3
+    x = (band(m.astype(np.float32), 120, 1500) + rattle * 0.55) * gate
+    return normalize(stereo(x.astype(np.float32)), -6), {"peak": 0.0}
+
+
+def handset_lift(dur=0.9, seed=93):
+    """Bakelite handset leaving its cradle: scrape, two contacts, the hook springing up."""
+    n, rng = _n(dur), _rng(seed)
+    t = _t(n)
+    x = _ticks(n, rng, [(0.03, 0.8), (0.085, 1.0), (0.2, 0.55), (0.235, 0.35)], 700, 3800, 0.010, 310)
+    x += band(noise(n, "pink", rng), 400, 2600) * np.exp(-((t - 0.13) / 0.06) ** 2) * 0.25
+    x += np.sin(2 * np.pi * 1460 * t) * np.exp(-np.maximum(t - 0.2, 0) / 0.07) * (t > 0.2) * 0.12     # hook spring
+    return normalize(stereo(x.astype(np.float32)), -4), {"peak": 0.085}
+
+
+def relay(dur=0.6, seed=94):
+    """A heavy relay dropping: the hall's power switching."""
+    n, rng = _n(dur), _rng(seed)
+    t = _t(n)
+    x = _ticks(n, rng, [(0.0, 1.0), (0.028, 0.5)], 500, 3000, 0.012, 130) + np.sin(2 * np.pi * 62 * t) * np.exp(-t / 0.09) * 0.8
+    return normalize(stereo(x.astype(np.float32)), -3), {"peak": 0.0}
+
+
+def console(dur=1.6, seed=95):
+    """Buttons and toggles pressed one after another on an instrument desk."""
+    rng = _rng(seed)
+    at = [(a, rng.uniform(0.5, 1.0)) for a in (0.0, 0.17, 0.42, 0.55, 0.86, 1.02, 1.3)]
+    return normalize(stereo(_ticks(_n(dur), rng, at)), -5), {"peak": 0.0}
+
+
+def teletype(dur=0.9, seed=96):
+    """Line printer striking a short line."""
+    rng = _rng(seed)
+    return normalize(stereo(_ticks(_n(dur), rng, [(i * 0.066, rng.uniform(0.6, 1)) for i in range(12)], 1100, 5200, 0.008, 180)), -5), {"peak": 0.0}
+
+
+def hall_hum(dur=12.0, seed=97):
+    """Transformers and cooling fans of a computer hall (50 Hz mains)."""
+    n, rng = _n(dur), _rng(seed)
+    t = _t(n)
+    x = sum(a * np.sin(2 * np.pi * f * t + f) for f, a in ((50, 0.5), (100, 1.0), (150, 0.35), (200, 0.4), (300, 0.12)))
+    x = x * 0.25 + band(noise(n, "pink", rng), 120, 900) * 0.9
+    return normalize(stereo(x.astype(np.float32), np.roll(x, 400).astype(np.float32)), -8), {"peak": 0.0}
+
 
 SOUNDS = dict(g.GENERATORS)
 SOUNDS.update(horn=horn, stamp=stamp, pop=pop, clank=clank, buzz=buzz, tick=tick, drop=drop, slide=slide, pen=pen,
               crowd=crowd, sting=sting, ship_engine=ship_engine, excavator=excavator, pulse=pulse, ding=ding,
               nav_ping=nav_ping, signal=signal)
+SOUNDS.update(alarm=alarm, alarm_far=alarm_far, phone_buzz=phone_buzz, handset_lift=handset_lift, relay=relay, console=console,
+              teletype=teletype, hall_hum=hall_hum)   # EP.005
 SOUNDS.update(nfqsound.SOUNDS)   # NFQ sonic logo and outro soundtrack (tools/nfqsound.py)
 
 

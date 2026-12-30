@@ -1,0 +1,692 @@
+{
+ "slug": "petrov",
+ "kind": "short",
+ "episode": "EP.005",
+ "format": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30
+ },
+ "title": "الرجل الذي لم يصدّق الشاشة",
+ "brief": "brief.md",
+ "voice": {
+  "engine": "audar-flash",
+  "voice": "narrator_m1",
+  "takes": 4,
+  "tempo": 1.02,
+  "pause": {
+   "⏸": 0.28,
+   "⏸⏸": 0.6
+  },
+  "register": "fusha",
+  "strict": true,
+  "tanween": true
+ },
+ "audio": {
+  "lufs": -14,
+  "tp": -1.5,
+  "bed": "room_tone",
+  "bed_db": -38,
+  "sfx_db": -20
+ },
+ "caption_style": "v2",
+ "qc": {
+  "min_s": 45,
+  "max_s": 60
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "role": "hook",
+   "visual": "pt-hook",
+   "narration": "الشّاشَةُ قالَتْ: هُجومٌ صاروخِيّ. ⏸ وَهُوَ قالَ: لا.",
+   "captions": false,
+   "onscreen": [
+    {
+     "text": "تنبيه"
+    },
+    {
+     "text": "إطلاق"
+    },
+    {
+     "text": "لا"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "phone_buzz",
+     "anchor": "scene",
+     "off": 0,
+     "db": -10
+    },
+    {
+     "name": "impact_soft",
+     "cue": 0,
+     "off": 1.36,
+     "db": -15
+    },
+    {
+     "name": "alarm",
+     "cue": 0,
+     "off": 1.36,
+     "db": -13,
+     "until": {
+      "scene": "s01",
+      "cue": 1,
+      "off": 0.86
+     }
+    }
+   ],
+   "sources": [
+    "S1",
+    "S5"
+   ],
+   "lead": 0.45,
+   "animation": "1) a phone buzzes with an alert, slow push. 2) hard cut on «هجوم»: the red wall screen, the camera travels into the hall. 3) from behind his shoulder. 4) on «لا» the red dies and the siren stops",
+   "plan": {
+    "goal": "stop the scroll: a familiar alert, then the paradox",
+    "technique": "2D → 3D → 2.5D",
+    "why": "the hall's size and the glowing screen are the hook; 1.4 s of true camera travel sells them",
+    "transition": "hard cut on the word",
+    "lighter": "2.5D push on the same plate"
+   }
+  },
+  {
+   "id": "s02",
+   "role": "alarm",
+   "visual": "pt-alarm",
+   "narration": "لَيْلَةٌ مِنْ عامِ ثَلاثَةٍ وَثَمانين، ⏸ وَنِظامُ الإِنْذارِ السّوفْيِتِيُّ يَرْصُدُ صاروخًا أَمْريكِيًّا. ⏸ ثُمَّ خَمْسَة.",
+   "captions": false,
+   "onscreen": [
+    {
+     "text": "26 سبتمبر 1983"
+    },
+    {
+     "text": "صاروخ واحد"
+    },
+    {
+     "text": "5"
+    },
+    {
+     "text": "الولايات المتحدة، الاتحاد السوفيتي"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "teletype",
+     "cue": 0,
+     "off": 0.05,
+     "db": -22
+    },
+    {
+     "name": "teletype",
+     "cue": 0,
+     "off": 1.0,
+     "db": -22
+    },
+    {
+     "name": "signal",
+     "cue": 1,
+     "off": 0.0,
+     "db": -20
+    },
+    {
+     "name": "tick",
+     "cue": 1,
+     "off": 1.9,
+     "db": -18
+    },
+    {
+     "name": "relay",
+     "cue": 2,
+     "off": -0.03,
+     "db": -14
+    },
+    {
+     "name": "alarm_far",
+     "cue": 2,
+     "off": 0,
+     "db": -21,
+     "until": {
+      "scene": "s07",
+      "cue": 1,
+      "off": -0.5
+     }
+    }
+   ],
+   "sources": [
+    "S1",
+    "S4",
+    "S5"
+   ],
+   "animation": "1) the Soviet Union lights up on a map over the pole, the date. 2) the warning satellite above the Earth's edge. 3) one red track from the United States. 4) five tracks and the number",
+   "plan": {
+    "goal": "place, time, then escalation from one to five",
+    "technique": "2D",
+    "why": "tracks and numbers read fastest as a map",
+    "transition": "hard cuts",
+    "lighter": "already the lightest"
+   }
+  },
+  {
+   "id": "s03",
+   "role": "man",
+   "visual": "pt-man",
+   "narration": "أَمامَ الشّاشَةِ ضابِطُ المُناوَبَة، Stanislav Petrov. ⏸ لا يَمْلِكُ زِرَّ الإِطْلاق، ⏸ بَلْ هاتِفًا.",
+   "captions": false,
+   "onscreen": [
+    {
+     "text": "ستانيسلاف بيتروف (Stanislav Petrov)"
+    },
+    {
+     "text": "زر الإطلاق"
+    },
+    {
+     "text": "هاتف"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "hall_hum",
+     "cue": 0,
+     "len": "scene",
+     "db": -27
+    },
+    {
+     "name": "relay",
+     "cue": 0,
+     "off": 1.75,
+     "db": -20
+    },
+    {
+     "name": "clank",
+     "cue": 1,
+     "off": 0.95,
+     "db": -22
+    },
+    {
+     "name": "impact_soft",
+     "cue": 2,
+     "off": -0.05,
+     "db": -18
+    }
+   ],
+   "sources": [
+    "S1",
+    "S2"
+   ],
+   "animation": "1) the hall, the officer from behind, the camera drifts in. 2) closer behind him, his name. 3) a launch button, struck out. 4) the desk phone",
+   "plan": {
+    "goal": "his real power: he reports, he does not launch",
+    "technique": "3D → 2.5D → 2D",
+    "why": "one small back before one huge screen is the meaning of the scene; the rest is lighter",
+    "transition": "hard cut on each turn",
+    "lighter": "2.5D for the first shot"
+   }
+  },
+  {
+   "id": "s04",
+   "role": "chain",
+   "visual": "pt-chain",
+   "narration": "وَالإِنْذارُ صَعِدَ إِلى القِيادَةِ آلِيًّا. ⏸ فَماذا سَيُبَلِّغُهُمْ هُوَ؟",
+   "captions": false,
+   "onscreen": [
+    {
+     "text": "ضابط المناوبة، قيادة الإنذار المبكر، هيئة الأركان"
+    },
+    {
+     "text": "ماذا يُبلّغ؟"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "tick",
+     "cue": 0,
+     "off": 0.55,
+     "db": -18
+    },
+    {
+     "name": "tick",
+     "cue": 0,
+     "off": 1.35,
+     "db": -17
+    },
+    {
+     "name": "tick",
+     "cue": 0,
+     "off": 2.1,
+     "db": -16
+    },
+    {
+     "name": "console",
+     "cue": 1,
+     "off": 0.1,
+     "db": -22
+    }
+   ],
+   "sources": [
+    "S1"
+   ],
+   "animation": "1) the red climbs the chain of command by itself. 2) his desk: the phone waits",
+   "plan": {
+    "goal": "the alarm is already above him; the open question",
+    "technique": "2D → 2.5D",
+    "why": "a chain is a diagram, a waiting phone is a place",
+    "transition": "hard cut",
+    "lighter": "2D only"
+   }
+  },
+  {
+   "id": "s05",
+   "role": "check",
+   "visual": "pt-check",
+   "narration": "فَحَصَ الطّاقَمُ النِّظام: ⏸ لا عُطْل.",
+   "captions": false,
+   "onscreen": [
+    {
+     "text": "الأجهزة، البرمجيات"
+    },
+    {
+     "text": "لا عطل"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "console",
+     "cue": 0,
+     "off": 0,
+     "db": -18
+    },
+    {
+     "name": "relay",
+     "cue": 1,
+     "off": -0.05,
+     "db": -16
+    }
+   ],
+   "sources": [
+    "S1"
+   ],
+   "animation": "1) two checks run and pass on a cold instrument screen. 2) the instrument on the desk",
+   "plan": {
+    "goal": "twist: the machine says it is healthy",
+    "technique": "2D → 2.5D",
+    "why": "a check is read, not explained",
+    "transition": "hard cut on «لا عطل»",
+    "lighter": "2D only"
+   }
+  },
+  {
+   "id": "s06",
+   "role": "doubt",
+   "visual": "pt-doubt",
+   "narration": "لكِنَّ رَقْمًا لَمْ يُقْنِعْه: ⏸ مَنْ يَبْدَأُ حَرْبًا نَوَوِيَّةً بِخَمْسَةِ صَواريخَ فَقَطْ؟",
+   "captions": false,
+   "onscreen": [
+    {
+     "text": "5"
+    },
+    {
+     "text": "خمسة فقط؟"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "impact_soft",
+     "cue": 0,
+     "off": 0.0,
+     "db": -17
+    },
+    {
+     "name": "whoosh",
+     "cue": 1,
+     "off": 0.7,
+     "db": -27
+    },
+    {
+     "name": "alarm",
+     "cue": 1,
+     "off": 2.0,
+     "db": -20,
+     "until": {
+      "scene": "s07",
+      "cue": 1,
+      "off": -0.5
+     }
+    }
+   ],
+   "sources": [
+    "S1",
+    "S4",
+    "S5"
+   ],
+   "animation": "1) the number fills the frame. 2) pull back: five lit silos in a field that stays dark. 3) behind him, the screen still says «إطلاق»; the siren comes close",
+   "plan": {
+    "goal": "the clue that does not fit",
+    "technique": "2D → 2.5D",
+    "why": "five against a field is a comparison: 2D",
+    "transition": "hard cuts, siren rises into the climax",
+    "lighter": "2D only"
+   }
+  },
+  {
+   "id": "s07",
+   "role": "decision",
+   "visual": "pt-decision",
+   "narration": "رَفَعَ السَّمّاعَةَ وَبَلَّغ: ⏸⏸ إِنْذارٌ كاذِب. ⏸⏸ وَلَمْ يَكُنْ مُتَأَكِّدًا.",
+   "captions": false,
+   "onscreen": [
+    {
+     "text": "إنذار كاذب"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "breath_in",
+     "anchor": "scene",
+     "off": 0.0,
+     "db": -13
+    },
+    {
+     "name": "handset_lift",
+     "cue": 0,
+     "off": 0.62,
+     "db": -9
+    },
+    {
+     "name": "relay",
+     "cue": 1,
+     "off": -0.5,
+     "db": -9
+    }
+   ],
+   "sources": [
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "lead": 0.25,
+   "animation": "CLIMAX. 1) the phone on its cradle. 2) hard cut: the cradle is empty. 3) the siren and the red die together, half a second of silence, then «إنذار كاذب». 4) his shoulder in cold light",
+   "plan": {
+    "goal": "the decision, and that he was not sure",
+    "technique": "2.5D",
+    "why": "an empty cradle tells the act with no re-enactment and no face",
+    "transition": "red and siren cut in the same frame",
+    "lighter": "still pictures"
+   }
+  },
+  {
+   "id": "s08",
+   "role": "wait",
+   "visual": "pt-wait",
+   "narration": "انْتَظَرَ نَحْوَ ثَلاثٍ وَعِشْرينَ دَقيقَة. ⏸⏸ وَلَمْ يَصِلْ شَيْء.",
+   "captions": false,
+   "onscreen": [
+    {
+     "text": "23 دقيقة"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "clock",
+     "cue": 0,
+     "off": 0,
+     "db": -15,
+     "until": {
+      "scene": "s08",
+      "cue": 1,
+      "off": -0.45
+     }
+    }
+   ],
+   "sources": [
+    "S5"
+   ],
+   "animation": "1) twenty-three minutes sweep over a dial. 2) the five tracks fade off the map; no sound at all",
+   "plan": {
+    "goal": "waiting, then nothing",
+    "technique": "2D",
+    "why": "time and absence are a clock and an emptying map",
+    "transition": "the ticking stops before «ولم يصل شيء»",
+    "lighter": "already the lightest"
+   }
+  },
+  {
+   "id": "s09",
+   "role": "reveal",
+   "visual": "pt-reveal",
+   "narration": "ما ظَنَّهُ القَمَرُ الصِّناعِيُّ صَواريخ، ⏸ كانَ ضَوْءَ الشَّمْسِ عَلى الغُيوم.",
+   "captions": false,
+   "onscreen": [
+    {
+     "text": "ضوء الشمس"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "signal",
+     "cue": 0,
+     "off": 0.0,
+     "db": -20
+    },
+    {
+     "name": "tick",
+     "cue": 0,
+     "off": 0.5,
+     "db": -20
+    },
+    {
+     "name": "whoosh",
+     "cue": 1,
+     "off": 0.45,
+     "db": -24
+    }
+   ],
+   "sources": [
+    "S3",
+    "S4",
+    "S5"
+   ],
+   "animation": "1) the satellite's view: five red marks over dark clouds. 2) the same frame in real light: the marks are sun glints. 3) closer",
+   "plan": {
+    "goal": "the reveal: the same picture, another meaning",
+    "technique": "2.5D",
+    "why": "a match cut on one composition explains the error without words",
+    "transition": "match cut",
+    "lighter": "2D"
+   }
+  },
+  {
+   "id": "s10",
+   "role": "nuance",
+   "visual": "pt-nuance",
+   "narration": "رُبَّما كانَ الإِنْذارُ سَيُكْشَفُ بِدونِه. ⏸ لكِنَّهُ لَمْ يَكُنْ يَعْلَم.",
+   "captions": false,
+   "onscreen": [
+    {
+     "text": "؟"
+    },
+    {
+     "text": "لم يكن يعلم"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "tick",
+     "cue": 0,
+     "off": 0.15,
+     "db": -21
+    },
+    {
+     "name": "tick",
+     "cue": 0,
+     "off": 0.4,
+     "db": -20
+    },
+    {
+     "name": "hall_hum",
+     "cue": 0,
+     "len": "scene",
+     "db": -29
+    }
+   ],
+   "sources": [
+    "S1",
+    "S2"
+   ],
+   "animation": "1) the levels above him each get a question mark. 2) the dark hall, the camera draws away from him",
+   "plan": {
+    "goal": "fairness: others might have caught it",
+    "technique": "2D → 3D",
+    "why": "drawing back leaves him alone with what he did not know",
+    "transition": "hard cut",
+    "lighter": "2.5D pull-back"
+   }
+  },
+  {
+   "id": "s11",
+   "role": "question",
+   "visual": "pt-question",
+   "narration": "لَوْ كُنْتَ مَكانَه، ⏸ هَلْ تُصَدِّقُ الشّاشَة؟",
+   "captions": false,
+   "onscreen": [
+    {
+     "text": "تنبيه"
+    },
+    {
+     "text": "هل تصدّقها؟"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "phone_buzz",
+     "anchor": "scene",
+     "off": 0,
+     "db": -13
+    },
+    {
+     "name": "tick",
+     "cue": 1,
+     "off": "end0.12",
+     "db": -26
+    }
+   ],
+   "sources": [],
+   "hold": 0.4,
+   "animation": "the first phone again, the same alert; the glass goes dark and the mark's circle opens into the bronze ring of the outro",
+   "plan": {
+    "goal": "the discussion question; the screen is now the viewer's",
+    "technique": "2D",
+    "why": "the opening picture with another meaning",
+    "transition": "the alert ring becomes NFQ's ring",
+    "lighter": "already the lightest"
+   }
+  },
+  {
+   "id": "s12",
+   "role": "outro",
+   "visual": "closing-slogan",
+   "narration": "لِكُلِّ قِصَّةٍ رِوايَة، ⏸ وَهُنا سَتَجِدُ رِواياتٍ ⏸ شَكَّلَتْ عالَمَنا الحالِيّ.",
+   "pick": [
+    3,
+    3,
+    1
+   ],
+   "pause": {
+    "⏸": 0.18
+   },
+   "lead": 0,
+   "hold": 0.45,
+   "fade_out": 0.25,
+   "captions": false,
+   "sfx": [
+    {
+     "name": "nfq_glint",
+     "anchor": "scene",
+     "off": 0.0,
+     "db": -17
+    },
+    {
+     "name": "nfq_tap_d5",
+     "cue": 2,
+     "off": "end0.1",
+     "db": -17
+    }
+   ],
+   "sources": [],
+   "animation": "fixed NFQ outro: the identity image opens inside the waiting ring; the slogan line by line as spoken; the follow mark (no voice: no room within 6 s), one light pulse, the + turns into ✓",
+   "plan": {
+    "goal": "identity, slogan, one follow request",
+    "technique": "2D",
+    "why": "fixed brand outro",
+    "transition": "short fade at the very end",
+    "lighter": "already the lightest"
+   },
+   "tanween": false
+  }
+ ],
+ "cover": {
+  "visual": "pt-hook",
+  "text": "لم يصدّق الشاشة"
+ },
+ "caption": {
+  "short_title": "الرجل الذي لم يصدّق الشاشة",
+  "lines": [
+   "في ليلةٍ من سبتمبر 1983، قالت الشاشة إن خمسة صواريخ في الطريق. وكان على ضابط المناوبة أن يبلّغ قيادته بشيء.",
+   "لو كنت مكانه، هل تصدّق الشاشة؟"
+  ],
+  "pinned_intro": "مصادر الحلقة:",
+  "sources": [
+   {
+    "id": "S1",
+    "name": "بافل بودفيغ: «Soviet and Russian false alarms and nuclear weapons incidents» (2025)، ص 7–8",
+    "short": "بودفيغ 2025",
+    "url": "https://russianforces.org/podvig/Podvig-False_alarms_and_incidents-2025.pdf"
+   },
+   {
+    "id": "S2",
+    "name": "بافل بودفيغ: «Did Stanislav Petrov save the world in 1983? It's complicated» (2022)",
+    "short": "بودفيغ 2022",
+    "url": "https://russianforces.org/blog/2022/10/did_stanislav_petrov_save_the_.shtml"
+   },
+   {
+    "id": "S3",
+    "name": "بروس بلير، Bulletin of the Atomic Scientists: «My time with Stanislav Petrov: No cog in the machine» (2017)",
+    "short": "نشرة علماء الذرّة",
+    "url": "https://thebulletin.org/2017/09/my-time-with-stanislav-petrov-no-cog-in-the-machine/"
+   },
+   {
+    "id": "S4",
+    "name": "Arms Control Today: «The Man Who 'Saved the World' Dies at 77» (أكتوبر 2017)",
+    "short": "Arms Control Today",
+    "url": "https://www.armscontrol.org/act/2017-10/news-briefs/man-who-saved-world-dies-77"
+   },
+   {
+    "id": "S5",
+    "name": "Miami Herald (26 سبتمبر 2022)، نسخة أرشيف الأمن القومي الأمريكي، وفيها نقلٌ عن مقابلات BBC وWashington Post",
+    "short": "Miami Herald",
+    "url": "https://nsarchive.gwu.edu/sites/default/files/2022-09/2022-09-26_miamiherald.com-alert_showed_5_us_nukes_inbound_how_one_man_in_ussr_may_have_saved_the_world_in_1983.pdf"
+   }
+  ],
+  "flags": [
+   "دوره: ضابط مناوبة يقيّم ويبلّغ، ولا يملك قرار الإطلاق. فوقه طبقات تقييم أخرى (S1، S2)، ورسم السلسلة في الفيديو مبسّط.",
+   "هل منع حربًا؟ مختلف فيه: بودفيغ يرى أن الإنذار كان سيُكشف على الأرجح في كل حال، وبلير يرى أن الخطر كان حقيقيًا. لذلك قلنا «ربما».",
+   "S4 وS5 يوحيان بأنه لم يبلّغ رؤساءه، وS1 وS2 وS3 تقول إنه بلّغهم أن الإنذار كاذب. أخذنا بالثانية.",
+   "«نحو 23 دقيقة» من مقابلة معه نقلها S5، ولم نفتح المقابلة الأصلية.",
+   "فحص الطاقم بلا أعطال والصعود الآلي للإنذار: من S1 وحده. والمصدر نفسه يذكر أن الرصد البصري لم يؤكد الإطلاق.",
+   "كلمة «إطلاق» ترجمة للكلمة التي ذكرها في مقابلته، والقاعة والشاشة رسم من إنتاجنا وليستا صورة للمكان. مسارات الصواريخ على الخريطة تقريبية.",
+   "الصفارة وردت في المصدر (S5)، أما لحظة انقطاعها مع قراره فاختيار إخراجي لا واقعة موثّقة.",
+   "نال لاحقًا توبيخًا بسبب أخطاء في سجل المناوبة (S4، S5). لم يتّسع له الوقت."
+  ],
+  "pinned_flags": [
+   "كان ضابط مناوبة يبلّغ، ولا يملك قرار الإطلاق. ويرى باحثون أن الإنذار كان سيُكشف غالبًا بدونه، ويرى آخرون أن الخطر كان حقيقيًا. مدة الانتظار من مقابلة معه."
+  ],
+  "hashtags": [
+   "#نفق",
+   "#ستانيسلاف_بيتروف",
+   "#الحرب_الباردة",
+   "#تاريخ",
+   "#وثائقي"
+  ]
+ }
+}

@@ -11,6 +11,7 @@ import {CanalTop, EverGivenTop, ExcavatorTop} from './library/Canal';
 import {Derrick1938, DesertGround, DesertSky} from './library/Oil';
 import {Deep} from './scenes/Ep003';
 import {GpsCoverArt} from './scenes/Ep004';
+import {PtCoverArt} from './scenes/Ep005';
 import {TITLE2} from './theme';
 
 const Badge: React.FC<{logo?: string}> = ({logo}) => (logo ? (
@@ -73,7 +74,7 @@ const SubseaCover: React.FC<{logo?: string}> = ({logo}) => (
   </AbsoluteFill>
 );
 
-export const Cover: React.FC<{slug: string; logo?: string; variant?: string}> = ({logo, variant}) => variant === 'ever-given' ? <EverGivenCover logo={logo} /> : variant === 'd7-strike' ? <DammamCover logo={logo} /> : variant === 'cs-hook' ? <SubseaCover logo={logo} /> : variant === 'gps-hook' ? (
+export const Cover: React.FC<{slug: string; logo?: string; variant?: string}> = ({logo, variant}) => variant === 'ever-given' ? <EverGivenCover logo={logo} /> : variant === 'd7-strike' ? <DammamCover logo={logo} /> : variant === 'cs-hook' ? <SubseaCover logo={logo} /> : variant === 'pt-hook' ? <AbsoluteFill><PtCoverArt /><Badge logo={logo} /></AbsoluteFill> : variant === 'gps-hook' ? (
   <AbsoluteFill><GpsCoverArt /><Badge logo={logo} /></AbsoluteFill>
 ) : (
   <AbsoluteFill>
