@@ -64,7 +64,7 @@ STRICT_REPO = "moatazlumin/Arabic_ASR_whisper_small_with_diacritics"   # Apache-
 # letter pairs a narrator can swap (emphatics lost, ق as hamza or k, ج devoiced before ت...); both directions
 SLIP_PAIRS = {frozenset(p) for p in ("صس", "ضد", "طت", "طق", "ظز", "ظذ", "ظض", "قك", "قء", "قغ", "حه", "عء", "خه",
                                      "خح", "ذز", "ذد", "ثس", "ثت", "جش", "جز", "غخ",
-                                     "خف", "حع")}   # EP.004: اختفى→افتفى, المتحدة→المتعدة
+                                     "خف", "حع", "ثف")}   # EP.004: اختفى→افتفى, المتحدة→المتعدة; EP.005: ثم→فم
 
 _HARAKAT = re.compile("[ؐ-ًؚ-ِْ-ٰٟۖ-ۭ]")
 

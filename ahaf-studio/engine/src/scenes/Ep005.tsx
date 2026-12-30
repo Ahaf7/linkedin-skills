@@ -63,7 +63,7 @@ const AlertMark: React.FC<{x: number; y: number; r: number; color?: string; mark
     </g>
   </g>
 );
-const Handset: React.FC<{f: number; shake?: number; card: number; title: string; dim?: number; children?: React.ReactNode}> = ({f, shake = 0, card, title, dim = 0, children}) => {
+const Handset: React.FC<{f: number; shake?: number; card: number; title: string; ink?: number; dim?: number; children?: React.ReactNode}> = ({f, shake = 0, card, title, ink = 1, dim = 0, children}) => {
   const sx = shake * 7 * Math.sin(f * 2.9), sr = shake * 0.5 * Math.sin(f * 3.4 + 1);
   return (
     <AbsoluteFill style={{translate: `${sx}px 0`, rotate: `${sr}deg`}}>
@@ -78,7 +78,7 @@ const Handset: React.FC<{f: number; shake?: number; card: number; title: string;
       <div style={{position: 'absolute', left: 246, top: 520, width: 588, height: 360, borderRadius: 46, background: 'rgba(226,232,232,0.10)',
         border: '2px solid rgba(226,232,232,0.16)', opacity: card * (1 - dim), translate: `0 ${(1 - card) * -90}px`}} />
       <div style={{opacity: card * (1 - dim), translate: `0 ${(1 - card) * -90}px`}}>
-        <div style={{...TITLE2, position: 'absolute', left: 246, width: 588, top: 742, textAlign: 'center', fontSize: 74, WebkitTextStroke: '0px'}}>{title}</div>
+        <div style={{...TITLE2, position: 'absolute', left: 246, width: 588, top: 742, textAlign: 'center', fontSize: 74, WebkitTextStroke: '0px', opacity: ink}}>{title}</div>
       </div>
       <Svg style={{opacity: card, translate: `0 ${(1 - card) * -90}px`}}>{children ?? <AlertMark {...ALERT} />}</Svg>
     </AbsoluteFill>
@@ -472,17 +472,19 @@ export const PtQuestion: React.FC<SceneProps> = (p) => {
   const q = at(p, 1), end = endOf(p, p.cues.length - 1);
   const k = tw(f, [end - 4, p.dur - 4], [0, 1], easeOut);           // the glass goes dark, the mark's circle opens into the ring
   const r = ALERT.r + (RING.d / 2 + 16 - ALERT.r) * k, y = ALERT.y + (RING.y - ALERT.y) * k;
-  const dim = tw(f, [end - 6, end + 8], [0, 1]);
+  // the glass dims but never goes black (the pause before the outro has no blackout); it leaves only as the outro starts
+  const dim = tw(f, [end - 2, end + 10], [0, 0.62]) + tw(f, [p.dur - 6, p.dur - 1], [0, 0.38]);
   const mix = `rgb(${[210, 42, 30].map((v, i) => Math.round(v + ([197, 137, 83][i] - v) * k)).join(',')})`;
   return (
     <AbsoluteFill style={{background: B.void}}>
       <AbsoluteFill style={{opacity: 1 - dim}}><Field /></AbsoluteFill>
       <AbsoluteFill style={{scale: String(1.24 - 0.24 * Math.min(1, f / end)), transformOrigin: `${ALERT.x}px ${ALERT.y}px`}}>
-        <AbsoluteFill style={{opacity: 1 - dim}}><Handset f={f} shake={f < 9 ? 1 : 0} card={1} title="تنبيه"><g /></Handset></AbsoluteFill>
+        <AbsoluteFill style={{opacity: 1 - dim}}><Handset f={f} shake={f < 9 ? 1 : 0} card={1} title="تنبيه" ink={1 - tw(f, [end - 8, end - 3], [0, 1])}><g /></Handset></AbsoluteFill>
       </AbsoluteFill>
+      <AbsoluteFill style={{opacity: k, background: `radial-gradient(420px 420px at ${ALERT.x}px ${y}px, rgba(197,137,83,0.30), rgba(197,137,83,0))`}} />
       <Svg><AlertMark x={ALERT.x} y={y} r={r * (1.24 - 0.24 * Math.min(1, f / end))} color={mix} mark={1 - tw(f, [end - 6, end + 2], [0, 1])} fill={1 - tw(f, [end - 6, end + 6], [0, 1])} /></Svg>
       <div style={{opacity: 1 - dim}}>
-        <Key f={f} on={q} y={1120} x={540} size={128} color={C.gold}>هل تصدقها؟</Key>
+        <Key f={f} on={q} y={1120} x={540} size={116} color={C.gold}>هل تصدقها؟</Key>
       </div>
     </AbsoluteFill>
   );

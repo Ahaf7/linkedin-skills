@@ -166,7 +166,12 @@
     "why": "tracks and numbers read fastest as a map",
     "transition": "hard cuts",
     "lighter": "already the lightest"
-   }
+   },
+   "pick": [
+    2,
+    1,
+    3
+   ]
   },
   {
    "id": "s03",
