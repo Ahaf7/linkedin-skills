@@ -256,7 +256,7 @@ export const PtMan: React.FC<SceneProps> = (p) => {
 
 // ------------------------------------------------------------------ the chain above him: the alarm climbs by itself
 const LEVELS = [{t: 'هيئة الأركان', y: 400}, {t: 'قيادة الإنذار المبكر', y: 810}, {t: 'ضابط المناوبة', y: 1220}];
-const Chain: React.FC<{climb: number; f: number; ask?: number; zoom?: number}> = ({climb, f, ask = 0, zoom = 1}) => (
+const Chain: React.FC<{climb: number; f: number; ask?: [number, number]; gone?: number; zoom?: number}> = ({climb, f, ask, gone = 0, zoom = 1}) => (
   <Field y={30}>
     <Svg>
       <g transform={`translate(540 ${800}) scale(${zoom}) translate(-540 -800)`}>
@@ -273,10 +273,10 @@ const Chain: React.FC<{climb: number; f: number; ask?: number; zoom?: number}> =
         {LEVELS.map((l, i) => {
           const hot = i === 2 ? 1 : i === 1 ? (climb >= 0.5 ? 1 : 0) : climb >= 1 ? 1 : 0;
           return (
-            <g key={l.t}>
+            <g key={l.t} opacity={i === 2 ? 1 - gone : 1}>
               <rect x={110} y={l.y - 108} width={860} height={216} rx={24} fill={hot ? '#2A0F0E' : '#121B22'} stroke={hot ? K.red : '#42545F'} strokeWidth={6} />
-              <text x={ask > 0 && i < 2 ? 590 : 540} y={l.y + 4} textAnchor="middle" dominantBaseline="central" direction="rtl" fontFamily={FONT.display} fontWeight={700} fontSize={88} fill={C.ivory}>{l.t}</text>
-              {ask > 0 && i < 2 && <text x={185} y={l.y + 6} textAnchor="middle" dominantBaseline="central" fontFamily={FONT.display} fontWeight={700} fontSize={130} fill={C.gold} opacity={fadeIn(f, 4 + (1 - i) * 7, 3)}>؟</text>}
+              <text x={ask && i < 2 ? 590 : 540} y={l.y + 4} textAnchor="middle" dominantBaseline="central" direction="rtl" fontFamily={FONT.display} fontWeight={700} fontSize={88} fill={C.ivory}>{l.t}</text>
+              {ask && i < 2 && <text x={185} y={l.y + 6} textAnchor="middle" dominantBaseline="central" fontFamily={FONT.display} fontWeight={700} fontSize={130} fill={C.gold} opacity={fadeIn(f, ask[1 - i], 3)}>؟</text>}
             </g>
           );
         })}
@@ -380,12 +380,12 @@ export const PtDecision: React.FC<SceneProps> = (p) => {
       [up, (f, n) => <BakedRoom shot="phone_up" cold={1.1} alarm={0.95 * beat(f + up)} move={push(f, n, 1.12, 1.16, 0, 0, 0.12)} />],
       [off, (f, n) => ( // the red dies in two frames with the siren
         <AbsoluteFill>
-          <BakedRoom shot="back" cold={tw(f, [0, 10], [0.7, 2.0])} alarm={f < 2 ? 0.4 : 0} wordOn={0} move={push(f, n, 1.03, 1.07)} />
+          <BakedRoom shot="back" cold={tw(f, [0, 10], [0.7, 2.7])} alarm={f < 2 ? 0.4 : 0} wordOn={0} move={push(f, n, 1.03, 1.07)} />
           <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,8,12,0) 50%, rgba(5,8,12,0.80) 70%)'}} />
           <Key f={f} on={16} y={1290} size={176} color={C.gold}>إنذار كاذب</Key>
         </AbsoluteFill>
       )],
-      [doubt - 4, (f, n) => <BakedRoom shot="low" cold={2.0} alarm={0} word="" move={push(f, n, 1.03, 1.10, 0.01, 0, 0.6)} />],
+      [doubt - 4, (f, n) => <BakedRoom shot="low" cold={2.4} alarm={0} word="" move={push(f, n, 1.03, 1.10, 0.01, 0, 0.6)} />],
     ]} />
   );
 };
@@ -410,7 +410,7 @@ export const PtWait: React.FC<SceneProps> = (p) => {
               <path d={`M 540 800 L ${540 + 350 * Math.sin(a)} ${800 - 350 * Math.cos(a)}`} stroke={C.ivory} strokeWidth={13} strokeLinecap="round" />
               <circle cx={540} cy={800} r={20} fill={C.ivory} />
             </Svg>
-            <Key f={f} on={1} y={1330} x={520} size={130} num><span style={{color: C.gold}}>{Math.round(k * 23)}</span> {Math.round(k * 23) > 10 ? 'دقيقة' : 'دقائق'}</Key>
+            <Key f={f} on={11} y={1330} x={520} size={130} num><span style={{color: C.gold}}>{Math.max(3, Math.round(k * 23))}</span> {Math.round(k * 23) > 10 ? 'دقيقة' : 'دقائق'}</Key>
           </Field>
         );
       }],
@@ -456,7 +456,7 @@ export const PtReveal: React.FC<SceneProps> = (p) => {
 // ------------------------------------------------------------------ the fair part
 export const PtNuance: React.FC<SceneProps> = (p) => (
   <Cuts dur={p.dur} shots={[
-    [0, (f, n) => <Chain f={f} climb={0} ask={1} zoom={1.0 + 0.05 * (f / n)} />],
+    [0, (f, n) => <Chain f={f} climb={0} ask={[inside(p, 0, 0.32), inside(p, 0, 0.58)]} gone={0.88 * tw(f, [inside(p, 0, 0.80), inside(p, 0, 0.80) + 5], [0, 1])} zoom={1.0 + 0.07 * (f / n)} />],
     [at(p, 1) - 2, (f, n) => (
       <AbsoluteFill>
         <BakedRoom shot="wide" mode="3d" cold={1.9} alarm={0} wordOn={0} move={{zoom: 0.9 - 0.55 * (f / n), x: 0.12, y: 0.08}} />

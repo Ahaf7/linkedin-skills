@@ -517,13 +517,13 @@
     {
      "name": "tick",
      "cue": 0,
-     "off": 0.15,
+     "off": 0.84,
      "db": -21
     },
     {
      "name": "tick",
      "cue": 0,
-     "off": 0.4,
+     "off": 1.52,
      "db": -20
     },
     {
@@ -531,13 +531,19 @@
      "cue": 0,
      "len": "scene",
      "db": -29
+    },
+    {
+     "name": "relay",
+     "cue": 0,
+     "off": 2.1,
+     "db": -22
     }
    ],
    "sources": [
     "S1",
     "S2"
    ],
-   "animation": "1) the levels above him each get a question mark. 2) the dark hall, the camera draws away from him",
+   "animation": "1) the levels above him each get a question mark; on «بدونه» his own box goes out. 2) the dark hall, the camera draws away from him",
    "plan": {
     "goal": "fairness: others might have caught it",
     "technique": "2D → 3D",
@@ -682,7 +688,7 @@
    "نال لاحقًا توبيخًا بسبب أخطاء في سجل المناوبة (S4، S5). لم يتّسع له الوقت."
   ],
   "pinned_flags": [
-   "كان ضابط مناوبة يبلّغ، ولا يملك قرار الإطلاق. ويرى باحثون أن الإنذار كان سيُكشف غالبًا بدونه، ويرى آخرون أن الخطر كان حقيقيًا. مدة الانتظار من مقابلة معه."
+   "كان ضابط مناوبة يبلّغ، ولا يملك قرار الإطلاق. ويرى الباحث بافل بودفيغ أن الإنذار كان سيُكشف على الأرجح بدونه، بينما يرى بروس بلير أن الخطر كان حقيقيًا. مدة الانتظار من مقابلة معه."
   ],
   "hashtags": [
    "#نفق",
