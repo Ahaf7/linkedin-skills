@@ -340,7 +340,7 @@ def compose(sh, f, look):
         Z = np.maximum(Z.astype(np.float32), .05)
         # parallax: where in the plate does this output pixel look, given the depth it finds there
         qx, qy = X + sw / 2, Y + sht / 2
-        lx, ly = look.get("fg", (0, 0)) if l == "fg" else (0, 0)
+        lx, ly = (sh.s * q for q in look.get("fg", (0, 0))) if l == "fg" else (0, 0)
         for _ in range(3):
             zz = cv2.remap(Z, qx.astype(np.float32), qy.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
             zz = cv2.blur(zz, (3, 3)) if l == "fg" else zz
@@ -414,13 +414,13 @@ CUTS = [("wide", 0, 57), ("crt", 57, 108), ("shoulder", 108, 139), ("hand", 139,
 
 def look_wide(f, F):
     a = strike(F, 9)
-    return dict(gain=dict(alarm=.62 * a, cold=.50, crt=.55), move=(.008 - .02 * f / 57, .01 * f / 57, .02 + .30 * f / 57), focus=2.1 + 5.2 * ramp(f, 2, 16), ap=9,
+    return dict(gain=dict(alarm=.62 * a, cold=.50, crt=.55), zref=4.0, move=(.006 - .012 * f / 57, .006 * f / 57, .02 + .34 * f / 57), focus=2.1 + 5.2 * ramp(f, 2, 16), ap=9,
                 fg=(0, .9 * breathe(f)), tube=phosphor(tube_limb, f + 20), tube_k=.8), 1.9
 
 
 def look_crt(f, F):
     pull = ramp(f, 24, 36)
-    return dict(gain=dict(alarm=.60 * strike(F, -99), cold=.80, crt=1.0), move=(-.010 + .022 * f / 51, .002, .02 + .10 * f / 51), focus=.86 + 5.4 * pull, ap=17,
+    return dict(gain=dict(alarm=.60 * strike(F, -99), cold=.80, crt=1.0), zref=1.1, move=(-.007 + .014 * f / 51, .002, .02 + .10 * f / 51), focus=.86 + 5.4 * pull, ap=17,
                 tube=phosphor(tube_alert, f), tube_k=1.0), 1.9
 
 
@@ -430,7 +430,7 @@ def look_shoulder(f, F):
 
 
 def look_hand(f, F):
-    return dict(gain=dict(alarm=.62 * strike(F, -99), cold=.40, crt=.8), move=(.010 - .012 * f / 28, 0, .012 + .030 * f / 28), focus=.60, ap=15, fg=(.5 * math.sin(f * .33), 1.6 * math.sin(f * .21) + .10 * f),
+    return dict(gain=dict(alarm=.62 * strike(F, -99), cold=.40, crt=.8), move=(.010 - .012 * f / 28, 0, .012 + .030 * f / 28), focus=.60, ap=15, fg=(1.2 * math.sin(f * .33), 1.6 * math.sin(f * .45) + 34 * ramp(f, 1, 17) - 9 * ramp(f, 19, 27)),
                 tube=phosphor(tube_alert, f + 51), tube_k=.8), 2.3
 
 
@@ -488,6 +488,9 @@ def frame(args):
     look["roll"] = look.get("roll", 0) + .0004 * math.sin(F * .31)
     mv = look["move"]
     look["move"] = (mv[0] + .0006 * math.sin(F * .19) * look["focus"] ** .5, mv[1] + .0005 * math.sin(F * .27 + 1) * look["focus"] ** .5, mv[2])
+    push = look["move"][2]                                            # most of a push is lens, little is travel: near edges tear if the plate must show what it never saw
+    look["zoom"] = look.get("zoom", 1.0) * (1 + .70 * push / look.get("zref", look["focus"]))
+    look["move"] = (*look["move"][:2], .30 * push)
     y = film(compose(_S[n], F - a, look), F, s, expo)
     if look["oob"] > .0005:
         print(f"frame {F} ({n}): {look['oob']:.1%} of the picture looks past the plate's edge", flush=True)

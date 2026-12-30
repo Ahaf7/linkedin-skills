@@ -15,6 +15,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nfq3d.human import Human  # noqa: E402
@@ -22,7 +23,7 @@ from petrov_props import Kit, coil, crt, keyboard, phone  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("cache"), ap.add_argument("out"), ap.add_argument("--only"), ap.add_argument("--draft", action="store_true")
-ap.add_argument("--res", type=float), ap.add_argument("--spp", type=int), ap.add_argument("--uv", action="store_true", help="only the pass that says where the live tube pictures lie")
+ap.add_argument("--res", type=float), ap.add_argument("--spp", type=int), ap.add_argument("--probe", action="store_true"), ap.add_argument("--uv", action="store_true", help="only the pass that says where the live tube pictures lie")
 a = ap.parse_args()
 C, OUT = Path(a.cache), Path(a.out)
 TX, MD, ART = C / "tx", C / "models", C / "art"
@@ -239,6 +240,10 @@ ST = K.group("E_stamp", [K.box("st_rub", (0, 0, 0), (.071, .026, .004), black, .
 H = Human(C / "mh")
 
 
+def kids(e):
+    return [o for o in e.children_recursive if o.type != "EMPTY"]
+
+
 def hand(target, curl, name):
     """Right forearm and hand; the middle knuckle comes to `target`. curl 0..1 closes the fingers."""
     P = {"upperarm01.R": ("aim", (.20, .60, -.70)), "lowerarm01.R": ("aim", (-.42, .88, -.16), 0)}
@@ -311,6 +316,34 @@ def hand(target, curl, name):
 bpy.context.view_layer.update()
 hs_top = HS.matrix_world @ Vector((.0, 0, .042))
 HAND = hand(np.array(hs_top) + np.array([.004, -.004, .062]), .46, "hand")
+_dg = bpy.context.evaluated_depsgraph_get()
+_bv = [(BVHTree.FromObject(o, _dg), o.matrix_world.copy()) for o in [*kids(HS), *kids(PHN)] if o.type == "MESH"]
+
+
+def clearance(dz):
+    """Smallest distance (m) from the hand to the telephone if the hand is lifted by dz; negative = inside it."""
+    m = 1.0
+    for v in HAND[0].data.vertices:
+        w = v.co + Vector((0, 0, dz))
+        for b, M in _bv:
+            q, n_, _, d = b.find_nearest(M.inverted() @ w, .03)
+            if q is not None:
+                m = min(m, d if (M.inverted() @ w - q).dot(n_) >= 0 else -d)
+    return m
+
+
+LIFT = .030                                                          # fingertips 12 mm above the handset (measured with --probe)
+if a.probe:
+    for z in np.arange(0, .034, .004):
+        z = float(z)
+        print(f"probe {z * 1000:.0f} mm:", " ".join(f"{o.name}={min((b.find_nearest(M.inverted() @ (v.co + Vector((0, 0, z))), .05)[3] or 9) for v in HAND[0].data.vertices) * 1000:.1f}" for (b, M), o in zip(_bv, [o for o in [*kids(HS), *kids(PHN)] if o.type == 'MESH']) if o in kids(HS)), flush=True)
+    sys.exit()
+for o in HAND:
+    o.location.z += LIFT
+skin = HAND[0].data.materials[0] = HAND[0].data.materials[0].copy()                # seen this close, its pores must be finer
+for q in skin.node_tree.nodes:
+    if q.type == "BUMP":
+        q.inputs["Strength"].default_value *= .35
 
 # ------------------------------------------------------------------ lights
 light("panel", "alarm", (0, PY - .06, PZ + PH / 2), (0, 0, 1.0), PW, PH, 205, RED)
@@ -339,10 +372,6 @@ cam.data.clip_start = .02
 sc.camera = cam
 
 
-def kids(e):
-    return [o for o in e.children_recursive if o.type != "EMPTY"]
-
-
 OFFS, E1S, KBS, PHS, HSS, SHS, STS = OFF, kids(E1), kids(KB), [o for o in kids(PHN) if o not in kids(HS)] + [cord], kids(HS), kids(SH), kids(ST)
 ALLP = [o for o in sc.objects if o.type in ("MESH", "CURVE", "CURVES")]
 # shot: camera, target, lens; layers from far to near; hidden objects; live tubes; groups; numbered lamps
@@ -350,7 +379,7 @@ SHOTS = {
     "wide": dict(cam=(.10, -2.30, 1.40), at=(-.02, 3.0, 1.62), lens=33.5, layers=[("bg", None), ("fg", OFFS)], hide=HAND + STS, uv=[glass1, *far_glass], groups=("alarm", "cold", "crt")),
     "crt": dict(cam=(.03, -1.02, .955), at=(.06, .60, 1.135), lens=35.5, layers=[("bg", None), ("fg", E1S + desk)], hide=HAND + STS + OFFS + PHS + HSS + SHS, tube_at=((.06, .03), -5), uv=[glass1], groups=("alarm", "cold", "crt")),
     "shoulder": dict(cam=(.36, -1.24, 1.30), at=(-.085, -.45, 1.165), lens=56, layers=[("bg", None), ("fg", OFFS)], hide=HAND + STS, uv=far_glass, groups=("alarm", "cold")),
-    "hand": dict(cam=(-.30, -.46, 1.03), at=(.055, .10, .895), lens=51, layers=[("bg", None), ("fg", HAND)], hide=STS + OFFS, uv=[glass1, *far_glass], groups=("alarm", "cold", "crt")),
+    "hand": dict(cam=(-.30, -.46, 1.03), at=(.055, .10, .915), lens=49, layers=[("bg", None), ("fg", HAND)], hide=STS + OFFS, uv=[glass1, *far_glass], groups=("alarm", "cold", "crt")),
     "log": dict(cam=(.155, -.505, .985), at=(.094, -.205, .800), lens=60, layers=[("bg", None)], hide=HAND + OFFS, uv=[], groups=("alarm", "cold"), stamp=8),
     "relay": dict(cam=(-2.66, -.12, 1.30), at=(-3.09, .53, 1.19), lens=42, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[], groups=("alarm", "cold"), ids=True),
     "map": dict(cam=(-.03, -.63, 1.12), at=(.395, .00, .985), lens=51, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[glass1], groups=("alarm", "cold", "crt")),
