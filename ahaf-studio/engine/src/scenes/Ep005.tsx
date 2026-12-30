@@ -184,7 +184,7 @@ const Watcher: React.FC<{f: number; n: number}> = ({f, n}) => (
 );
 
 export const PtAlarm: React.FC<SceneProps> = (p) => {
-  const c1 = at(p, 1), one = inside(p, 1, 0.66), five = at(p, 2);
+  const c1 = at(p, 1), one = inside(p, 1, 0.42), five = at(p, 2);
   return (
     <Cuts dur={p.dur} shots={[
       [0, (f, n) => (
@@ -214,7 +214,7 @@ export const PtAlarm: React.FC<SceneProps> = (p) => {
 
 // ------------------------------------------------------------------ the man, the button he does not have, the phone he has
 export const PtMan: React.FC<SceneProps> = (p) => {
-  const name = inside(p, 0, 0.58), btn = at(p, 1), ph = at(p, 2);
+  const name = inside(p, 0, 0.45), btn = at(p, 1), ph = at(p, 2);
   return (
     <Cuts dur={p.dur} shots={[
       [0, (f, n) => <BakedRoom shot="wide" mode="3d" cold={1.15} alarm={0.62 * beat(f)} move={{zoom: 0.15 + 0.75 * (f / n), x: -0.42 + 0.34 * (f / n), y: 0.1}} />],
@@ -338,10 +338,10 @@ export const PtCheck: React.FC<SceneProps> = (p) => {
 // ------------------------------------------------------------------ the number that did not fit
 const COLS = 26, ROWS = 46, LIT = new Set([15 * COLS + 9, 19 * COLS + 15, 22 * COLS + 7, 25 * COLS + 17, 28 * COLS + 11]);
 export const PtDoubt: React.FC<SceneProps> = (p) => {
-  const c1 = at(p, 1), only = inside(p, 1, 0.62);
+  const c1 = at(p, 1), only = inside(p, 1, 0.55);
   return (
     <Cuts dur={p.dur} shots={[
-      [0, (f, n) => <Field y={42} glow="rgba(94,18,13,0.55)"><Key f={f} on={0} y={800} size={900 + f * 1.6} num>5</Key>
+      [0, (f, n) => <Field y={42} glow="rgba(94,18,13,0.55)"><Key f={f} on={0} y={800} size={900 + f * 1.6} num>5</Key><Key f={f} on={inside(p, 0, 0.62)} y={1290} size={190} color={C.gold}>فقط؟</Key>
         <AbsoluteFill style={{opacity: 0.10 * (n > 0 ? 1 : 0), background: 'repeating-linear-gradient(0deg, #000 0 4px, transparent 4px 12px)'}} /></Field>],
       // pull back: five lit silos among a field that stays dark (an idea, not a count)
       [c1 - 2, (f, n) => {
@@ -364,7 +364,7 @@ export const PtDoubt: React.FC<SceneProps> = (p) => {
         <AbsoluteFill>
           <BakedRoom shot="back" cold={0.8} alarm={0.95 * beat(f)} move={push(f, n, 1.10, 1.20, 0, 0, 0.35)} />
           <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,8,12,0) 50%, rgba(5,8,12,0.82) 70%)'}} />
-          <Key f={f} on={2} y={1290} size={170} color={C.gold}>خمسة فقط؟</Key>
+          <Key f={f} on={Math.round(n * 0.38)} y={1290} size={190} color={C.gold}>هكذا؟</Key>
         </AbsoluteFill>
       )],
     ]} />
