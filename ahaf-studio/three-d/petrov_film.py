@@ -411,7 +411,7 @@ print(f"tele paper {TLEN:.4f} m, his line is lamp {BLINE + 1}", flush=True)
 light("w_glow", "crt", (WX, 2.75, mZ), (WX, 0, 1.0), mW, mH, 9, GREEN)
 light("w_tube", "cold", (WX + .4, -1.4, 3.2), (WX, .6, .6), 1.25, .10, 20, COLD)
 light("w_red", "alarm", (WX - 2.6, -.4, 2.5), (WX, 1.0, 1.0), .22, .22, 16, RED)
-light("seat", "cold", (-.95, -1.45, 2.05), (.15, -.84, .70), .30, .20, 17.0, COLD)            # falls on his empty chair; his back hides it in the other shots
+light("seat", "cold", (-.95, -1.45, 2.05), (.15, -.84, .70), .30, .20, 17.0, COLD)            # falls on his empty chair; off in every other shot
 light("panel", "alarm", (0, PY - .06, PZ + PH / 2), (0, 0, 1.0), PW, PH, 205, RED)
 TUBES = ((-1.9, 4.3), (1.9, 4.3), (-1.7, .2), (1.9, 1.6), (1.1, -3.3))          # the last one stands behind the camera
 for x, y in TUBES:
@@ -537,7 +537,7 @@ def go(path, spp, dn):
 def power(g):
     for k_, ls in G.items():
         for l in ls:
-            l.hide_render = k_ != g
+            l.hide_render = k_ != g or (l.name.startswith("seat") and name != "chair")
     E = lambda m, s: setattr(m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"], "default_value", s)
     E(start_m, 7.0 if g == "alarm" else 0), E(maps_m, .55 if g == "cold" else 0), E(tube_m, 7 if g == "cold" else 0)
     for l in lamps:
