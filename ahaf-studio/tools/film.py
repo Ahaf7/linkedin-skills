@@ -120,7 +120,75 @@ def side_data(im, f, x, n=26, k=1.15, tick=5, v=.42):
         text(im, digits(1000 * i + s, 4) + " " + digits(77 * i + s // 2, 3), x, y, k, a)
 
 
-def tube_map(f, start=8, speed=1 / 96):
+def missile(im, x, y, ang, L, v=1.7, f=0):
+    """The display's own symbol for a missile, drawn by the beam: nose at (x, y), flying along ang (radians, picture axes)."""
+    c, s = math.cos(ang), math.sin(ang)
+    P = lambda q: np.round(np.array([[(x + (u - 1) * L * c - w * L * s) * 16, (y + (u - 1) * L * s + w * L * c) * 16] for u, w in q])).astype(np.int32).reshape(-1, 1, 2)
+    fill = lambda q, k: cv2.fillPoly(im, [P(q)], lv(k), cv2.LINE_AA, 4)
+    r = .105
+    fill([(-.05, -r), (.70, -r), (.80, -r * .86), (.90, -r * .52), (1, 0), (.90, r * .52), (.80, r * .86), (.70, r), (-.05, r)], v)
+    for q in (-1, 1):
+        fill([(.24, q * r), (-.02, q * .27), (-.12, q * .27), (-.05, q * r)], v)
+        fill([(.60, q * r), (.50, q * .19), (.44, q * .19), (.44, q * r)], v)
+    for a in (.68, .34):                                              # joints of the stages stay dark
+        cv2.polylines(im, [P([(a, -r), (a, r)])], False, lv(.12), max(2, int(L * .03)), cv2.LINE_AA, 4)
+    for w, k in ((-.055, .30), (0, .52), (.055, .36)):                # exhaust
+        k *= 1 + .35 * math.sin(f * 2.1 + w * 60)
+        cv2.polylines(im, [P([(-.12, w), (-.12 - k, w * .5)])], False, lv(v * .8), max(2, int(L * .035)), cv2.LINE_AA, 4)
+
+
+@lru_cache(1)
+def fan():
+    """Five tracks from one field, spread a little so that each symbol can be read; schematic, like the first."""
+    base, path = map_base()
+    d = np.gradient(path, axis=0)
+    nrm = np.stack([-d[:, 1], d[:, 0]], 1) / np.linalg.norm(d, axis=1)[:, None]
+    u = np.linspace(0, 1, len(path))[:, None]
+    return [path + nrm * k * np.sin(np.clip(u * 1.5, 0, 1) * np.pi / 2) for k in (0, 120, -120, 235, -235)]
+
+
+FIVE_T = (-60, 4, 10, 16, 22)                                       # when each launch is reported (frames of the shot)
+
+
+def tube_five(f, ghost=False):
+    im = np.ascontiguousarray((map_base()[0] * .62 * Q).astype(np.uint8))
+    for n, (path, t0) in enumerate(zip(fan(), FIVE_T)):
+        g = f - t0
+        if g < 0:
+            continue
+        i = int(min(.60, .60 if n == 0 else (.50, .50, .38, .38)[n - 1] * ramp(g, -3, 13)) * (len(path) - 1)) + (f // 5 if n == 0 else 0)
+        i = max(3, i)
+        q = np.round(path[:i + 1] * 16).astype(np.int32)
+        cv2.polylines(im, [q.reshape(-1, 1, 2)], False, lv(.8), 3, cv2.LINE_AA, 4)
+        for m in range(0, i - 6, 6):
+            cv2.circle(im, tuple(int(v) for v in q[m]), 4 * 16, lv(1.2), -1, cv2.LINE_AA, 4)
+        e, d = path[i], path[i] - path[i - 3]
+        if not ghost:                                                # the afterglow keeps the track, not the symbol, or its shape would smear
+            missile(im, e[0], e[1], math.atan2(d[1], d[0]), 104, 1.8 + 1.6 * math.exp(-g / 3), f)
+    side_data(im, f, PX[0] - 190)
+    text(im, "26 09 83", 60, 74, 2.0, .7, 2)
+    return im.astype(np.float32) / Q
+
+
+def tube_ask(f, off=46):
+    """The question: the alert still stands on the tube. Then the set is switched off: the picture falls to a line, then to a point."""
+    if f < off:
+        return tube_alert(f + 70)
+    w, h = PX
+    g, im = f - off, np.zeros((h, w), np.float32)
+    a, b = max(.006, .55 ** (g * 1.6)), 1.0 if g < 3 else max(.012, .50 ** (g - 2))
+    n, m = max(6, int(h * a)), max(16, int(w * b))
+    p = cv2.resize(tube_alert(off + 70), (m, n), interpolation=cv2.INTER_AREA)
+    p = p * min(14, .35 / a) + (2.5 if g > 1 else .3)
+    im[h // 2 - n // 2:h // 2 - n // 2 + n, w // 2 - m // 2:w // 2 - m // 2 + m] = np.minimum(p, 9)
+    if b < .05:
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        q = np.hypot(xx - w / 2, yy - h / 2)
+        im += 8 * np.exp(-(q / 13) ** 2) + .8 * np.exp(-(q / 60) ** 2)
+    return im
+
+
+def tube_map(f, start=8, speed=1 / 96, ghost=False):
     """The operations picture: grid, coast lines, a flash at the site, then the track creeps out in radar steps."""
     base, path = map_base()
     im = np.ascontiguousarray((base * .80 * Q).astype(np.uint8))
@@ -132,23 +200,26 @@ def tube_map(f, start=8, speed=1 / 96):
         cv2.circle(im, (int(p[0] * 16), int(p[1] * 16)), 6 * 16, lv(fl), -1, cv2.LINE_AA, 4)
         for q in range(1, 3):
             cv2.circle(im, (int(p[0]), int(p[1])), int(16 + g * 2.6 * q % 60), lv(.45 * math.exp(-g / 26)), 1, cv2.LINE_AA)
-        st = max(0, g - 8) // 5 * 5                                # one radar step every 5 frames
+        st = max(0, g - 8)                                         # the symbol glides, a dot stays behind every 5 frames
         n = int(min(.66, st * speed) * (len(path) - 1))
-        if n > 1:
+        if n > 1 and ghost:
+            cv2.polylines(im, [np.round(path[:n + 1] * 16).astype(np.int32).reshape(-1, 1, 2)], False, lv(.95), 3, cv2.LINE_AA, 4)
+        elif n > 1:
             q = np.round(path[:n + 1] * 16).astype(np.int32)
             cv2.polylines(im, [q.reshape(-1, 1, 2)], False, lv(.95), 3, cv2.LINE_AA, 4)
             for m in range(0, n + 1, 5):
                 cv2.circle(im, tuple(int(v) for v in q[m]), 5 * 16, lv(1.5), -1, cv2.LINE_AA, 4)
             e = path[n]
             fr = (g - 8) % 5
-            cv2.circle(im, (int(e[0] * 16), int(e[1] * 16)), int((9 + 6 * math.exp(-fr / 2)) * 16), lv(2.6), -1, cv2.LINE_AA, 4)
-            b = 26
+            d = path[n] - path[max(0, n - 3)]
+            missile(im, e[0], e[1], math.atan2(d[1], d[0]), 100, 1.8 + 1.0 * math.exp(-fr / 1.5), f)
+            e, b = e - d / (np.linalg.norm(d) + 1e-6) * 50, 72
             for sx in (-1, 1):
                 for sy in (-1, 1):
                     cv2.line(im, (int(e[0] + sx * b), int(e[1] + sy * b)), (int(e[0] + sx * b), int(e[1] + sy * (b - 10))), lv(1.1), 2, cv2.LINE_AA)
                     cv2.line(im, (int(e[0] + sx * b), int(e[1] + sy * b)), (int(e[0] + sx * (b - 10)), int(e[1] + sy * b)), lv(1.1), 2, cv2.LINE_AA)
-            text(im, digits(st + 5, 5), e[0] + 36, e[1] - 12, 1.7, 1.1, 2)
-            text(im, digits(st + 9, 4), e[0] + 36, e[1] + 16, 1.7, .8, 2)
+            text(im, digits(st // 5 + 5, 5), e[0] + 84, e[1] - 12, 1.7, 1.1, 2)
+            text(im, digits(st // 5 + 9, 4), e[0] + 84, e[1] + 16, 1.7, .8, 2)
     side_data(im, f, w - 190)
     text(im, "26 09 83", 60, 74, 2.0, .7, 2)
     im = im.astype(np.float32) / Q
@@ -196,7 +267,12 @@ def tube_alert(f):
         s = "  ".join(digits(31 * i + q + (f // 9 if i > 12 else 0), c) for q, c in enumerate((2, 6, 4, 5, 3, 5)))
         if 8 <= i <= 12:
             continue
+        if i < 8:                                                     # the first lines leave room for the symbol of what is reported
+            text(im, s[:9], 110, 90 + i * 45, 3.3, 1.3 if new else .50, 2)
+            text(im, s[-9:], 990, 90 + i * 45, 3.3, 1.3 if new else .50, 2)
+            continue
         text(im, s, 110, 90 + i * 45, 3.3, 1.3 if new else .50, 2)
+    missile(im, 700, 62 + 26 * math.exp(-f / 14), -math.pi / 2, 208, 1.7 if f % 26 < 18 else .8, f)
     on = 1.7 if (f % 26) < 18 else .35
     cv2.rectangle(im, (300, 430), (1100, 640), lv(.5 * on), 4, cv2.LINE_AA)
     im = im.astype(np.float32) / Q
@@ -214,7 +290,7 @@ def phosphor(fn, f, lines=300, persist=3):
     im = fn(f)
     for p in range(1, persist + 1):
         if f - p >= 0:
-            im = np.maximum(im, fn(f - p) * .52 ** p)
+            im = np.maximum(im, (fn(f - p, ghost=True) if fn in (tube_map, tube_five) else fn(f - p)) * .52 ** p)
     h, w = im.shape
     im = cv2.GaussianBlur(im, (0, 0), 1.3) * 1.15 + .30 * cv2.GaussianBlur(im, (0, 0), 9) + .10 * cv2.resize(cv2.GaussianBlur(cv2.resize(im, (w // 8, h // 8), interpolation=cv2.INTER_AREA), (0, 0), 8), (w, h))
     y = np.arange(h, dtype=np.float32)
@@ -297,6 +373,11 @@ def compose(sh, f, look):
     X, Y = np.meshgrid(np.arange(ow, dtype=np.float32) + (sw - ow) / 2, np.arange(oh, dtype=np.float32) + (sht - oh) / 2)
     zoom = look.get("zoom", 1.0)
     X, Y = (X - sw / 2) / zoom, (Y - sht / 2) / zoom
+    if look.get("aim"):                                               # bring the middle of the tube to the middle of the picture
+        m = next(sh.get(f"{l}_uv") for l in ("fg", "bg") if sh.get(f"{l}_uv") is not None)
+        m = (m[..., 2] > .5) & (np.abs(m[..., 0] - .5) < .02) & (np.abs(m[..., 1] - .5) < .02)
+        ys, xs = np.nonzero(m)
+        X, Y = X + look["aim"] * (xs.mean() - sw / 2), Y + look["aim"] * (ys.mean() - sht / 2)
     roll = look.get("roll", 0.0)
     if roll:
         c, s = math.cos(roll), math.sin(roll)
@@ -409,7 +490,7 @@ def strike(f, t0):
 
 
 breathe = lambda f: math.sin(2 * math.pi * f / 118)
-CUTS = [("wide", 0, 57), ("crt", 57, 108), ("shoulder", 108, 139), ("hand", 139, 167), ("log", 167, 203), ("relay", 203, 234), ("map", 234, 272), ("macro", 272, 310), ("end", 1000, 1179)]                         # the end card has its own clock
+CUTS = [("wide", 0, 57), ("crt", 57, 108), ("shoulder", 108, 139), ("hand", 139, 167), ("log", 167, 203), ("relay", 203, 234), ("map", 234, 272), ("macro", 272, 308), ("five", 308, 344), ("ask", 936, 1000), ("end", 1000, 1179)]                         # the end card has its own clock
 
 
 def look_wide(f, F):
@@ -419,7 +500,7 @@ def look_wide(f, F):
 
 
 def look_crt(f, F):
-    pull = ramp(f, 24, 36)
+    pull = ramp(f, 34, 45)
     return dict(gain=dict(alarm=.60 * strike(F, -99), cold=.80, crt=1.0), zref=1.1, move=(-.007 + .014 * f / 51, .002, .02 + .10 * f / 51), focus=.86 + 5.4 * pull, ap=17,
                 tube=phosphor(tube_alert, f), tube_k=1.0), 1.9
 
@@ -438,7 +519,7 @@ def look_log(f, F):
     n = 8
     tag = f"_f{f}" if f < n else ""
     p = .62 + .38 * math.sin(2 * math.pi * F / 40)
-    return dict(gain=dict(alarm=.95 * p, cold=1.0), move=(-.005 + .010 * f / 36, .003 * f / 36, .004 + .035 * f / 36), focus=.335, ap=7, tag=tag), 1.7
+    return dict(gain=dict(alarm=.95 * p, cold=1.0), move=(-.005 + .003 * f / 36, .003 * f / 36, .004 + .035 * f / 36), focus=.335, ap=7, tag=tag), 1.7
 
 
 RELAY_T = [2, 7, 11, 14, 19, 22, 26]                                 # frames at which the call moves one cabinet row on (relay clicks)
@@ -464,7 +545,19 @@ def look_map(f, F):
 def look_macro(f, F):
     g = f + 38
     return dict(gain=dict(alarm=1.0 * (.8 + .2 * math.sin(2 * math.pi * F / 40)), cold=.60, crt=.7), move=(.003 - .006 * f / 38, -.008 + .018 * f / 38, .0 + .030 * f / 38), focus=.36, ap=7,
-                tube=phosphor(tube_map, g, persist=5), tube_k=1.0), 1.45
+                tube=phosphor(tube_map, g), tube_k=1.0), 1.45
+
+
+def look_five(f, F):
+    return dict(gain=dict(alarm=1.0 * (.8 + .2 * math.sin(2 * math.pi * F / 40)), cold=1.2, crt=.8), move=(.004 - .008 * f / 36, .0, .05 + .07 * f / 36), focus=.66, ap=11,
+                tube=phosphor(tube_five, f), tube_k=1.15), 1.45
+
+
+def look_ask(f, F):
+    """«Would you believe the screen?»: closer and closer to it, then it is switched off and only a point of light is left."""
+    k = 1 - ramp(f, 45, 52)
+    z = 1.12 + .30 * smooth(f / 63) + .75 * ramp(f, 44, 63)
+    return dict(gain=dict(alarm=.34 * k, cold=.55 * k + .02, crt=.8 * k), move=(0, 0, 0), zoom=z, aim=ramp(f, -30, 54), focus=.86, ap=17, tube=phosphor(tube_ask, f, persist=2), tube_k=1.0), 1.9
 
 
 def look_end(f, F):
@@ -473,7 +566,7 @@ def look_end(f, F):
     return dict(gain=dict(alarm=0, cold=.40 * d, crt=.30 * d), move=(.0, .0, .24 - .20 * f / 179), focus=.62, ap=17, tube=phosphor(tube_limb, f + 20), tube_k=.28 * d), 1.7
 
 
-LOOK = dict(end=look_end, wide=look_wide, crt=look_crt, shoulder=look_shoulder, hand=look_hand, log=look_log, relay=look_relay, map=look_map, macro=look_macro)
+LOOK = dict(five=look_five, ask=look_ask, end=look_end, wide=look_wide, crt=look_crt, shoulder=look_shoulder, hand=look_hand, log=look_log, relay=look_relay, map=look_map, macro=look_macro)
 _S = {}
 
 
@@ -482,7 +575,7 @@ def frame(args):
     n, a, b = next(c for c in CUTS if c[1] <= F < c[2])
     if n not in _S:
         _S.clear()
-        _S[n] = Shot(Path(plates) / {"end": "wide"}.get(n, n), s)
+        _S[n] = Shot(Path(plates) / {"end": "wide", "ask": "crt", "five": "map"}.get(n, n), s)
     look, expo = LOOK[n](F - a, F)
     r = np.random.default_rng(F)                                      # gate weave: well under a pixel
     look["roll"] = look.get("roll", 0) + .0004 * math.sin(F * .31)

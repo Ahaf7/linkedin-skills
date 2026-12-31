@@ -1,14 +1,39 @@
 // EP.005, second picture (founder, 2026-12-30): the film itself is made in three-d/petrov_film.py + tools/film.py. Here only
-// what belongs to NFQ lies over it: one key word where the shot needs it, and the end card with the original channel image.
+// what belongs to NFQ lies over it: the spoken text, the Arabic of what the Soviet screens say, and the way into the channel image.
 import React from 'react';
-import {AbsoluteFill, Audio, Img, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Easing, Img, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
 import {C, FONT, NUM2, TITLE2} from '../theme';
 import {easeOut, tw} from '../lib/anim';
 
 export type Word = {t: string; from: number; to: number; y: number; size: number; num?: boolean; gold?: boolean};
-export type FilmProps = {video: string; audio?: string; frames: number; words: Word[]};
+/** One spoken phrase. A word between asterisks is the one that carries the meaning: pale gold. */
+export type Line = {t: string; from: number; to: number; end: number; size?: number};
+export type FilmProps = {video: string; audio?: string; frames: number; words: Word[]; lines: Line[]};
 
-export const PetrovFilm: React.FC<FilmProps> = ({video, audio, words}) => {
+const SAY_Y = 318;
+/** What is being said, word by word, in one fixed place at the top: clear of the subject and of the apps' own buttons. */
+const Spoken: React.FC<{lines: Line[]}> = ({lines}) => {
+  const f = useCurrentFrame();
+  const l = lines.find((x) => f >= x.from && f < x.end);
+  if (!l) return null;
+  const w = l.t.split(' '), len = w.map((x) => x.replace(/[*،.؟:]/g, '').length + 1), sum = len.reduce((a, b) => a + b, 0);
+  let at = 0;
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{opacity: tw(f, [l.from, l.from + 5], [0, 1]), background: `radial-gradient(75% 11% at 50% ${(SAY_Y / 19.2).toFixed(1)}%, rgba(3,5,8,.72) 0%, rgba(3,5,8,.42) 55%, rgba(3,5,8,0) 100%)`}} />
+      <div style={{...NUM2, position: 'absolute', left: 540, top: SAY_Y, translate: '-50% -50%', width: 940, textAlign: 'center', direction: 'rtl', fontSize: l.size ?? 92, lineHeight: 1.3}}>
+        {w.map((x, i) => {
+          const t0 = l.from + (at / sum) * (l.to - l.from) - 1;
+          at += len[i];
+          const key = x.includes('*');
+          return <span key={i} style={{color: key ? C.gold : C.ivory, opacity: tw(f, [t0, t0 + 4], [0, 1], easeOut)}}>{x.replace(/[*]/g, '')}{i < w.length - 1 ? ' ' : ''}</span>;
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const PetrovFilm: React.FC<FilmProps> = ({video, audio, words, lines}) => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{background: '#000'}}>
@@ -20,25 +45,32 @@ export const PetrovFilm: React.FC<FilmProps> = ({video, audio, words}) => {
             color: w.gold ? C.gold : C.ivory, opacity: tw(f, [w.from, w.from + 5], [0, 1], easeOut)}}>{w.t}</div>
         </React.Fragment>
       ))}
+      <Spoken lines={lines} />
       {audio && <Audio src={staticFile(audio)} />}
     </AbsoluteFill>
   );
 };
 
-export type EndProps = {video: string; audio?: string; logo: string | null; cues: number[]; frames: number};
+export type EndProps = {video: string; audio?: string; logo: string | null; cues: number[]; frames: number; lead: number; lines: Line[]};
 const LINES = ['لكلِّ قصةٍ رواية،', 'وهنا ستجدُ رواياتٍ', 'شكَّلتْ عالمنا الحالي.'];
 const D = 860;
 // the channel image is shown as it is: its bronze ring (centre 622, 616.5, radius 621 of 1254 px) is the edge of the circle
 const RING = {x: 622, y: 616.5, r: 621, size: 1254}, KS = D / (2 * RING.r);
 
-export const PetrovEnd: React.FC<EndProps> = ({video, audio, logo, cues, frames}) => {
-  const f = useCurrentFrame();
+// The way into the identity: the screen is switched off, its last point of light becomes the light at the end of the tunnel in the
+// channel image, and the camera backs out of that tunnel until the whole image stands there. Only size and place change, never a pixel's colour.
+const LIGHT = {x: 705, y: 662}, FIN = {x: 540 - D / 2 + (LIGHT.x - RING.x + RING.r) * KS, y: 150 + (LIGHT.y - RING.y + RING.r) * KS};
+
+export const PetrovEnd: React.FC<EndProps> = ({video, audio, logo, cues, frames, lead, lines}) => {
+  const f = useCurrentFrame() - lead;
+  const u = tw(f, [-10, 17], [0, 1], Easing.bezier(0.45, 0, 0.12, 1)), k = Math.exp(Math.log(10) * (1 - u));
+  const px = 540 + (FIN.x - 540) * u, py = 960 + (FIN.y - 960) * u;
   const follow = cues[2] + 26;
   return (
-    <AbsoluteFill style={{background: '#000', opacity: tw(f, [frames - 8, frames - 1], [1, 0])}}>
+    <AbsoluteFill style={{background: '#000', opacity: tw(f + lead, [frames - 8, frames - 1], [1, 0])}}>
       <OffthreadVideo src={staticFile(video)} muted />
-      <div style={{position: 'absolute', left: 540 - D / 2, top: 150, width: D, height: D, borderRadius: '50%', overflow: 'hidden', background: '#000', boxShadow: '0 30px 90px rgba(0,0,0,.75)',
-        opacity: tw(f, [0, 7], [0, 1], easeOut)}}>
+      <div style={{position: 'absolute', left: 540 - D / 2, top: 150, transformOrigin: `${FIN.x - 540 + D / 2}px ${FIN.y - 150}px`, transform: `translate(${px - FIN.x}px, ${py - FIN.y}px) scale(${k})`, width: D, height: D, borderRadius: '50%', overflow: 'hidden', background: '#000', boxShadow: '0 30px 90px rgba(0,0,0,.75)',
+        opacity: tw(f, [-10, -3], [0, 1])}}>
         {logo
           ? <Img src={staticFile(logo)} style={{position: 'absolute', width: RING.size * KS, height: RING.size * KS, left: (RING.r - RING.x) * KS, top: (RING.r - RING.y) * KS}} />
           : <div style={{width: '100%', height: '100%', boxSizing: 'border-box', borderRadius: '50%', border: '5px dashed rgba(238,228,206,.55)', background: 'rgba(5,8,12,.72)', display: 'flex', alignItems: 'center',
@@ -52,6 +84,7 @@ export const PetrovEnd: React.FC<EndProps> = ({video, audio, logo, cues, frames}
       <div style={{...TITLE2, position: 'absolute', top: 1396, width: '100%', textAlign: 'center', direction: 'rtl', fontSize: 58, color: C.ivory, opacity: tw(f, [follow, follow + 9], [0, 1], easeOut)}}>
         تابع نَفَقْ <span style={{direction: 'ltr', unicodeBidi: 'isolate', fontFamily: FONT.latin, fontWeight: 600, color: C.gold}}>@nfqdoc</span>
       </div>
+      <Spoken lines={lines} />
       {audio && <Audio src={staticFile(audio)} />}
     </AbsoluteFill>
   );

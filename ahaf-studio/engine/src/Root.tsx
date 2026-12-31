@@ -51,10 +51,10 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="CandleMix2" component={CandleMix2} durationInFrames={132} fps={24} width={1920} height={1080}
       defaultProps={{fps: 24, frames: 132, texts: [], events: {ignite: 14, settled: 44}} as CandleProps}
       calculateMetadata={({props}) => ({durationInFrames: props.frames, fps: props.fps})} />
-    <Composition id="PetrovFilm" component={PetrovFilm} durationInFrames={310} fps={30} width={1080} height={1920}
-      defaultProps={{video: 'projects/petrov/film/open.mp4', frames: 310, words: []} as FilmProps} calculateMetadata={({props}) => ({durationInFrames: props.frames})} />
-    <Composition id="PetrovEnd" component={PetrovEnd} durationInFrames={179} fps={30} width={1080} height={1920}
-      defaultProps={{video: 'projects/petrov/film/end.mp4', logo: null, cues: [2, 55, 111], frames: 179} as EndProps} calculateMetadata={({props}) => ({durationInFrames: props.frames})} />
+    <Composition id="PetrovFilm" component={PetrovFilm} durationInFrames={344} fps={30} width={1080} height={1920}
+      defaultProps={{video: 'projects/petrov/film/open.mp4', frames: 344, words: [], lines: []} as FilmProps} calculateMetadata={({props}) => ({durationInFrames: props.frames})} />
+    <Composition id="PetrovEnd" component={PetrovEnd} durationInFrames={243} fps={30} width={1080} height={1920}
+      defaultProps={{video: 'projects/petrov/film/end.mp4', logo: null, cues: [2, 55, 111], frames: 243, lead: 64, lines: []} as EndProps} calculateMetadata={({props}) => ({durationInFrames: props.frames})} />
     <Still id="Cover" component={Cover} width={1080} height={1920} defaultProps={{slug: 'container-box'}} />
     <Still id="Sheet" component={Sheet} width={1080} height={1920} defaultProps={{page: 0}} />
   </>

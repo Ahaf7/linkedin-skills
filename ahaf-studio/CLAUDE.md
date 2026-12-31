@@ -72,6 +72,9 @@ efficiency always. Every scene earns its place; every extra cost must buy someth
   1 s after the subtitle line they sit with, smaller than it. **Drawn colours are muted** (`mute()` in `theme.ts` and
   in `three-d/nfq3d/materials.py`); 3D sand one step darker and warmer, to sit with the 2D maps. **First 3 s:** the hook
   as text (a question, no unsourced claim) and a sound from frame 0.
+- **Reels, founder 2026-12-31 (EP.005):** a missile is shown by a clear missile symbol, but drawn by the period screen itself (glow, scan
+  lines, glass), never pasted over the picture; all spoken words are written on screen in sync (`Spoken`), key word pale gold; each spoken
+  idea has an audible matching sound under the voice; the story leads into the identity through a designed transition, never a plain cut.
 - **No icons, stickers or floating symbols; every idea is a real thing in the scene** (founder, second EP.005 review, 2026-12-30:
   «كل معنى يظهر كشيء حقيقي داخل العالم، لا كرمز فوقه»; replaces the icon rule of the same day). A picture change about every 2 s
   comes from framing, focus, light or new information inside the shot. Text is one NFQ key word over the film, never the film itself.

@@ -2,7 +2,7 @@
 """EP.005: the sound of the room, not a library of effects. petrov_sound.py <previews dir> <voice.wav> <out.wav> [--to frame]
 
 Every sound has a cause in the picture and its own distance: near sounds are dry and full, far ones lose their top and gain the hall.
-One siren only, through a wall, gone before he says no. No music, no riser, no whoosh. All recordings CC0 (see the episode's assets.md)."""
+One siren only, through a wall, gone before he says no. Missiles are heard as a real launch far away. No music, no riser. All recordings CC0 (see the episode's assets.md)."""
 import argparse
 import re
 import subprocess
@@ -14,7 +14,7 @@ from scipy.signal import butter, fftconvolve, resample_poly, sosfiltfilt
 
 SR, FPS = 48000, 30
 ap = argparse.ArgumentParser()
-ap.add_argument("src"), ap.add_argument("voice"), ap.add_argument("out"), ap.add_argument("--to", type=int, default=310), ap.add_argument("--gain", type=float), ap.add_argument("--end", type=int, help="end card: first frame of the slogan scene; the quiet room only")
+ap.add_argument("src"), ap.add_argument("voice"), ap.add_argument("out"), ap.add_argument("--to", type=int, default=344), ap.add_argument("--gain", type=float), ap.add_argument("--end", type=int, help="end card: first frame of the slogan scene; the quiet room only")
 a = ap.parse_args()
 N = int(a.to / FPS * SR)
 at = lambda f: int(round(f / FPS * SR))
@@ -74,6 +74,19 @@ def put(x, f, gain, far=0.0, pan=0.0):
     mix[i:i + len(y)] += y
 
 
+def bed(n, t0, dur, lo, hi, d):
+    """A stretch of a long recording at a given level, padded to the length of the mix."""
+    x = level(flt(load(n, t0, dur), lo, hi), d)[:N]
+    return np.pad(x, ((0, N - len(x)), (0, 0)))
+
+
+def shift(x, f):
+    y = np.zeros_like(x)
+    i = at(f)
+    y[i:] = x[:len(x) - i]
+    return y
+
+
 def curve(points):
     """Level over time from (frame, dB) points."""
     f, d = zip(*points)
@@ -97,20 +110,32 @@ loop = np.concatenate([racks[:-SR * 2], racks[-SR * 2:] * k[::-1] + racks[:SR * 
 racks = level(flt(loop, 60, 2600), -46)
 hum = level(flt(np.tile(load("hum50"), (4, 1))[:N], 40, 900), -50)
 if a.end:
-    mix[:N] += (air + tubes * .7) * curve([(0, -1), (60, -3), (N / SR * FPS, -5)])
+    # the question over a humming set; it is switched off (45), one breath of nothing, then the long air of a tunnel and a man walking in it
+    E = N / SR * FPS
+    mix[:N] += (air + tubes * .7) * curve([(0, 5), (44, 5), (47, -8), (60, -8), (90, -2), (E, -4)])
+    mix[:N] += hum * curve([(0, 10), (30, 14), (44, 15), (46, -40), (E, -60)])
+    tick = load("clock", 1.15, .30)
+    for f, g in ((-1, -17), (14, -18), (29, -16)):
+        put(tick, f, g, .25, .2)
+    put(load("n881762"), 45, -9, .05)
+    tun = np.stack([fftconvolve(flt(load("room2", 2, N / SR + 1), 70, 1100)[:, c], FAR[:, c])[SR // 2:SR // 2 + N] for c in (0, 1)], 1).astype(np.float32)
+    mix[:N] += level(tun, -31) * curve([(0, -60), (50, -60), (64, 2), (90, -3), (E - 20, -4), (E, -14)]) * (1 - .4 * duck)
+    st = load("steps")
+    for n, (t0, f) in enumerate(((3.40, 57), (3.95, 73), (3.40, 89), (3.95, 105), (3.40, 121), (3.95, 137))):
+        put(flt(st[int(t0 * SR):int((t0 + .42) * SR)], 90, 4200), f, -13 - 2.2 * n, .55 + .07 * n)
 else:
-    mix[:N] += air * curve([(0, 0), (103, 0), (120, -7), (164, -9), (167, -2), (200, -1), (310, -2)])
-    mix[:N] += tubes * curve([(0, 0), (56, 0), (57, -3), (107, -3), (120, -9), (164, -10), (167, 2), (202, 2), (203, -3), (310, -5)])
-    mix[:N] += racks * curve([(0, -4), (56, -4), (57, 0), (107, 0), (120, -10), (164, -12), (167, -7), (200, -6), (203, 8), (233, 8), (234, 1), (310, 2)])
-    mix[:N] += hum * curve([(0, -9), (56, -9), (57, 4), (107, 3), (116, -14), (166, -14), (203, 1), (234, 4), (271, 5), (272, 9), (310, 9)])
+    mix[:N] += air * curve([(0, 0), (103, 0), (120, -7), (164, -9), (167, -2), (200, -1), (344, -2)])
+    mix[:N] += tubes * curve([(0, 0), (56, 0), (57, -3), (107, -3), (120, -9), (164, -10), (167, 2), (202, 2), (203, -3), (344, -5)])
+    mix[:N] += racks * curve([(0, -4), (56, -4), (57, 0), (107, 0), (120, -10), (164, -12), (167, -7), (200, -6), (203, 8), (233, 8), (234, 1), (344, 2)])
+    mix[:N] += hum * curve([(0, -9), (56, -9), (57, 4), (107, 3), (116, -14), (166, -14), (203, 1), (234, 4), (271, 5), (272, 9), (344, 9)])
 
     # ------------------------------------------------------------------ one siren, beyond the wall; the duty room hears its low part only
     s = flt(load("siren", 8.0, 6), 170, 620, 3)
     s = np.stack([fftconvolve(s[:, c % s.shape[1]], FAR[:, c])[SR // 2:SR // 2 + N] for c in (0, 1)], 1)
     s = np.pad(s, ((0, max(0, N - len(s))), (0, 0)))
-    s = level(s[:at(110)], -24)
+    s = level(s[:at(110)], -21.5)
     s = np.pad(s, ((0, N - len(s)), (0, 0))).astype(np.float32)
-    mix[:N] += s * curve([(0, -9), (7, 0), (57, -1), (58, -5), (100, -6), (108, -14), (117, -60), (310, -90)]) * (1 - .62 * duck)
+    mix[:N] += s * curve([(0, -9), (7, 0), (57, -1), (58, -5), (100, -6), (108, -14), (117, -60), (310, -90)]) * (1 - .55 * duck)
 
     # ------------------------------------------------------------------ causes in the picture
     c = load("contact")
@@ -125,18 +150,33 @@ else:
     rel = load("relay")
     rel1, rel2 = rel[:int(.12 * SR)], rel[int(.14 * SR):]
 
-    for f, g, h in ((9, -17, 3), (12, -21, 7), (14, -24, 5)):          # the panel's lamps catch: its contactor, at the far end
-        put(hits[h % len(hits)], f, g, .85, .1)
+    for f, g, h in ((9, -8, 3), (12, -13, 7), (14, -16, 5)):          # the panel's lamps catch: its contactor, at the far end
+        put(hits[h % len(hits)], f, g, .55, .1)
+    tele = flt(load("teletype", 1.5, 2.2), 250, 5200)                  # «a missile attack»: the printer in the room starts to write it down
+    put(tele[:at(44)] * np.r_[np.linspace(0, 1, 900), np.ones(at(44) - 900 - at(5)), np.linspace(1, 0, at(5))][:, None], 58, -22, .30, .45)
+    roar = flt(load("launch", 0, 4.6), 38, 1300)                      # the launches themselves, a continent away: weight, not noise
+    roar = np.stack([fftconvolve(roar[:, c], FAR[:, c]) for c in (0, 1)], 1).astype(np.float32)
+    roar = np.pad(roar, ((0, max(0, N - len(roar))), (0, 0)))[:N]
+    r1, r2 = level(roar, -29), level(flt(roar, None, 420), -30)
+    mix[:N] += shift(r2, 57) * curve([(0, -60), (57, -60), (66, 0), (98, -1), (108, -12), (117, -60), (344, -60)]) * (1 - .35 * duck)
+    mix[:N] += shift(r1, 241) * curve([(0, -60), (241, -60), (246, 1), (271, -2), (272, 3), (306, 1), (308, 0), (344, 3)]) * (1 - .45 * duck)
+    tick = load("clock", 1.15, .30)                                   # nobody speaks: the wall clock does
+    for f, g in ((112, -21), (127, -17), (161, -15)):
+        put(tick, f, g, .30, .25)
     for n, f in enumerate((60, 66, 71, 79, 84, 92, 97)):              # lines of figures arrive on the display in front of us
-        put(flt(rel1 if n % 2 else rel2, 500, 5200), f, -33 - 4 * rng.random(), .15, .1)
-    put(load("stamp", .44, .75), 166.2, -13, .05, -.05)               # we hear the stamp a frame before we see it
+        put(flt(rel1 if n % 2 else rel2, 500, 5200), f, -24 - 4 * rng.random(), .15, .1)
+    put(load("stamp", .44, .75), 166.2, -6.5, .05, -.05)               # we hear the stamp a frame before we see it
     click = [203 + t for t in (-1.2, 2, 7, 11, 14, 19, 22, 26)]
     for n, f in enumerate(click):                                     # the call runs through the cabinet, relay by relay, away from us
-        put(hits[(n * 3 + 1) % len(hits)], f, -17 - 1.4 * n - 2 * rng.random(), .08 + .06 * n, -.25 + .07 * n)
-    put(flt(hits[9 % len(hits)], None, 1500), 242, -22, .3)           # the flash
-    for n, f in enumerate(range(250, 310, 5)):                        # one tick for every step of the track; nearer after the cut
+        put(hits[(n * 3 + 1) % len(hits)], f, -10 - 1.2 * n - 2 * rng.random(), .08 + .06 * n, -.25 + .07 * n)
+    put(flt(hits[9 % len(hits)], None, 2200), 241.5, -11, .25)           # the flash
+    for n, f in enumerate(range(250, 308, 5)):                        # one tick for every step of the track; nearer after the cut
         x = (rel1, rel2, hits[(n + 2) % len(hits)])[n % 3]
-        put(flt(x, 700, 6000 if f >= 272 else 3800), f, (-27 if f >= 272 else -32) - 3 * rng.random(), .10 if f >= 272 else .35, .06 * (-1) ** n)
+        put(flt(x, 700, 6000 if f >= 272 else 3800), f, (-19 if f >= 272 else -23) - 3 * rng.random(), .10 if f >= 272 else .35, .06 * (-1) ** n)
+
+    for n, f in enumerate((308, 312, 318, 324, 330)):                 # «then five»: every new launch closes its own relay, each a little nearer
+        put(hits[(n * 2 + 3) % len(hits)], f, -13 + 1.1 * n, .30 - .05 * n, (-.3, .25, -.2, .35, 0)[n])
+        put(flt(load("launch", .05, .7), 40, 700) * np.exp(-np.arange(int(.7 * SR)) / SR / .22)[:, None], f, -17 + .8 * n, .35)
 
 # ------------------------------------------------------------------ together
 fx = mix[:N]
@@ -163,5 +203,5 @@ sf.write(str(Path(a.out).with_name("room_only.wav")), (fx * edge).astype(np.floa
 seg = lambda x, p, q: 20 * np.log10(rms(x[at(p):at(q)]))
 print(f"voice gain {20 * np.log10(g):.2f} dB")
 print(f"loudness {lufs(out):.1f} LUFS, peak {20 * np.log10(np.abs(resample_poly(out, 4, 1, axis=0)).max()):.1f} dBTP")
-for n, p, q in () if a.end else (("siren alone", 2, 15), ("first line", 16, 103), ("'he said'", 111, 135), ("'no'", 140, 158), ("after no", 159, 166), ("stamp", 166, 172), ("relays", 203, 233), ("map", 236, 270), ("track", 272, 302)):
+for n, p, q in () if a.end else (("siren alone", 2, 15), ("first line", 16, 103), ("'he said'", 111, 135), ("'no'", 140, 158), ("after no", 159, 166), ("stamp", 166, 172), ("relays", 203, 233), ("map", 236, 270), ("track", 272, 302), ("five", 308, 340)):
     print(f"  {n:12s} voice {seg(v * g, p, q):6.1f}  room {seg(fx, p, q):6.1f} dB")
