@@ -165,6 +165,10 @@ OX, OY, OZ = -.16, -.62, -.315
 off_e = K.group("E_officer", OFF, (OX, OY, OZ))
 
 
+def kids(e):
+    return [o for o in e.children_recursive if o.type != "EMPTY"]
+
+
 def crew(x, y, rz):
     e = K.link(bpy.data.objects.new("E_crew", None))
     for o in OFF:
@@ -175,6 +179,9 @@ def crew(x, y, rz):
         sc.collection.objects.link(c)
         CREW.append(c)
     e.location, e.rotation_euler = (x, y, OZ), (0, 0, rz)
+    s = K.model(MD, "metal_stool_01", (x, y - .02, 0), rz + .4)       # something to sit on: its top at the height of the seat
+    bpy.context.view_layer.update()
+    s.scale = (1.1, 1.1, .455 / max((o.matrix_world @ Vector(c)).z for o in kids(s) if o.type == "MESH" for c in o.bound_box))
 
 
 CREW = []
@@ -240,10 +247,6 @@ ST = K.group("E_stamp", [K.box("st_rub", (0, 0, 0), (.071, .026, .004), black, .
 H = Human(C / "mh")
 
 
-def kids(e):
-    return [o for o in e.children_recursive if o.type != "EMPTY"]
-
-
 def hand(target, curl, name):
     """Right forearm and hand; the middle knuckle comes to `target`. curl 0..1 closes the fingers."""
     P = {"upperarm01.R": ("aim", (.20, .60, -.70)), "lowerarm01.R": ("aim", (-.42, .88, -.16), 0)}
@@ -267,6 +270,9 @@ def hand(target, curl, name):
             P[f"finger{m}-{j}.R"] = ("rot", ax, -q * curl * s - (6 if j == 1 else 4))
     P["finger1-1.R"] = ("rot", f, -18 * curl)
     P["finger1-2.R"] = ("rot", np.array([0, 0, 1.0]), 14 * curl)
+    if curl > 1.2:                                                    # a closed hand: the thumb comes round the bar from this side
+        P["finger1-2.R"] = ("rot", ax, 34)
+        P["finger1-3.R"] = ("rot", ax, 40)
     X = H.pose(P)
     off = np.asarray(target) - H.joint("finger3-1.R")
     X = X + off
@@ -345,7 +351,71 @@ for q in skin.node_tree.nodes:
     if q.type == "BUMP":
         q.inputs["Strength"].default_value *= .35
 
+# the same hand closed round the handset, lifted 11 cm off the cradle; the coiled cord follows it. film.py plays the way up
+LUP, LROT = Vector((.012, -.030, .110)), (math.radians(-7), math.radians(5), 0)
+HS2 = []
+bpy.context.view_layer.update()
+_e = K.link(bpy.data.objects.new("E_lift", None))
+_e.matrix_world = HS.matrix_world.copy()
+for o in kids(HS):
+    c = o.copy()
+    c.parent, c.matrix_parent_inverse, c.matrix_basis = _e, o.matrix_parent_inverse.copy(), o.matrix_basis.copy()
+    sc.collection.objects.link(c)
+    HS2.append(c)
+_e.location += LUP
+_e.rotation_euler.x += LROT[0]
+_e.rotation_euler.y += LROT[1]
+bpy.context.view_layer.update()
+_b = _e.matrix_world @ Vector((.012, 0, .030))                      # middle of the bar
+HAND2 = hand(np.array(_b) + np.array([-.016, -.030, .034]), 1.36, "grip")
+HAND2[0].data.materials[0] = skin
+_m = _e.matrix_world @ Vector((-.095, 0, .012))
+CORD2 = coil(K, _m, (-.10, .20, DECK + .012), sag=.055, side=(-.045, -.02, 0), turns=74, r=.0046, wire=.0013)
+
+# ------------------------------------------------------------------ two places of their own, away from the hall
+WX = 30.0                                                           # a higher command post: a wall map behind glass, people who weigh the report. Generic: no source describes this room
+K.box("w_floor", (WX, 0, -.1), (8, 10, .1), flo, 0)
+K.box("w_back", (WX, 3.1, 0), (8, .2, 3.6), wall, 0)
+K.box("w_dado", (WX, 3.09, 0), (8, .2, .80), oil, 0)
+K.box("w_ceil", (WX, 0, 3.3), (8, 10, .2), conc, 0)
+for sx in (-1, 1):
+    K.box("w_side", (WX + sx * 3.1, 0, 0), (.2, 10, 3.6), wall, 0)
+    K.box("w_pil", (WX + sx * 2.1, 2.93, 0), (.26, .16, 3.4), conc, .01)
+mW, mH, mZ = 3.0, 2.4, 1.86
+mV = [(WX + (i / 12 - .5) * mW, 2.90, mZ + (j / 12 - .5) * mH) for j in range(13) for i in range(13)]
+mF = [(j * 13 + i, j * 13 + i + 1, j * 13 + i + 14, j * 13 + i + 13) for j in range(12) for i in range(12)]
+MAPG = K.mesh("w_map", mV, mF, crtm, True, [((q % 13) / 12, (q // 13) / 12) for f_ in mF for q in f_])
+K.box("w_frame", (WX, 2.99, mZ - mH / 2 - .06), (mW + .14, .12, mH + .12), steel, .01)
+for sx in (-1, 0, 1):
+    K.box("w_bar", (WX + sx * mW / 2, 2.885, mZ - mH / 2 - .05), (.045, .035, mH + .10), steel, .004)
+for z in (mZ - mH / 2 - .045, mZ + mH / 2):
+    K.box("w_bar", (WX, 2.885, z), (mW + .10, .035, .045), steel, .004)
+CMD0 = len(CREW)
+for x, y in ((-.66, .45), (.74, .75)):
+    K.model(MD, "metal_office_desk", (WX + x, y + .55, 0), math.pi)
+    crew(WX + x + .03, y - .12, math.radians(6 if x < 0 else -8))
+    p_, h_, _ = phone(K)
+    p_.location, p_.rotation_euler = (WX + x + (.36 if x < 0 else -.42), y + .42, DECK), (0, 0, math.radians(-10))
+    K.box("w_pap", (WX + x - .16, y + .36, DECK), (.21, .297, .004), K.mat("paper"), 0, rot=(0, 0, .2))
+
+CX = 40.0                                                           # a plain wall clock; its hands are laid in by film.py, turning in the plane of the dial
+K.box("c_wall", (CX, .1, 0), (4, .2, 3.4), wall, 0)
+K.box("c_dado", (CX, .09, 0), (4, .2, 1.35), oil, 0)
+clock_m = K.image_mat("clock", np.asarray(np.load(ART / "clock.npy"), np.float32), .55)
+CR, CZ = .150, 2.05
+nq = 96
+cV = [(CX, -.028, CZ)] + [(CX + CR * math.cos(2 * math.pi * i / nq), -.028, CZ + CR * math.sin(2 * math.pi * i / nq)) for i in range(nq)]
+cF = [(0, 1 + i, 1 + (i + 1) % nq) for i in range(nq)]
+K.mesh("c_face", cV, cF, clock_m, False, [(.5 + (cV[q][0] - CX) / (2 * CR), .5 + (cV[q][2] - CZ) / (2 * CR)) for f_ in cF for q in f_])
+K.lathe("c_rim", [(CR - .004, .024), (CR - .002, .040), (CR + .004, .052), (CR + .012, .050), (CR + .018, .038), (CR + .018, 0)], K.mat("clockrim", (.10, .105, .10), .38, 0, dirt=.4, coat=.3), 128, (CX, 0, CZ), (math.pi / 2, 0, 0))
+K.tube("c_wire", [(CX + .02, -.008, CZ + CR), (CX + .024, -.008, 3.4)], .004, loom)
+
 # ------------------------------------------------------------------ lights
+light("w_glow", "crt", (WX, 2.75, mZ), (WX, 0, 1.0), mW, mH, 9, GREEN)
+light("w_tube", "cold", (WX + .4, -1.4, 3.2), (WX, .6, .6), 1.25, .10, 20, COLD)
+light("w_red", "alarm", (WX - 2.6, -.4, 2.5), (WX, 1.0, 1.0), .22, .22, 16, RED)
+light("c_tube", "cold", (CX - .9, -1.3, 3.1), (CX, 0, CZ), 1.25, .10, 13, COLD)
+light("c_red", "alarm", (CX + 1.5, -1.1, 1.8), (CX, 0, CZ), .9, .5, 13, RED)
 light("panel", "alarm", (0, PY - .06, PZ + PH / 2), (0, 0, 1.0), PW, PH, 205, RED)
 TUBES = ((-1.9, 4.3), (1.9, 4.3), (-1.7, .2), (1.9, 1.6), (1.1, -3.3))          # the last one stands behind the camera
 for x, y in TUBES:
@@ -373,6 +443,7 @@ sc.camera = cam
 
 
 OFFS, E1S, KBS, PHS, HSS, SHS, STS = OFF, kids(E1), kids(KB), [o for o in kids(PHN) if o not in kids(HS)] + [cord], kids(HS), kids(SH), kids(ST)
+CMD = [*HAND2, *HS2, CORD2]                                        # props of single shots: hidden everywhere else
 ALLP = [o for o in sc.objects if o.type in ("MESH", "CURVE", "CURVES")]
 # shot: camera, target, lens; layers from far to near; hidden objects; live tubes; groups; numbered lamps
 SHOTS = {
@@ -383,6 +454,16 @@ SHOTS = {
     "log": dict(cam=(.155, -.505, .985), at=(.094, -.205, .800), lens=60, layers=[("bg", None)], hide=HAND + OFFS, uv=[], groups=("alarm", "cold"), stamp=8),
     "relay": dict(cam=(-2.66, -.12, 1.30), at=(-3.09, .53, 1.19), lens=42, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[], groups=("alarm", "cold"), ids=True),
     "map": dict(cam=(-.03, -.63, 1.12), at=(.395, .00, .985), lens=51, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[glass1], groups=("alarm", "cold", "crt")),
+    # the rest of the story
+    "duty": dict(cam=(-.50, -1.98, 1.44), at=(-.14, .60, 1.36), lens=41, layers=[("bg", None), ("fg", OFFS)], hide=HAND + STS, uv=[glass1, *far_glass], groups=("alarm", "cold", "crt")),
+    "keys": dict(cam=(-.70, -.36, 1.03), at=(-.42, .06, .845), lens=52, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=far_glass, groups=("alarm", "cold", "crt")),
+    "phone2": dict(cam=(-.17, -.50, .945), at=(.055, .09, .868), lens=50, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[glass1, *far_glass], groups=("alarm", "cold", "crt")),
+    "command": dict(cam=(WX + .10, -2.75, 1.52), at=(WX, 2.0, 1.52), lens=36, layers=[("bg", None)], hide=HAND + STS, uv=[MAPG], groups=("alarm", "cold", "crt")),
+    "crew": dict(cam=(-.62, .78, 1.33), at=(-1.42, 2.35, 1.02), lens=43, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=far_glass, groups=("alarm", "cold", "crt"), ids=True),
+    "lift": dict(cam=(-.30, -.50, 1.06), at=(.04, .10, .955), lens=43, layers=[("bg", None), ("cd", [CORD2]), ("fg", HAND2 + HS2)], hide=HAND + STS + OFFS + HSS + [cord], show=[*HAND2, *HS2, CORD2], uv=[glass1, *far_glass], groups=("alarm", "cold", "crt")),
+    "empty": dict(cam=(.17, -.25, 1.00), at=(.005, .105, .862), lens=58, layers=[("bg", None), ("cd", [CORD2])], hide=HAND + STS + OFFS + HSS + [cord] + HAND2, show=[*HS2, CORD2], uv=[], groups=("alarm", "cold", "crt")),
+    "clock": dict(cam=(CX - .012, -1.25, CZ - .075), at=(CX - .012, 0, CZ - .075), lens=60, layers=[("bg", None)], hide=[], uv=[], groups=("alarm", "cold")),
+    "pov": dict(cam=(-.03, -.62, 1.24), at=(.13, .20, .93), lens=31, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[glass1, *far_glass], groups=("alarm", "cold", "crt")),
     "macro": dict(cam=(.238, -.335, 1.02), at=(.376, .00, 1.005), lens=60, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[glass1], groups=("alarm", "cold", "crt")),
 }
 
@@ -491,7 +572,7 @@ for name, s in SHOTS.items():
 
     def layer(l, hide=()):
         for o in ALLP:
-            o.hide_render = o in s["hide"] or o in hide
+            o.hide_render = o in s["hide"] or o in hide or (o in CMD and o not in s.get("show", []))
             o.visible_camera = (o in l) if l else (o not in near)
     frames = range(s.get("stamp", 0) + 1) if s.get("stamp") else [None]
     for fr in frames:

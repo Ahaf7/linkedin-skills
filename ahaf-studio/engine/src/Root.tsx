@@ -8,7 +8,7 @@ import {Wide, WideProps} from './film/Wide';
 import {CandleProps, CandleThree} from './film/CandleThree';
 import {CandleMix} from './film/CandleMix';
 import {CandleMix2} from './film/CandleMix2';
-import {EndProps, FilmProps, PetrovEnd, PetrovFilm} from './film/PetrovFilm';
+import {EndProps, FilmProps, PetrovEnd, PetrovFilm, PetrovReel, ReelProps} from './film/PetrovFilm';
 
 loadFonts();
 
@@ -55,6 +55,8 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{video: 'projects/petrov/film/open.mp4', frames: 344, words: [], lines: []} as FilmProps} calculateMetadata={({props}) => ({durationInFrames: props.frames})} />
     <Composition id="PetrovEnd" component={PetrovEnd} durationInFrames={243} fps={30} width={1080} height={1920}
       defaultProps={{video: 'projects/petrov/film/end.mp4', logo: null, cues: [2, 55, 111], frames: 243, lead: 64, lines: []} as EndProps} calculateMetadata={({props}) => ({durationInFrames: props.frames})} />
+    <Composition id="PetrovReel" component={PetrovReel} durationInFrames={1798} fps={30} width={1080} height={1920}
+      defaultProps={{video: 'projects/petrov/film/reel.mp4', logo: null, cues: [2, 55, 111], lead: 64, endFrom: 1555, frames: 1798, words: [], lines: [], endLines: []} as ReelProps} calculateMetadata={({props}) => ({durationInFrames: props.frames})} />
     <Still id="Cover" component={Cover} width={1080} height={1920} defaultProps={{slug: 'container-box'}} />
     <Still id="Sheet" component={Sheet} width={1080} height={1920} defaultProps={{page: 0}} />
   </>

@@ -1,7 +1,7 @@
 // EP.005, second picture (founder, 2026-12-30): the film itself is made in three-d/petrov_film.py + tools/film.py. Here only
 // what belongs to NFQ lies over it: the spoken text, the Arabic of what the Soviet screens say, and the way into the channel image.
 import React from 'react';
-import {AbsoluteFill, Audio, Easing, Img, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {C, FONT, NUM2, TITLE2} from '../theme';
 import {easeOut, tw} from '../lib/anim';
 
@@ -51,7 +51,7 @@ export const PetrovFilm: React.FC<FilmProps> = ({video, audio, words, lines}) =>
   );
 };
 
-export type EndProps = {video: string; audio?: string; logo: string | null; cues: number[]; frames: number; lead: number; lines: Line[]};
+export type EndProps = {video: string; audio?: string; logo: string | null; cues: number[]; frames: number; lead: number; lines: Line[]; startFrom?: number};
 const LINES = ['لكلِّ قصةٍ رواية،', 'وهنا ستجدُ رواياتٍ', 'شكَّلتْ عالمنا الحالي.'];
 const D = 860;
 // the channel image is shown as it is: its bronze ring (centre 622, 616.5, radius 621 of 1254 px) is the edge of the circle
@@ -61,14 +61,14 @@ const RING = {x: 622, y: 616.5, r: 621, size: 1254}, KS = D / (2 * RING.r);
 // channel image, and the camera backs out of that tunnel until the whole image stands there. Only size and place change, never a pixel's colour.
 const LIGHT = {x: 705, y: 662}, FIN = {x: 540 - D / 2 + (LIGHT.x - RING.x + RING.r) * KS, y: 150 + (LIGHT.y - RING.y + RING.r) * KS};
 
-export const PetrovEnd: React.FC<EndProps> = ({video, audio, logo, cues, frames, lead, lines}) => {
+export const PetrovEnd: React.FC<EndProps> = ({video, audio, logo, cues, frames, lead, lines, startFrom}) => {
   const f = useCurrentFrame() - lead;
   const u = tw(f, [-10, 17], [0, 1], Easing.bezier(0.45, 0, 0.12, 1)), k = Math.exp(Math.log(10) * (1 - u));
   const px = 540 + (FIN.x - 540) * u, py = 960 + (FIN.y - 960) * u;
   const follow = cues[2] + 26;
   return (
     <AbsoluteFill style={{background: '#000', opacity: tw(f + lead, [frames - 8, frames - 1], [1, 0])}}>
-      <OffthreadVideo src={staticFile(video)} muted />
+      <OffthreadVideo src={staticFile(video)} startFrom={startFrom} muted />
       <div style={{position: 'absolute', left: 540 - D / 2, top: 150, transformOrigin: `${FIN.x - 540 + D / 2}px ${FIN.y - 150}px`, transform: `translate(${px - FIN.x}px, ${py - FIN.y}px) scale(${k})`, width: D, height: D, borderRadius: '50%', overflow: 'hidden', background: '#000', boxShadow: '0 30px 90px rgba(0,0,0,.75)',
         opacity: tw(f, [-10, -3], [0, 1])}}>
         {logo
@@ -89,3 +89,13 @@ export const PetrovEnd: React.FC<EndProps> = ({video, audio, logo, cues, frames,
     </AbsoluteFill>
   );
 };
+
+export type ReelProps = {video: string; audio?: string; logo: string | null; cues: number[]; lead: number; endFrom: number; frames: number; words: Word[]; lines: Line[]; endLines: Line[]};
+/** The whole reel: the story up to the question, then the screen that is switched off and the way into the identity. One picture, one mix. */
+export const PetrovReel: React.FC<ReelProps> = ({video, audio, logo, cues, lead, endFrom, frames, words, lines, endLines}) => (
+  <AbsoluteFill style={{background: '#000'}}>
+    <Sequence durationInFrames={endFrom}><PetrovFilm video={video} frames={endFrom} words={words} lines={lines} /></Sequence>
+    <Sequence from={endFrom}><PetrovEnd video={video} startFrom={endFrom} logo={logo} cues={cues} frames={frames - endFrom} lead={lead} lines={endLines} /></Sequence>
+    {audio && <Audio src={staticFile(audio)} />}
+  </AbsoluteFill>
+);

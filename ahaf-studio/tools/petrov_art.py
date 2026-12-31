@@ -50,6 +50,27 @@ def start(w=3000, h=950):
     Image.fromarray((np.clip(v, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)).save(OUT / "start.png")
 
 
+def clock(n=1500):
+    """A plain dial of the period: worn cream enamel, twelve numerals, a minute track. No maker's name."""
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    p = np.ones((n, n, 3), np.float32) * np.array([.74, .71, .62]) * (.88 + .12 * noise(n, n, 210, 21) + .05 * noise(n, n, 7, 22))[..., None]
+    p *= (1 - .22 * np.clip(np.hypot(xx - n / 2, yy - n / 2) / (n / 2) - .72, 0, 1) * 3)[..., None]
+    k = Image.new("L", (n, n), 0)
+    d, c = ImageDraw.Draw(k), n / 2
+    for i in range(60):
+        a, L = math.radians(i * 6), (.075 if i % 5 == 0 else .035) * n / 2
+        q = [(c + math.sin(a) * v, c - math.cos(a) * v) for v in (n / 2 * .93, n / 2 * .93 - L)]
+        d.line(q, fill=235, width=13 if i % 5 == 0 else 5)
+    f = font("PT_Sans-Narrow-Web-Bold.ttf", 170)
+    for h in range(1, 13):
+        a = math.radians(h * 30)
+        d.text((c + math.sin(a) * n / 2 * .70, c - math.cos(a) * n / 2 * .70), str(h), font=f, fill=235, anchor="mm")
+    k = np.asarray(k.filter(ImageFilter.GaussianBlur(1.0)), np.float32)[..., None] / 255
+    p = np.clip(p * (1 - k * .95), 0, 1)
+    np.save(OUT / "clock.npy", p[::-1].astype(np.float16))
+    Image.fromarray((p * 255).astype(np.uint8)).save(OUT / "clock.png")
+
+
 def sheet(w=2100, h=2970):
     p = np.ones((h, w, 3), np.float32) * np.array([.80, .755, .655])
     p *= (.90 + .10 * noise(w, h, 260, 7) + .05 * noise(w, h, 5, 8) + .03 * noise(w, h, 2, 9))[..., None]
@@ -160,4 +181,4 @@ def maps(w=2600, h=900):
 if __name__ == "__main__":
     F, OUT = Path(sys.argv[1]), Path(sys.argv[2])
     OUT.mkdir(parents=True, exist_ok=True)
-    start(), sheet(), maps()
+    start(), sheet(), maps(), clock()
