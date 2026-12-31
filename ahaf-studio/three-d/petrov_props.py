@@ -404,9 +404,9 @@ def phone(k, up=False):
     for i, a in enumerate(hole):                                # digits under the holes
         fc = bpy.data.curves.new("num", "FONT")
         fc.body, fc.size, fc.align_x, fc.align_y = "1234567890"[i], .0088, "CENTER", "CENTER"
-        fc.materials.append(dark)
+        fc.materials.append(k.mat("num_ink", (.018, .018, .020), .6))
         t = k.link(bpy.data.objects.new("num", fc))
-        t.location, t.rotation_euler = Vector(dc) + R @ Vector((rc * math.cos(a), rc * math.sin(a), .0068)), (tilt, 0, 0)
+        t.location, t.rotation_euler = Vector(dc) + R @ Vector((rc * math.cos(a), rc * math.sin(a), .0076)), (tilt, 0, 0)
         o.append(t)
     st = k.box("ph_stop", Vector(dc) + R @ Vector((.036, -.024, .009)), (.016, .0035, .0022), metal, .0006, 2, (tilt, 0, math.radians(-34)))
     o.append(st)

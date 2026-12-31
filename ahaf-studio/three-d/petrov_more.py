@@ -126,7 +126,7 @@ def board(K, ID, lampm, light, RED, COLD):
             K.box("bo_tag", (x, -.0045, z - .012), (.034, .002, .012), pale, .0006)
             fc = bpy.data.curves.new("num", "FONT")
             fc.body, fc.size, fc.align_x, fc.align_y = str(101 + r * 12 + c), .0100, "CENTER", "CENTER"
-            fc.materials.append(dark)
+            fc.materials.append(K.mat("num_ink", (.018, .018, .020), .6))
             t = K.link(bpy.data.objects.new("num", fc))
             t.location, t.rotation_euler = (x, -.0066, z - .006), (math.pi / 2, 0, 0)
             K.lathe("bo_kb", [(.0085, 0), (.0085, .003), (.005, .006)], met, 24, (x, -.0035, z - .030), (math.pi / 2, 0, 0))

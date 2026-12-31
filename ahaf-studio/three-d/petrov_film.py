@@ -440,7 +440,7 @@ sc.camera = cam
 
 OFFS, E1S, KBS, PHS, HSS, SHS, STS = OFF, kids(E1), kids(KB), [o for o in kids(PHN) if o not in kids(HS)] + [cord], kids(HS), kids(SH), kids(ST)
 CMD = [*HAND2, *HS2, CORD2, *kids(CHAIR)]                                        # props of single shots: hidden everywhere else
-ALLP = [o for o in sc.objects if o.type in ("MESH", "CURVE", "CURVES")]
+ALLP = [o for o in sc.objects if o.type in ("MESH", "CURVE", "CURVES", "FONT")]                    # lettering too: without its own depth it is blurred away
 # shot: camera, target, lens; layers from far to near; hidden objects; live tubes; groups; numbered lamps
 SLX, TLX, BDX, RDX = petrov_more.SX, petrov_more.TX_, petrov_more.BX, petrov_more.RX
 SHOTS = {
