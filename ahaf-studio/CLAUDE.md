@@ -75,6 +75,9 @@ efficiency always. Every scene earns its place; every extra cost must buy someth
 - **Reels, founder 2026-12-31 (EP.005):** a missile is shown by a clear missile symbol, but drawn by the period screen itself (glow, scan
   lines, glass), never pasted over the picture; all spoken words are written on screen in sync (`Spoken`), key word pale gold; each spoken
   idea has an audible matching sound under the voice; the story leads into the identity through a designed transition, never a plain cut.
+  Style approved from the opening and end («حلو», 2026-12-31). Pipeline, for a filmed place without footage: `three-d/petrov_film.py` renders
+  each camera once as layers x light groups (~5 min each), `tools/film.py` moves camera, focus, lamps and screens over them (~0.45 s/frame;
+  `--still f,f` gives a review sheet), `tools/petrov_sound.py` mixes, Remotion `PetrovReel` adds text and identity (`film_reel.json`).
 - **No icons, stickers or floating symbols; every idea is a real thing in the scene** (founder, second EP.005 review, 2026-12-30:
   «كل معنى يظهر كشيء حقيقي داخل العالم، لا كرمز فوقه»; replaces the icon rule of the same day). A picture change about every 2 s
   comes from framing, focus, light or new information inside the shot. Text is one NFQ key word over the film, never the film itself.
