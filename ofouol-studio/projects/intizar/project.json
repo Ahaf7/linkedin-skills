@@ -1,0 +1,853 @@
+{
+ "theme": "copper",
+ "formats": [
+  "9x16"
+ ],
+ "style": {
+  "text": {
+   "color": "#F6E3D3",
+   "dark": "#2E1F16",
+   "color_grad": [
+    "#FFF9F2",
+    "#F6E3D3",
+    "#E3BFA0",
+    "#DCE4EE"
+   ],
+   "title_font": "ArefRuqaa-Regular"
+  },
+  "grade": "gold_warm",
+  "grain": 7
+ },
+ "title": {
+  "ar": "في انتظار الحياة",
+  "en": "Waiting to Live",
+  "dur": 2.4
+ },
+ "audio": {
+  "ambience": [
+   "nt_amb"
+  ],
+  "ambience_open_db": -14,
+  "transition_sounds": {
+   "default": [
+    "nt_swish",
+    "nt_airy"
+   ],
+   "cut": [
+    "nt_swish",
+    "nt_airy"
+   ],
+   "title": [
+    "nt_whoosh"
+   ]
+  },
+  "cut_talk_db": -10
+ },
+ "meta": {
+  "title": "في انتظار الحياة",
+  "title_en": "Waiting to Live",
+  "category": "asmar",
+  "slug": "intizar",
+  "date": "2026-12-31",
+  "hashtags": [
+   "#أفول",
+   "#بودكاست",
+   "#حكمة",
+   "#أدب",
+   "#كافكا"
+  ],
+  "research": {
+   "summary": "Thursday video from the user idea \"a person who wasted his life waiting for life to begin\". Loven opens with the life we postpone until Thursday; Mooncast names the feeling that real life has not begun; Rashad Fakiha: someone died and the heirs enjoy what he saved; Kafka, Before the Law (read by Don McDonald): a man waits at an open gate all his life and learns it was meant only for him; Mooncast closes: your life has already begun and you are living it now.",
+   "references": [
+    "https://podcasts.apple.com/us/podcast/id1675218566?i=1000807640979",
+    "https://podcasts.apple.com/us/podcast/id1691401522?i=1000615920361",
+    "https://podcasts.apple.com/us/podcast/id1441425560?i=1000640983303",
+    "https://podcasts.apple.com/us/podcast/id1438044265?i=1000722565070"
+   ]
+  }
+ },
+ "voice": [
+  {
+   "id": "loven",
+   "src": "media/loven.wav",
+   "in": 0,
+   "out": 5.92,
+   "gap": 0,
+   "speaker": "يزيد، مقدم ذا لوفن السعودية شو",
+   "lang": "ar",
+   "gain_db": 0.0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 60
+  },
+  {
+   "id": "moon1",
+   "src": "media/moon1.wav",
+   "in": 0,
+   "out": 8.79,
+   "gap": 0.34,
+   "speaker": "مقدم بودكاست موونكاست",
+   "lang": "ar",
+   "gain_db": 0.0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 60
+  },
+  {
+   "id": "faqih",
+   "src": "media/faqih.wav",
+   "in": 0,
+   "out": 4.705,
+   "gap": 0.36,
+   "speaker": "رشاد فقيها",
+   "lang": "ar",
+   "gain_db": 0.0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 25
+  },
+  {
+   "id": "kaf1",
+   "src": "media/kaf1.wav",
+   "in": 0,
+   "out": 3.75,
+   "gap": 0.42,
+   "speaker": "Franz Kafka, read by Don McDonald",
+   "lang": "en",
+   "gain_db": 0.0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 60
+  },
+  {
+   "id": "kaf2",
+   "src": "media/kaf2.wav",
+   "in": 0,
+   "out": 2.68,
+   "gap": 0.34,
+   "speaker": "Franz Kafka, read by Don McDonald",
+   "lang": "en",
+   "gain_db": 0.0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 60
+  },
+  {
+   "id": "kaf3",
+   "src": "media/kaf3.wav",
+   "in": 0,
+   "out": 2.18,
+   "gap": 0.38,
+   "speaker": "Franz Kafka, read by Don McDonald",
+   "lang": "en",
+   "gain_db": 0.0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 60
+  },
+  {
+   "id": "kaf4",
+   "src": "media/kaf4.wav",
+   "in": 0,
+   "out": 7.74,
+   "gap": 0.4,
+   "speaker": "Franz Kafka, read by Don McDonald",
+   "lang": "en",
+   "gain_db": 0.0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 80
+  },
+  {
+   "id": "moon2",
+   "src": "media/moon2.wav",
+   "in": 0,
+   "out": 3.34,
+   "gap": 0.8,
+   "speaker": "مقدم بودكاست موونكاست",
+   "lang": "ar",
+   "gain_db": 0.0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 120
+  }
+ ],
+ "cues": [
+  {
+   "ar": "ليش حنا جالسين نأجل الحياة",
+   "en": "Why are we putting off life,",
+   "voice": "loven",
+   "at": [
+    0.001,
+    2.37
+   ]
+  },
+  {
+   "ar": "اللي مفروض إنا نعيشها",
+   "en": "the life we are supposed to live",
+   "voice": "loven",
+   "at": [
+    2.371,
+    3.88
+   ]
+  },
+  {
+   "ar": "بأيام الأسبوع",
+   "en": "on the days of the week,",
+   "voice": "loven",
+   "at": [
+    3.881,
+    4.82
+   ]
+  },
+  {
+   "ar": "إلى يوم الخميس؟",
+   "en": "until Thursday?",
+   "voice": "loven",
+   "at": [
+    4.821,
+    5.9
+   ]
+  },
+  {
+   "ar": "الإنسان يشعر إنه حياته",
+   "en": "A person feels that his life",
+   "voice": "moon1",
+   "at": [
+    0.001,
+    2.68
+   ]
+  },
+  {
+   "ar": "ما بدأت بعد",
+   "en": "has not begun yet,",
+   "voice": "moon1",
+   "at": [
+    2.681,
+    3.63
+   ]
+  },
+  {
+   "ar": "منتظر يحصل شيء معين",
+   "en": "waiting for some certain thing to happen,",
+   "voice": "moon1",
+   "at": [
+    3.671,
+    5.97
+   ]
+  },
+  {
+   "ar": "ومن بعده",
+   "en": "and only after it",
+   "voice": "moon1",
+   "at": [
+    6.021,
+    6.85
+   ]
+  },
+  {
+   "ar": "تبدأ عنده الحياة الحقيقية",
+   "en": "does his real life begin.",
+   "voice": "moon1",
+   "at": [
+    6.851,
+    8.77
+   ]
+  },
+  {
+   "ar": "مر عليك واحد مات",
+   "en": "You have come across someone who died,",
+   "voice": "faqih",
+   "at": [
+    0.011,
+    1.51
+   ]
+  },
+  {
+   "ar": "واللي استمتع بورثه",
+   "en": "and the ones who enjoyed what he left",
+   "voice": "faqih",
+   "at": [
+    1.511,
+    3.51
+   ]
+  },
+  {
+   "ar": "الورثة، مش هو",
+   "en": "were his heirs, not him.",
+   "voice": "faqih",
+   "at": [
+    3.691,
+    4.7
+   ]
+  },
+  {
+   "ar": "فقرر أنه من الأفضل أن ينتظر",
+   "en": "He decides that it would be better to wait",
+   "voice": "kaf1",
+   "at": [
+    0.021,
+    1.99
+   ]
+  },
+  {
+   "ar": "حتى يؤذن له بالدخول",
+   "en": "until he gets permission to go inside.",
+   "voice": "kaf1",
+   "at": [
+    1.991,
+    3.73
+   ]
+  },
+  {
+   "ar": "وهناك يجلس أياما وسنوات",
+   "en": "There he sits for days and years.",
+   "voice": "kaf2",
+   "at": [
+    0.001,
+    2.66
+   ]
+  },
+  {
+   "ar": "والآن لم يبق له وقت طويل ليعيش",
+   "en": "Now he no longer has much time to live.",
+   "voice": "kaf3",
+   "at": [
+    0.001,
+    2.18
+   ]
+  },
+  {
+   "ar": "هنا لا يستطيع أحد غيرك الدخول",
+   "en": "Here, no one else can gain entry",
+   "voice": "kaf4",
+   "at": [
+    0.001,
+    2.52
+   ]
+  },
+  {
+   "ar": "لأن هذا المدخل خصص لك وحدك",
+   "en": "since this entrance was assigned only to you.",
+   "voice": "kaf4",
+   "at": [
+    2.521,
+    5.76
+   ]
+  },
+  {
+   "ar": "وأنا ذاهب الآن لأغلقه",
+   "en": "I’m going now to close it.",
+   "voice": "kaf4",
+   "at": [
+    5.761,
+    7.72
+   ]
+  },
+  {
+   "ar": "حياتك بالفعل بدأت",
+   "en": "Your life has already begun,",
+   "voice": "moon2",
+   "at": [
+    0.021,
+    2.08
+   ]
+  },
+  {
+   "ar": "وأنت تعيشها الآن",
+   "en": "and you are living it now.",
+   "voice": "moon2",
+   "at": [
+    2.081,
+    3.32
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "src": "mixkit:3121",
+   "sfx": [
+    {
+     "name": "nt_highway",
+     "db": -14
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.41,
+   "x": -1.0,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:1"
+  },
+  {
+   "src": "mixkit:41172",
+   "sfx": [
+    {
+     "name": "nt_keys",
+     "db": -15
+    }
+   ],
+   "in": 0.4,
+   "gain": 0.6,
+   "x": 0.083,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:3"
+  },
+  {
+   "src": "mixkit:1652",
+   "sfx": [
+    {
+     "name": "nt_moto",
+     "db": -15
+    }
+   ],
+   "in": 4.2,
+   "gain": 0.85,
+   "x": -0.122,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:4"
+  },
+  {
+   "src": "mixkit:309",
+   "sfx": [
+    {
+     "name": "nt_roof",
+     "db": -13
+    }
+   ],
+   "in": 5.0,
+   "gain": 0.5,
+   "x": -0.298,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:6"
+  },
+  {
+   "src": "mixkit:1600",
+   "sfx": [
+    {
+     "name": "nt_tram",
+     "db": -15
+    }
+   ],
+   "in": 5.0,
+   "gain": 0.62,
+   "until": "cue:7"
+  },
+  {
+   "src": "mixkit:2587",
+   "sfx": [
+    {
+     "name": "nt_trees",
+     "db": -14
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.62,
+   "x": 0.005,
+   "zoom": 1.3,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:9"
+  },
+  {
+   "src": "mixkit:3018",
+   "sfx": [
+    {
+     "name": "nt_wood",
+     "db": -14
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.62,
+   "x": -0.122,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:10"
+  },
+  {
+   "src": "mixkit:3113",
+   "sfx": [
+    {
+     "name": "nt_clock",
+     "db": -14
+    }
+   ],
+   "in": 1.0,
+   "gain": 0.85,
+   "x": -0.525,
+   "zoom": 1.5,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:12"
+  },
+  {
+   "src": "mixkit:3093",
+   "sfx": [
+    {
+     "name": "nt_stairs",
+     "db": -14
+    }
+   ],
+   "in": 1.0,
+   "gain": 0.55,
+   "x": -0.069,
+   "zoom": 1.25,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:14"
+  },
+  {
+   "src": "mixkit:1622",
+   "sfx": [
+    {
+     "name": "nt_metro",
+     "db": -15
+    }
+   ],
+   "in": 5.0,
+   "gain": 1.0,
+   "x": -0.155,
+   "zoom": 1.35,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:15"
+  },
+  {
+   "src": "mixkit:2569",
+   "sfx": [
+    {
+     "name": "nt_wind",
+     "db": -14
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.5,
+   "x": -0.595,
+   "zoom": 1.25,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:16"
+  },
+  {
+   "src": "mixkit:3021",
+   "sfx": [
+    {
+     "name": "nt_crack",
+     "db": -15
+    }
+   ],
+   "in": 0.1,
+   "gain": 1.0,
+   "x": -0.122,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:17"
+  },
+  {
+   "src": "mixkit:3003",
+   "sfx": [
+    {
+     "name": "nt_lift",
+     "db": -15
+    }
+   ],
+   "in": 10.0,
+   "gain": 0.46,
+   "x": 0.239,
+   "zoom": 1.3,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:18"
+  },
+  {
+   "src": "mixkit:256",
+   "sfx": [
+    {
+     "name": "nt_close",
+     "db": -10
+    }
+   ],
+   "in": 0.0,
+   "gain": 0.7,
+   "x": 0.093,
+   "zoom": 1.3,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "speed": 0.17,
+   "until": "cue:19"
+  },
+  {
+   "src": "mixkit:2566",
+   "sfx": [
+    {
+     "name": "nt_egg",
+     "db": -12
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.6,
+   "x": -0.415,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:20"
+  },
+  {
+   "src": "mixkit:2645",
+   "sfx": [
+    {
+     "name": "nt_birds",
+     "db": -12
+    }
+   ],
+   "in": 0.4,
+   "gain": 0.68,
+   "x": -0.697,
+   "zoom": 1.3,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "title"
+  },
+  {
+   "src": "mixkit:281",
+   "sfx": [
+    {
+     "name": "nt_wind2",
+     "db": -15
+    }
+   ],
+   "in": 4.0,
+   "gain": 0.4,
+   "x": 0.317,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "sources": [
+  {
+   "program": "ذا لوفن السعودية شو",
+   "title": "الحياة المؤجلة اللي تنتظر يوم الخميس وفاجعة وفاة الطالبين",
+   "speaker": "يزيد، مقدم ذا لوفن السعودية شو",
+   "handles": [
+    "lovinsaudi"
+   ]
+  },
+  {
+   "program": "Mooncast – موونكاست",
+   "title": "متلازمة أنتظار بدأ الحياة - فن اللامبالاة #2",
+   "speaker": "مقدم بودكاست موونكاست",
+   "handles": [
+    "mooncast_podcast"
+   ]
+  },
+  {
+   "program": "بودكاست مربّع",
+   "title": "كيف تغير التنمية البشرية حياة الأشخاص مع رشاد فقيها",
+   "speaker": "رشاد فقيها",
+   "handles": [
+    "rashadfakiha",
+    "thmanyah"
+   ]
+  },
+  {
+   "program": "LitReading",
+   "title": "Before the Law, by Franz Kafka",
+   "speaker": "Franz Kafka, read by Don McDonald",
+   "handles": []
+  }
+ ]
+}
