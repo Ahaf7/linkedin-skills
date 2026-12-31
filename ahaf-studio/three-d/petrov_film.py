@@ -20,6 +20,8 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nfq3d.human import Human  # noqa: E402
 from petrov_props import Kit, coil, crt, keyboard, phone  # noqa: E402
+import petrov_more  # noqa: E402
+import petrov_skin  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("cache"), ap.add_argument("out"), ap.add_argument("--only"), ap.add_argument("--draft", action="store_true")
@@ -221,7 +223,9 @@ for j in range(n):
 sh = K.mesh("sheet", V, F, sheet_m, True, uv)
 stack = [K.box("stack", (0, 0, -.006 - .0011 * i), (.212, .299, .001), K.mat("paper", (.70, .66, .57), .9), 0, rot=(0, 0, rng.normal(0, .012))) for i in range(5)]
 SH = K.group("E_sheet", [sh, *stack], (SX, SY, DECK + .012), math.radians(7))
-pencil = K.lathe("pencil", [(.0004, 0), (.0036, .016), (.0036, .170), (.0034, .172)], K.mat("pencil", (.24, .035, .03), .35, dirt=.3), 6, (.235, -.40, DECK + .0045), (math.pi / 2, 0, math.radians(16)))
+pencil = K.group("E_pencil", [K.lathe("pencil", [(.0036, .0148), (.0037, .0165), (.0037, .170), (.0035, .172)], K.aged("pencil", (.150, .016, .014), .34, .25, 1.6), 6),
+                             K.lathe("pen_wood", [(.0009, .0036), (.00355, .0172)], K.mat("pen_wood", (.44, .27, .14), .72, dirt=.35), 24), K.lathe("pen_lead", [(.0003, 0), (.00095, .0038)], K.mat("pen_lead", (.030, .030, .032), .34, .4), 16)], (.235, -.40, DECK + .0045))
+pencil.rotation_euler = (math.pi / 2, 0, math.radians(16))
 
 _x, _y, _c, _s = (1016 / 2100 - .5) * .21, (.5 - 660 / 2970) * .297, math.cos(math.radians(7)), math.sin(math.radians(7))
 STAMP_AT = Vector((SX + _c * _x - _s * _y, SY + _s * _x + _c * _y, DECK + .0147))
@@ -245,6 +249,7 @@ ST = K.group("E_stamp", [K.box("st_rub", (0, 0, 0), (.071, .026, .004), black, .
 
 # ------------------------------------------------------------------ the hand over the handset
 H = Human(C / "mh")
+HSKIN = petrov_skin.material()
 
 
 def hand(target, curl, name):
@@ -284,8 +289,6 @@ def hand(target, curl, name):
     ids = np.array(sorted({i for f_ in keep for i in f_}))
     mp = {i: k for k, i in enumerate(ids)}
     o = K.mesh(name, X[ids], [[mp[i] for i in f_] for f_ in keep], bpy.data.materials["off_skin"], True)
-    s = o.modifiers.new("s", "SUBSURF")
-    s.levels = s.render_levels = 2
     el = H.joint("lowerarm01.R") + off
     d = (el - wr) / np.linalg.norm(el - wr)
     # sleeve: a wool tube with folds, a shirt cuff showing under it
@@ -316,6 +319,7 @@ def hand(target, curl, name):
     cu = K.mesh(name + "_cuff", V, F_, bpy.data.materials["off_shirt"], True)
     so = cu.modifiers.new("s", "SOLIDIFY")
     so.thickness, so.offset = .0022, -1
+    petrov_skin.dress(H, o, off, HSKIN)
     return [o, sl, cu]
 
 
@@ -346,10 +350,6 @@ if a.probe:
     sys.exit()
 for o in HAND:
     o.location.z += LIFT
-skin = HAND[0].data.materials[0] = HAND[0].data.materials[0].copy()                # seen this close, its pores must be finer
-for q in skin.node_tree.nodes:
-    if q.type == "BUMP":
-        q.inputs["Strength"].default_value *= .35
 
 # the same hand closed round the handset, lifted 11 cm off the cradle; the coiled cord follows it. film.py plays the way up
 LUP, LROT = Vector((.012, -.030, .110)), (math.radians(-7), math.radians(5), 0)
@@ -368,7 +368,6 @@ _e.rotation_euler.y += LROT[1]
 bpy.context.view_layer.update()
 _b = _e.matrix_world @ Vector((.012, 0, .030))                      # middle of the bar
 HAND2 = hand(np.array(_b) + np.array([-.016, -.030, .034]), 1.36, "grip")
-HAND2[0].data.materials[0] = skin
 _m = _e.matrix_world @ Vector((-.095, 0, .012))
 CORD2 = coil(K, _m, (-.10, .20, DECK + .012), sag=.055, side=(-.045, -.02, 0), turns=74, r=.0046, wire=.0013)
 
@@ -398,24 +397,21 @@ for x, y in ((-.66, .45), (.74, .75)):
     p_.location, p_.rotation_euler = (WX + x + (.36 if x < 0 else -.42), y + .42, DECK), (0, 0, math.radians(-10))
     K.box("w_pap", (WX + x - .16, y + .36, DECK), (.21, .297, .004), K.mat("paper"), 0, rot=(0, 0, .2))
 
-CX = 40.0                                                           # a plain wall clock; its hands are laid in by film.py, turning in the plane of the dial
-K.box("c_wall", (CX, .1, 0), (4, .2, 3.4), wall, 0)
-K.box("c_dado", (CX, .09, 0), (4, .2, 1.35), oil, 0)
-clock_m = K.image_mat("clock", np.asarray(np.load(ART / "clock.npy"), np.float32), .55)
-CR, CZ = .150, 2.05
-nq = 96
-cV = [(CX, -.028, CZ)] + [(CX + CR * math.cos(2 * math.pi * i / nq), -.028, CZ + CR * math.sin(2 * math.pi * i / nq)) for i in range(nq)]
-cF = [(0, 1 + i, 1 + (i + 1) % nq) for i in range(nq)]
-K.mesh("c_face", cV, cF, clock_m, False, [(.5 + (cV[q][0] - CX) / (2 * CR), .5 + (cV[q][2] - CZ) / (2 * CR)) for f_ in cF for q in f_])
-K.lathe("c_rim", [(CR - .004, .024), (CR - .002, .040), (CR + .004, .052), (CR + .012, .050), (CR + .018, .038), (CR + .018, 0)], K.mat("clockrim", (.10, .105, .10), .38, 0, dirt=.4, coat=.3), 128, (CX, 0, CZ), (math.pi / 2, 0, 0))
-K.tube("c_wire", [(CX + .02, -.008, CZ + CR), (CX + .024, -.008, 3.4)], .004, loom)
+# the repair round: other things of that night in place of the repeated telephone and back shots (petrov_more.py)
+CX, CZ = petrov_more.CX, 2.05
+CGL = petrov_more.clock(K, ART, light, RED, COLD)
+petrov_more.slip(K, ART, light, RED, COLD)
+TPAP, TUNIT, TLEN = petrov_more.tele(K, ART, light, RED, COLD)
+BLINE = petrov_more.board(K, ID, lamps, light, RED, COLD)
+RGL = petrov_more.radar(K, crtm, light, RED, COLD, GREEN)
+CHAIR = petrov_more.chair(K, .15, -.84, math.radians(-22))
+print(f"tele paper {TLEN:.4f} m, his line is lamp {BLINE + 1}", flush=True)
 
 # ------------------------------------------------------------------ lights
 light("w_glow", "crt", (WX, 2.75, mZ), (WX, 0, 1.0), mW, mH, 9, GREEN)
 light("w_tube", "cold", (WX + .4, -1.4, 3.2), (WX, .6, .6), 1.25, .10, 20, COLD)
 light("w_red", "alarm", (WX - 2.6, -.4, 2.5), (WX, 1.0, 1.0), .22, .22, 16, RED)
-light("c_tube", "cold", (CX - .9, -1.3, 3.1), (CX, 0, CZ), 1.25, .10, 13, COLD)
-light("c_red", "alarm", (CX + 1.5, -1.1, 1.8), (CX, 0, CZ), .9, .5, 13, RED)
+light("seat", "cold", (-.95, -1.45, 2.05), (.15, -.84, .70), .30, .20, 17.0, COLD)            # falls on his empty chair; his back hides it in the other shots
 light("panel", "alarm", (0, PY - .06, PZ + PH / 2), (0, 0, 1.0), PW, PH, 205, RED)
 TUBES = ((-1.9, 4.3), (1.9, 4.3), (-1.7, .2), (1.9, 1.6), (1.1, -3.3))          # the last one stands behind the camera
 for x, y in TUBES:
@@ -443,9 +439,10 @@ sc.camera = cam
 
 
 OFFS, E1S, KBS, PHS, HSS, SHS, STS = OFF, kids(E1), kids(KB), [o for o in kids(PHN) if o not in kids(HS)] + [cord], kids(HS), kids(SH), kids(ST)
-CMD = [*HAND2, *HS2, CORD2]                                        # props of single shots: hidden everywhere else
+CMD = [*HAND2, *HS2, CORD2, *kids(CHAIR)]                                        # props of single shots: hidden everywhere else
 ALLP = [o for o in sc.objects if o.type in ("MESH", "CURVE", "CURVES")]
 # shot: camera, target, lens; layers from far to near; hidden objects; live tubes; groups; numbered lamps
+SLX, TLX, BDX, RDX = petrov_more.SX, petrov_more.TX_, petrov_more.BX, petrov_more.RX
 SHOTS = {
     "wide": dict(cam=(.10, -2.30, 1.40), at=(-.02, 3.0, 1.62), lens=33.5, layers=[("bg", None), ("fg", OFFS)], hide=HAND + STS, uv=[glass1, *far_glass], groups=("alarm", "cold", "crt")),
     "crt": dict(cam=(.03, -1.02, .955), at=(.06, .60, 1.135), lens=35.5, layers=[("bg", None), ("fg", E1S + desk)], hide=HAND + STS + OFFS + PHS + HSS + SHS, tube_at=((.06, .03), -5), uv=[glass1], groups=("alarm", "cold", "crt")),
@@ -461,9 +458,18 @@ SHOTS = {
     "command": dict(cam=(WX + .10, -2.75, 1.52), at=(WX, 2.0, 1.52), lens=36, layers=[("bg", None)], hide=HAND + STS, uv=[MAPG], groups=("alarm", "cold", "crt")),
     "crew": dict(cam=(-.62, .78, 1.33), at=(-1.42, 2.35, 1.02), lens=43, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=far_glass, groups=("alarm", "cold", "crt"), ids=True),
     "lift": dict(cam=(-.30, -.50, 1.06), at=(.04, .10, .955), lens=43, layers=[("bg", None), ("cd", [CORD2]), ("fg", HAND2 + HS2)], hide=HAND + STS + OFFS + HSS + [cord], show=[*HAND2, *HS2, CORD2], uv=[glass1, *far_glass], groups=("alarm", "cold", "crt")),
-    "empty": dict(cam=(.17, -.25, 1.00), at=(.005, .105, .862), lens=58, layers=[("bg", None), ("cd", [CORD2])], hide=HAND + STS + OFFS + HSS + [cord] + HAND2, show=[*HS2, CORD2], uv=[], groups=("alarm", "cold", "crt")),
-    "clock": dict(cam=(CX - .012, -1.25, CZ - .075), at=(CX - .012, 0, CZ - .075), lens=60, layers=[("bg", None)], hide=[], uv=[], groups=("alarm", "cold")),
-    "pov": dict(cam=(-.03, -.62, 1.24), at=(.13, .20, .93), lens=31, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[glass1, *far_glass], groups=("alarm", "cold", "crt")),
+    "clock": dict(cam=(CX - .012, -1.25, CZ - .075), at=(CX - .012, 0, CZ - .075), lens=60, layers=[("bg", None), ("fg", [CGL])], hide=[], uv=[], groups=("alarm", "cold")),
+    "clockm": dict(cam=(CX + .150, -.50, CZ - .200), at=(CX + .040, -.05, CZ - .062), lens=60, layers=[("bg", None), ("fg", [CGL])], hide=[], uv=[], groups=("alarm", "cold")),
+    "slip": dict(cam=(SLX - .060, -.215, .190), at=(SLX - .004, .012, .004), lens=46, layers=[("bg", None)], hide=[], uv=[], groups=("alarm", "cold")),
+    "name": dict(cam=(SLX + .050, -.205, .125), at=(SLX - .011, -.016, .004), lens=44, layers=[("bg", None)], hide=[], uv=[], groups=("alarm", "cold")),
+    "tele": dict(cam=(TLX - .13, -.30, .345), at=(TLX + .004, .030, .188), lens=60, layers=[("bg", None), ("fg", TUNIT)], hide=[], uv=[TPAP], groups=("alarm", "cold")),
+    "board": dict(cam=(BDX - .06, -.52, 1.30), at=(BDX + .052, 0, 1.372), lens=58, layers=[("bg", None)], hide=[], uv=[], groups=("alarm", "cold"), ids=True),
+    "radar": dict(cam=(RDX - .16, -.86, 1.42), at=(RDX, 0, 1.115), lens=56, layers=[("bg", None)], hide=[], uv=[RGL], groups=("alarm", "cold", "crt")),
+    "blank": dict(cam=(-.075, -.520, .905), at=(.092, -.335, .802), lens=66, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[], groups=("alarm", "cold"), pen=((.040, -.372, DECK + .0186), 128)),
+    "sign": dict(cam=(-1.86, 4.72, 1.72), at=(-.55, 5.72, 2.44), lens=33, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[], groups=("alarm", "cold")),
+    "walls": dict(cam=(-2.02, 4.66, 1.30), at=(-.42, 5.93, 1.43), lens=37, layers=[("bg", None)], hide=HAND + STS + OFFS + CREW, uv=[], groups=("alarm", "cold")),
+    "glass": dict(cam=(.170, -.360, .900), at=(.368, .00, 1.000), lens=37, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[glass1], groups=("alarm", "cold", "crt")),
+    "chair": dict(cam=(.46, -2.34, 1.52), at=(.09, -.10, .87), lens=31, layers=[("bg", None)], hide=HAND + STS + OFFS + PHS + HSS, show=kids(CHAIR), uv=[glass1, *far_glass], groups=("alarm", "cold", "crt")),
     "macro": dict(cam=(.238, -.335, 1.02), at=(.376, .00, 1.005), lens=60, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[glass1], groups=("alarm", "cold", "crt")),
 }
 
@@ -558,6 +564,8 @@ def undo(old):
         o.material_slots[i].link = link
 
 
+OUT.mkdir(parents=True, exist_ok=True)
+np.save(OUT / "tele.npy", np.load(ART / "tele.npy"))                    # the lines film.py types on the teleprinter's paper
 for i, o in enumerate(ID):
     o.pass_index = i + 1
 for name, s in SHOTS.items():
@@ -568,6 +576,8 @@ for name, s in SHOTS.items():
     shot(name)
     (x_, y_), rz_ = s.get("tube_at", ((.42, .02), -24))
     E1.location, E1.rotation_euler = (x_, y_, DECK), (0, 0, math.radians(rz_))
+    (pl_, pr_) = s.get("pen", ((.235, -.40, DECK + .0045), 16))
+    pencil.location, pencil.rotation_euler = pl_, (math.pi / 2, 0, math.radians(pr_))
     near = [o for n_, l in s["layers"] if l for o in l]
 
     def layer(l, hide=()):

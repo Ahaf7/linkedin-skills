@@ -2,7 +2,9 @@
 """EP.005: flat artwork that goes INTO the 1983 room as printed or back-lit matter (never over the film). petrov_art.py <fonts> <out>
 start.png  back-lit red panel, СТАРТ (S5: a large red back-lit screen; S6 and Meduza: the word СТАРТ in big red letters)
 sheet.png  duty sheet with typed lines and a rubber-stamped date; a generic form, not a copy of a real document
-maps.png   the two dim electronic wall maps (S6)"""
+maps.png   the two dim electronic wall maps (S6)
+clock.png  dial of a slave clock; slip.png  the duty order with his rank and name; tele.png  lines for the teleprinter
+A third argument makes only some of them: clock,slip,tele"""
 import json
 import math
 import sys
@@ -50,25 +52,86 @@ def start(w=3000, h=950):
     Image.fromarray((np.clip(v, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)).save(OUT / "start.png")
 
 
-def clock(n=1500):
-    """A plain dial of the period: worn cream enamel, twelve numerals, a minute track. No maker's name."""
+def clock(n=2400):
+    """The dial of an electric slave clock of the 1970s, as hung in Soviet institutions: tall narrow numerals, a railway minute track, yellowed enamel. No maker's name."""
     yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
-    p = np.ones((n, n, 3), np.float32) * np.array([.74, .71, .62]) * (.88 + .12 * noise(n, n, 210, 21) + .05 * noise(n, n, 7, 22))[..., None]
-    p *= (1 - .22 * np.clip(np.hypot(xx - n / 2, yy - n / 2) / (n / 2) - .72, 0, 1) * 3)[..., None]
+    rr = np.hypot(xx - n / 2, yy - n / 2) / (n / 2)
+    age = noise(n, n, 420, 21)
+    p = np.ones((n, n, 3), np.float32) * np.array([.80, .755, .625]) * (.84 + .17 * age + .05 * noise(n, n, 9, 22))[..., None]
+    p *= 1 - (np.clip(rr - .55, 0, 1) * (.30 + .75 * noise(n, n, 260, 23)))[..., None] * np.array([.45, .62, .95])          # lamp smoke and age creep in from the rim
+    spot = np.clip(noise(n, n, 26, 24) * noise(n, n, 160, 25) - .70, 0, 1) * 1.1
+    p *= 1 - spot[..., None] * np.array([.5, .75, 1.0])
     k = Image.new("L", (n, n), 0)
-    d, c = ImageDraw.Draw(k), n / 2
+    d, c, R = ImageDraw.Draw(k), n / 2, n / 2
+    for q in (.930, .868):
+        d.ellipse((c - R * q, c - R * q, c + R * q, c + R * q), outline=225, width=5)
     for i in range(60):
-        a, L = math.radians(i * 6), (.075 if i % 5 == 0 else .035) * n / 2
-        q = [(c + math.sin(a) * v, c - math.cos(a) * v) for v in (n / 2 * .93, n / 2 * .93 - L)]
-        d.line(q, fill=235, width=13 if i % 5 == 0 else 5)
-    f = font("PT_Sans-Narrow-Web-Bold.ttf", 170)
+        t = math.radians(i * 6)
+        q0, q1, w = (.930, .845, 24) if i % 5 == 0 else (.930, .868, 7)
+        d.line([(c + math.sin(t) * R * v, c - math.cos(t) * R * v) for v in (q0, q1)], fill=235, width=w)
+    f = font("PT_Sans-Narrow-Web-Regular.ttf", 330)
     for h in range(1, 13):
-        a = math.radians(h * 30)
-        d.text((c + math.sin(a) * n / 2 * .70, c - math.cos(a) * n / 2 * .70), str(h), font=f, fill=235, anchor="mm")
-    k = np.asarray(k.filter(ImageFilter.GaussianBlur(1.0)), np.float32)[..., None] / 255
-    p = np.clip(p * (1 - k * .95), 0, 1)
+        t = math.radians(h * 30)
+        d.text((c + math.sin(t) * R * .685, c - math.cos(t) * R * .685), str(h), font=f, fill=238, anchor="mm", stroke_width=3)
+    d.text((c, c + R * .40), "СДЕЛАНО В СССР", font=font("PT_Sans-Narrow-Web-Regular.ttf", 46), fill=190, anchor="mm")
+    k = np.asarray(k.filter(ImageFilter.GaussianBlur(1.6)), np.float32) / 255 * (.80 + .25 * noise(n, n, 5, 26))
+    p = np.clip(p * (1 - np.clip(k, 0, 1)[..., None] * .94), 0, 1)
     np.save(OUT / "clock.npy", p[::-1].astype(np.float16))
     Image.fromarray((p * 255).astype(np.uint8)).save(OUT / "clock.png")
+
+
+def typed(ink, s, x, y, f, r, pitch=None, v=235):
+    """A line as a typewriter strikes it: every letter a little off, a little lighter or darker."""
+    pitch = pitch or f.getlength("0") * 1.04
+    for i, c in enumerate(s):
+        if c == " ":
+            continue
+        g = Image.new("L", (int(pitch * 2), int(f.size * 1.7)), 0)
+        ImageDraw.Draw(g).text((pitch, f.size * .85), c, font=f, fill=int(v * r.uniform(.72, 1)), anchor="mm")
+        g = g.rotate(r.normal(0, .7), resample=Image.BICUBIC)
+        px, py = int(x + i * pitch - pitch + r.normal(0, 1.6)), int(y - f.size * .85 + r.normal(0, 2.4))
+        ink.paste(ImageChops.lighter(ink.crop((px, py, px + g.width, py + g.height)), g), (px, py))
+
+
+def slip(w=4200, h=2960):
+    """The night's duty order: one form, one name. The form is generic; the date, the rank, the post and the name are from the sources (S1, S5, S6)."""
+    r = np.random.default_rng(41)
+    p = np.ones((h, w, 3), np.float32) * np.array([.79, .735, .615])
+    p *= (.88 + .12 * noise(w, h, 420, 42) + .05 * noise(w, h, 6, 43) + .035 * noise(w, h, 2, 44))[..., None]
+    fold = np.exp(-((np.mgrid[0:h, 0:w][0] - h * .515 - 5 * noise(w, h, 200, 45)) / 7.0) ** 2)
+    p *= (1 - .20 * fold)[..., None]
+    form, ink = Image.new("L", (w, h), 0), Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(form)
+    B, N = (lambda z: font("PT_Sans-Narrow-Web-Bold.ttf", z)), (lambda z: font("PT_Sans-Narrow-Web-Regular.ttf", z))
+    d.text((w / 2, 420), "НАРЯД НА ДЕЖУРСТВО", font=B(250), fill=225, anchor="mm")
+    M = font("PTM55FT.ttf", 205)
+    for y, a, b in ((880, "Дата", "26 сентября 1983 г."), (1330, "Пост", "ДЕЖУРНЫЙ ОФИЦЕР"), (1780, "Звание", "подполковник"), (2230, "Фамилия", "ПЕТРОВ  С. Е.")):
+        d.text((330, y), a, font=N(150), fill=205, anchor="ls")
+        d.line((960, y + 26, w - 330, y + 26), fill=175, width=6)
+        typed(ink, b, 1110, y - 62, M, r)
+    d.text((330, 2700), "Подпись", font=N(150), fill=205, anchor="ls")
+    d.line((960, 2726, w - 330, 2726), fill=175, width=6)
+    F_ = np.asarray(form.filter(ImageFilter.GaussianBlur(1.6)), np.float32) / 255 * (.75 + .35 * noise(w, h, 4, 46))
+    T_ = np.asarray(ink.filter(ImageFilter.GaussianBlur(2.2)), np.float32) / 255 * np.clip(.55 + .75 * noise(w, h, 7, 47), 0, 1.1)
+    p *= 1 - np.clip(F_, 0, 1)[..., None] * np.array([.80, .82, .84])
+    p *= 1 - np.clip(T_, 0, 1)[..., None] * np.array([.93, .93, .84])
+    np.save(OUT / "slip.npy", (np.clip(p, 0, 1)[::-1] ** 2.2).astype(np.float16))
+    np.save(OUT / "slip_h.npy", np.clip(.6 - .45 * np.clip(T_, 0, 1) - .5 * fold + .18 * noise(w, h, 3, 48), 0, 1)[::-1].astype(np.float16))   # letters pressed into the paper
+    Image.fromarray((np.clip(p, 0, 1) * 255).astype(np.uint8)).save(OUT / "slip.png")
+
+
+def tele(rows=15, w=2160, h=76):
+    """Lines of a teleprinter, one strip each (coverage 0..255). Groups of figures are texture, not a readable claim; the word is the one on the wall."""
+    r, f = np.random.default_rng(61), font("PTM55FT.ttf", 54)
+    out = np.zeros((rows, h, w), np.uint8)
+    for i in range(rows):
+        k = Image.new("L", (w, h + 60), 0)
+        s = "=== С Т А Р Т ===" if i in (5, 11) else " ".join("".join(str(x) for x in r.integers(0, 10, 5)) for _ in range((7, 7, 5, 7, 6, 7, 7)[i % 7]))
+        typed(k, s, 190 + (430 if "С" in s else 0), h / 2 + 30, f, r, 40, 250)
+        a = np.asarray(k.filter(ImageFilter.GaussianBlur(.8)), np.float32)[30:-30] * np.clip(.62 + .6 * noise(w, h, 5, 70 + i), 0, 1)
+        out[i] = a.clip(0, 255)
+    np.save(OUT / "tele.npy", out)
+    Image.fromarray(255 - out.reshape(-1, w)).save(OUT / "tele.png")
 
 
 def sheet(w=2100, h=2970):
@@ -141,10 +204,11 @@ SOVIET = ["643", "804", "112", "398", "860", "795", "417", "762", "268", "051", 
 
 def maps(w=2600, h=900):
     G = geo()
-    im = Image.new("L", (w, h), 0)
-    d = ImageDraw.Draw(im)
+    whole = Image.new("L", (w, h), 0)
 
     def half(x0, ids, lon0, box):
+        im = Image.new("L", (w, h), 0)
+        d = ImageDraw.Draw(im)
         lo0, lo1, la0, la1 = box
         merc = lambda la: math.log(math.tan(math.pi / 4 + math.radians(la) / 2))
         k = min(1160 / math.radians(lo1 - lo0), 760 / (merc(la1) - merc(la0)))
@@ -163,15 +227,21 @@ def maps(w=2600, h=900):
                 p = P(r)
                 if len(p) > 6 and np.ptp(p[:, 0]) < 1300:
                     d.line([tuple(x) for x in p] + [tuple(p[0])], fill=235, width=4)
-        d.rectangle((x0 - 100, 0, x0 + 50, h), fill=0), d.rectangle((x0 + 1230, 0, x0 + 1300, h), fill=0)
-        d.rectangle((x0, 0, x0 + 1300, 40), fill=0), d.rectangle((x0, h - 40, x0 + 1300, h), fill=0)
+        land = np.asarray(im, np.float32)                            # the land is a field of small lamps behind the glass, the borders are engraved lines
+        yy, xx = np.mgrid[0:h, 0:w]
+        dots = np.clip(1.25 - np.hypot(xx % 10 - 4.5, yy % 10 - 4.5) / 3.4, 0, 1) * (.55 + .45 * np.random.default_rng(x0 + 5).random((h // 10 + 1, w // 10 + 1)).repeat(10, 0).repeat(10, 1)[:h, :w])
+        im = Image.fromarray(np.where(land > 200, land, land * 1.9 * dots).clip(0, 255).astype(np.uint8))
+        d = ImageDraw.Draw(im)
         for q in range(9):
             d.line((x0 + 50 + q * 147, 40, x0 + 50 + q * 147, h - 40), fill=58, width=2)
         for q in range(6):
             d.line((x0 + 50, 40 + q * 164, x0 + 1230, 40 + q * 164), fill=58, width=2)
         d.rectangle((x0 + 50, 40, x0 + 1230, h - 40), outline=150, width=5)
-    half(0, SOVIET, 100, (24, 180, 36, 76))
-    half(1300, ["840"], -97, (-127, -65, 23, 51))
+        b = (x0 + 48, 38, x0 + 1233, h - 37)                          # nothing of one map runs into the other
+        whole.paste(im.crop(b), b[:2])
+    half(0, SOVIET, 100, (18, 192, 34, 78))
+    half(1300, ["840"], -97, (-129, -63, 22, 52))
+    im = whole
     v = np.asarray(im, np.float32) / 255 * (.7 + .5 * noise(w, h, 70, 41))
     v = v + .35 * np.asarray(im.filter(ImageFilter.GaussianBlur(14)), np.float32) / 255
     np.save(OUT / "maps.npy", (v[::-1, :, None] * np.array([.30, 1.0, .58])).astype(np.float16))
@@ -181,4 +251,5 @@ def maps(w=2600, h=900):
 if __name__ == "__main__":
     F, OUT = Path(sys.argv[1]), Path(sys.argv[2])
     OUT.mkdir(parents=True, exist_ok=True)
-    start(), sheet(), maps(), clock()
+    for f in sys.argv[3].split(",") if len(sys.argv) > 3 else ("start", "sheet", "maps", "clock", "slip", "tele"):
+        globals()[f]()

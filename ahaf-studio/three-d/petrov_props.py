@@ -103,6 +103,77 @@ class Kit:
         self.m[name] = m
         return m
 
+    def aged(self, name, color, rough, dust=.35, wear=1.0, yellow=0.0):
+        """Old moulded plastic, handled for years: uneven yellowing, dirt in the corners, dust on what faces up, hairline scratches and finger grease in the gloss."""
+        if name in self.m:
+            return self.m[name]
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        nt = m.node_tree
+        N, L = nt.nodes.new, nt.links.new
+        b = nt.nodes["Principled BSDF"]
+        tc = N("ShaderNodeTexCoord").outputs["Object"]
+
+        def noise(scale, det=6, ro=.6, vec=None, dist=0.0):
+            n = N("ShaderNodeTexNoise")
+            n.inputs["Scale"].default_value, n.inputs["Detail"].default_value, n.inputs["Roughness"].default_value, n.inputs["Distortion"].default_value = scale, det, ro, dist
+            L(vec or tc, n.inputs["Vector"])
+            return n.outputs["Fac"]
+
+        def ramp(v, lo, hi, a=0.0, z=1.0):
+            r = N("ShaderNodeMapRange")
+            r.inputs["From Min"].default_value, r.inputs["From Max"].default_value, r.inputs["To Min"].default_value, r.inputs["To Max"].default_value = lo, hi, a, z
+            L(v, r.inputs["Value"])
+            return r.outputs[0]
+
+        def ma(op, x, y):
+            q = N("ShaderNodeMath")
+            q.operation, q.use_clamp = op, op != "MULTIPLY_ADD"
+            for i, v in enumerate((x, y)):
+                L(v, q.inputs[i]) if hasattr(v, "is_linked") else setattr(q.inputs[i], "default_value", v)
+            return q.outputs[0]
+
+        def mix(f, x, y):
+            q = N("ShaderNodeMix")
+            q.data_type = "RGBA"
+            L(f, q.inputs["Factor"]) if hasattr(f, "is_linked") else setattr(q.inputs["Factor"], "default_value", f)
+            for i, v in ((6, x), (7, y)):
+                L(v, q.inputs[i]) if hasattr(v, "is_linked") else setattr(q.inputs[i], "default_value", (*v, 1))
+            return q.outputs[2]
+        c = np.array(color)
+        col = mix(ramp(noise(9, 4), .35, .68), tuple(c), tuple(c * (1 - yellow * np.array([.10, .22, .55])) * .86))
+        ao = N("ShaderNodeAmbientOcclusion")
+        ao.samples, ao.inputs["Distance"].default_value = 6, .012
+        grime = ma("MULTIPLY", ramp(ao.outputs["AO"], .92, .45), ramp(noise(140, 8, .7), .25, .60))
+        col = mix(grime, col, tuple(c * .16 + np.array([.010, .007, .004])))
+        g = N("ShaderNodeNewGeometry")
+        sx = N("ShaderNodeSeparateXYZ")
+        L(g.outputs["Normal"], sx.inputs[0])
+        up = ma("MULTIPLY", ramp(sx.outputs[2], .55, .98), ma("ADD", ramp(noise(55, 8, .75), .42, .72), ramp(noise(1500, 2), .62, .72)))
+        dst = ma("MULTIPLY", up, dust)
+        col = mix(dst, col, (.21, .20, .18))
+        L(col, b.inputs["Base Color"])
+        # scratches: noise drawn out along two directions
+        sc = None
+        for k, ang in enumerate((.35, -1.05, 1.9)):
+            mp = N("ShaderNodeMapping")
+            mp.inputs["Rotation"].default_value, mp.inputs["Scale"].default_value = (.3 * k, .2, ang), (28, 1900, 1900)
+            L(tc, mp.inputs["Vector"])
+            v = ma("MULTIPLY", ramp(noise(1, 2, .5, mp.outputs[0]), .665, .72), ramp(noise(24, 3), .50, .66))
+            sc = v if sc is None else ma("MAXIMUM", sc, v)
+        grease = ma("MULTIPLY", ramp(noise(620, 2, .5, dist=1.4), .46, .54), ramp(noise(42, 3), .52, .64))
+        ro = ma("ADD", ramp(noise(17, 6, .7), .3, .7, rough * .80, rough * 1.35), ma("MULTIPLY", sc, .30 * wear))
+        ro = ma("ADD", ma("ADD", ro, ma("MULTIPLY", grease, .10 * wear)), ma("MULTIPLY", dst, .9))
+        L(ma("ADD", ro, ma("MULTIPLY", grime, .30)), b.inputs["Roughness"])
+        b.inputs["Specular IOR Level"].default_value = .42
+        h = ma("ADD", ma("MULTIPLY", noise(260, 4), .55), ma("MULTIPLY", sc, -.5))
+        bp = N("ShaderNodeBump")
+        bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = .22 * wear, .00035
+        L(h, bp.inputs["Height"])
+        L(bp.outputs["Normal"], b.inputs["Normal"])
+        self.m[name] = m
+        return m
+
     def image_mat(self, name, px, rough=.5, emit=0.0, base=1.0, coat=0.0):
         """Material from a numpy picture (h, w, 3), first row at the bottom, mapped by UV."""
         h, w = px.shape[:2]
@@ -281,9 +352,9 @@ def keyboard(k, w=.50, lampm=None, seed=1, rows=5, cols=14, dead=.12):
 
 def phone(k, up=False):
     """A plain Soviet rotary desk set of the 1970s-80s, 21 cm wide. Origin at its centre, front toward -y. -> (empty, handset empty, wheel)."""
-    body = k.mat("phone_ivory", (.52, .47, .36), .28, dirt=.32, coat=.25)
-    dark = k.mat("phone_dark", (.022, .021, .020), .26, dirt=.35, coat=.2)
-    pale = k.mat("phone_num", (.72, .70, .62), .45, dirt=.2)
+    body = k.aged("phone_ivory", (.40, .355, .255), .36, .42, 1.0, .8)
+    dark = k.aged("phone_dark", (.017, .0155, .014), .30, .30, 1.25)
+    pale = k.aged("phone_num", (.52, .49, .40), .50, .25, .8, .8)
     metal = k.mat("chrome", (.62, .62, .60), .24, 1, dirt=.35)
     # body: a lofted wedge with soft shoulders, wider at the foot
     ys = np.concatenate([[0, .004, .014, .030, .055], np.linspace(.09, .90, 13), [.945, .972, .988, .997, 1]])     # ends rolled over
@@ -339,10 +410,28 @@ def phone(k, up=False):
         o.append(t)
     st = k.box("ph_stop", Vector(dc) + R @ Vector((.036, -.024, .009)), (.016, .0035, .0022), metal, .0006, 2, (tilt, 0, math.radians(-34)))
     o.append(st)
-    for sx in (-1, 1):                                          # cradle: two horns with a plunger
-        for y in (.028, .070):
-            o.append(k.box("ph_horn", (sx * .044, y, .072), (.026, .010, .022), body, .004, 4))
-        o.append(k.lathe("ph_plunger", [(.0045, 0), (.0045, .010), (.003, .0115)], metal, 20, (sx * .044, .049, .074)))
+    o.append(k.box("ph_base", (0, -.0025, .0012), (.2125, .2015, .0052), dark, .0016, 3))                      # the metal floor plate shows as a dark line under the shell
+    for sx in (-1, 1):
+        for y in (-.082, .078):
+            o.append(k.lathe("ph_foot", [(.0085, -.0030), (.0085, .0010), (.0070, .0016)], dark, 24, (sx * .088, y, .0008)))
+    for sx in (-1, 1):                                          # cradle: a saddle grown out of the shell, two tapering prongs with a round valley, a plunger
+        Y, Z = np.linspace(.0145, .0835, 40), []
+        for y in Y:
+            q = abs(y - .049) / .0345
+            Z.append(.0745 + .0225 * np.clip((q - .36) / .30, 0, 1) ** 1.6 * (1 - np.clip((q - .82) / .18, 0, 1) ** 2.2 * .96) if q > .36 else .0745)
+        V, F, M = [], [], 14
+        for y, z in zip(Y, Z):
+            q = abs(y - .049) / .0345
+            w_ = .0135 * (1 - .28 * np.clip((z - .0745) / .0225, 0, 1)) * (1 - .25 * max(0, q - .85) / .15)
+            for i in range(M):
+                t = i / (M - 1) * math.pi
+                V.append((sx * .044 + w_ * math.copysign(abs(math.cos(t)) ** .45, math.cos(t)), y, .066 + (z - .066) * abs(math.sin(t)) ** .45))
+        F = [(a * M + i, (a + 1) * M + i, (a + 1) * M + i + 1, a * M + i + 1) for a in range(39) for i in range(M - 1)] + [tuple(range(M)), tuple(reversed(range(39 * M, 40 * M)))]
+        hn = k.mesh("ph_horn", V, F, body, True)
+        su = hn.modifiers.new("s", "SUBSURF")
+        su.levels = su.render_levels = 1
+        o.append(hn)
+        o.append(k.lathe("ph_plunger", [(.0045, 0), (.0045, .010), (.003, .0115)], metal, 20, (sx * .044, .049, .0725)))
     # handset: a swept bar with round cups
     H = []
     t_ = np.linspace(-1, 1, 41)

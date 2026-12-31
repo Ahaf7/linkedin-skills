@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import petrov_time as T  # noqa: E402
 from petrov_art import SOVIET, geo  # noqa: E402
 
 cv2.setNumThreads(1)
@@ -198,7 +199,7 @@ tube_drop = lambda f, ghost=False: tube_track(f, ghost, g0=.70, gone=22)
 tube_far = lambda f, ghost=False: tube_track(f, ghost, g0=.58, v=1 / 500)
 
 
-def tube_ask(f, off=46):
+def tube_ask(f, off=37):
     """The question: the alert still stands on the tube. Then the set is switched off: the picture falls to a line, then to a point."""
     if f < off:
         return tube_alert(f + 70)
@@ -308,6 +309,35 @@ def tube_alert(f):
     y0, x0 = 535 - word.shape[0] // 2, 700 - word.shape[1] // 2
     im[y0:y0 + word.shape[0], x0:x0 + word.shape[1]] += word * on
     return im
+
+
+@lru_cache(1)
+def scope_base(n=1000):
+    """A round scope: range rings, bearing ticks, returns from the ground close to the centre. Nothing else."""
+    im, c = np.zeros((n, n), np.uint8), n // 2
+    for k in range(1, 5):
+        cv2.circle(im, (c, c), int(c * .23 * k), 70, 1, cv2.LINE_AA)
+    for a in range(0, 360, 10):
+        t = math.radians(a)
+        r0, r1 = c * (.93 if a % 30 else .88), c * .965
+        cv2.line(im, (int(c + r0 * math.sin(t)), int(c - r0 * math.cos(t))), (int(c + r1 * math.sin(t)), int(c - r1 * math.cos(t))), 150, 2, cv2.LINE_AA)
+    r = np.random.default_rng(12)
+    g = np.zeros((n, n), np.float32)
+    for _ in range(420):
+        d, t = abs(r.normal(0, .065)) + .015, r.uniform(0, 6.283)
+        cv2.circle(g, (int(c + c * d * math.cos(t)), int(c + c * d * math.sin(t))), int(r.integers(2, 6)), float(r.uniform(.2, .9)), -1, cv2.LINE_AA)
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) - c
+    return im.astype(np.float32) / 255, g, np.arctan2(xx, -yy), np.hypot(xx, yy) / c
+
+
+def tube_radar(f):
+    rings, ground, ang, rad = scope_base()
+    b = (f * .115 + 2.2) % (2 * math.pi)                              # one turn in under two seconds; the trace fades behind the beam
+    lag = (b - ang) % (2 * math.pi)
+    im = rings * .55 + ground * (.16 + 1.5 * np.exp(-lag / .8)) + .26 * np.exp(-lag / .55) * (rad < .97) + 1.7 * np.exp(-(lag * rad / .010) ** 2) * (rad < .97)
+    nz = np.random.default_rng(f // 2).random((250, 250)).astype(np.float32)
+    im += .22 * np.exp(-lag / .5) * cv2.resize(np.clip(nz - .82, 0, 1) * 3, (1000, 1000), interpolation=cv2.INTER_LINEAR) * (rad < .97)
+    return im.astype(np.float32)
 
 
 GHOST = (tube_map, tube_five, tube_track, tube_quiet, tube_drop, tube_far)
@@ -425,7 +455,7 @@ def compose(sh, f, look):
             if g == "cold" and sh.get(f"{l}_id") is not None and look.get("ids"):
                 idm = sh.get(f"{l}_id")
                 on = idm[..., 2] > .5
-                n = np.round(idm[..., 0] * 1000).astype(int) * on
+                n = cv2.dilate((np.round(idm[..., 0] * 1000) * on).astype(np.float32), np.ones((3, 3) if sh.s < .6 else (7, 7), np.uint8)).astype(int)      # the soft edge of a lamp belongs to the lamp
                 lut = np.array([1.0] + [look["ids"](i) for i in range(1, n.max() + 1)], np.float32)
                 q[..., :3] *= cv2.GaussianBlur(lut[n], (0, 0), .7)[..., None]
             v = q if v is None else v + q
@@ -449,7 +479,11 @@ def compose(sh, f, look):
             mm = np.maximum(m, 1e-4)
             pic = cv2.remap(t, uv[..., 0] / mm * (tw - 1), (1 - uv[..., 1] / mm) * (th - 1), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
             v[..., :3] += (np.maximum(pic, 0) * m * look.get("tube_k", 1.0))[..., None] * PHOS
-        if look.get("paint"):
+        if uv is not None and look.get("ink") is not None:             # what is being printed: the paper lets less light back
+            t, m = look["ink"], np.maximum(uv[..., 2], 1e-4)
+            k = cv2.remap(t, uv[..., 0] / m * (t.shape[1] - 1), (1 - uv[..., 1] / m) * (t.shape[0] - 1), cv2.INTER_LINEAR)
+            v[..., :3] *= 1 - (k * uv[..., 2] * .90)[..., None]
+        if look.get("paint") and l == "bg":
             look["paint"](v, sh)
         z = sh.get(f"{l}_z")
         Z = z[..., 0] / np.maximum(z[..., 1], 1e-3)
@@ -482,6 +516,10 @@ def compose(sh, f, look):
             coc = cv2.dilate(coc, np.ones((3, 3), np.uint8))
         v = defocus(v, coc)
         out = v[..., :3] if out is None else out * (1 - v[..., 3:]) + v[..., :3]
+    if look.get("shade"):                                             # the lamp's hood keeps the upper part of the picture dim: (share of the height, how much light is left)
+        y1, k = look["shade"]
+        t = np.clip(np.arange(oh) / oh / y1, 0, 1)
+        out = out * (k + (1 - k) * t * t * (3 - 2 * t))[:, None, None].astype(np.float32)
     return out
 
 
@@ -600,27 +638,28 @@ def strike(f, t0):
 
 
 breathe = lambda f: math.sin(2 * math.pi * f / 118)
+# in frames of the first timing; petrov_time.py turns them into frames of the reel
 CUTS = [("wide", 0, 57), ("crt", 57, 108), ("shoulder", 108, 139), ("hand", 139, 167), ("log", 167, 203), ("relay", 203, 234), ("map", 234, 272), ("macro", 272, 308), ("five", 308, 344),
-        # the officer on duty; no launch button, a telephone
-        ("duty", 344, 394), ("rank", 394, 438), ("keys", 438, 494), ("phone2", 494, 538),
-        # the alarm went up by itself; what will he say?
-        ("up", 538, 578), ("command", 578, 625), ("hover", 625, 683),
+        # the officer on duty: his post, his rank and name on the duty order; no launch button, a telephone
+        ("slip", 344, 392), ("name", 392, 438), ("keys", 438, 494), ("phone2", 494, 538),
+        # the alarm went up by itself; what will he report? The page is empty
+        ("tele", 538, 578), ("command", 578, 625), ("blank", 625, 683),
         # the crew checks: no fault
         ("crew", 683, 735), ("test", 735, 773),
-        # only five?
-        ("only", 773, 836), ("pov", 836, 890), ("still", 890, 927),
-        # he lifts the receiver
-        ("lift", 927, 992), ("empty", 992, 1048), ("alone", 1048, 1109),
+        # only five? who starts a nuclear war like this? His own picture shows no trace; then nothing, for more than a second
+        ("only", 773, 836), ("walls", 836, 890), ("glass", 890, 927),
+        # he lifts the receiver; the line lights up higher up; the red word is still on
+        ("lift", 927, 992), ("board", 992, 1048), ("sign", 1048, 1109),
         # the wait
-        ("clock", 1109, 1168), ("breath", 1168, 1204), ("quiet", 1204, 1245),
+        ("clock", 1109, 1152), ("clockm", 1152, 1204), ("quiet", 1204, 1245),
         # what the satellite saw
         ("clouds", 1245, 1365),
         # perhaps they would have seen it without him; he did not know
-        ("drop", 1365, 1408), ("others", 1408, 1450), ("wait", 1450, 1510),
+        ("drop", 1365, 1408), ("radar", 1408, 1450), ("wait", 1450, 1510),
         # in his place
-        ("seat", 1510, 1555), ("ask", 1555, 1619), ("end", 1619, 1798)]
-SAME = {"end": "wide", "ask": "crt", "five": "map", "rank": "shoulder", "up": "relay", "hover": "hand", "test": "relay", "only": "map", "still": "shoulder", "alone": "wide", "breath": "duty",
-        "quiet": "map", "drop": "command", "others": "crew", "wait": "duty", "seat": "pov"}        # shots that look again at a plate, from another framing
+        ("chair", 1510, 1555), ("ask", 1555, 1619), ("end", 1619, 1700)]
+CUTS = [(n, int(round(T.new(a))), T.END if n == "end" else int(round(T.new(b)))) for n, a, b in CUTS]
+SAME = {"end": "wide", "ask": "crt", "five": "map", "test": "relay", "only": "map", "quiet": "map", "drop": "command", "wait": "duty"}        # shots that look again at a plate, from another framing and with other news on it
 
 
 def look_wide(f, F):
@@ -685,27 +724,18 @@ def look_five(f, F):
 
 def look_ask(f, F):
     """«Would you believe the screen?»: closer and closer to it, then it is switched off and only a point of light is left."""
-    k = 1 - ramp(f, 45, 52)
-    z = 1.12 + .30 * smooth(f / 63) + .75 * ramp(f, 44, 63)
-    return dict(gain=dict(alarm=.34 * k, cold=.55 * k + .02, crt=.8 * k), move=(0, 0, 0), zoom=z, aim=ramp(f, -30, 54), focus=.86, ap=17, tube=phosphor(tube_ask, f, persist=2), tube_k=1.0), 1.9
+    k = 1 - ramp(f, 36, 43)
+    z = 1.12 + .30 * smooth(f / 46) + .75 * ramp(f, 35, 50)
+    return dict(gain=dict(alarm=.34 * k, cold=.55 * k + .02, crt=.8 * k), move=(0, 0, 0), zoom=z, aim=ramp(f, -30, 42), focus=.86, ap=17, tube=phosphor(tube_ask, f, persist=2), tube_k=1.0), 1.9
 
 
 def look_end(f, F):
     """After the story: the alarm is dark, the hall falls out of focus behind the channel image."""
-    d = 1 - .45 * ramp(f, 0, 40)
-    return dict(gain=dict(alarm=0, cold=.40 * d, crt=.30 * d), move=(.0, .0, .24 - .20 * f / 179), focus=.62, ap=17, tube=phosphor(tube_limb, f + 20), tube_k=.28 * d), 1.7
+    d = .8 - .3 * ramp(f, 0, 30)
+    return dict(gain=dict(alarm=0, cold=.40 * d, crt=.30 * d), move=(.0, .0, .24 - .08 * f / 50), focus=.62, ap=17, tube=phosphor(tube_limb, f + 20), tube_k=.28 * d), 1.7
 
 
 red = lambda F, lo=.8, T=40: lo + (1 - lo) * math.sin(2 * math.pi * F / T)     # the panel's slow pulse
-
-
-def look_duty(f, F):
-    return dict(gain=dict(alarm=.66 * red(F, .85), cold=.55, crt=.7), zref=2.4, pan=(-.058 + .012 * f / 50, 0), move=(0, 0, .02 + .16 * f / 50), focus=1.55 + 3 * (1 - ramp(f, 3, 15)), ap=15, fg=(0, 1.1 * breathe(f)), tube=phosphor(tube_track, f), tube_k=.9), 1.9
-
-
-def look_rank(f, F):
-    """His shoulder: two stripes, two stars, wool. The red light travels over it."""
-    return dict(gain=dict(alarm=1.0 * red(F, .70), cold=.62), zoom=1.42 - .05 * f / 44, pan=(.10 - .05 * f / 44, -.03), move=(0, 0, 0), focus=.80, ap=20, fg=(0, 1.3 * breathe(f + 60)), tube=phosphor(tube_track, f + 50), tube_k=.7), 2.6
 
 
 def look_keys(f, F):
@@ -718,29 +748,118 @@ def look_phone2(f, F):
     return dict(gain=dict(alarm=.60 * red(F), cold=.80, crt=.9), move=(.003 - .006 * f / 44, 0, .025 + .06 * f / 44), focus=3.2 - 2.58 * p, ap=15, tube=phosphor(tube_track, f + 90), tube_k=.9), 1.9
 
 
-UP_T = [1, 3, 5, 8, 10, 13, 15, 18, 21, 24, 27, 30]
+def project(sh, P):
+    """Where a point of the set stands in the plate, in pixels from its centre, and its depth."""
+    c, t = np.array(sh.cam["cam"], float), np.array(sh.cam["at"], float)
+    z = (t - c) / np.linalg.norm(t - c)
+    x = np.cross(z, (0, 0, 1.0))
+    x /= np.linalg.norm(x)
+    y, fl = np.cross(x, z), sh.cam["lens"] / 36 * sh.size[1]
+    q = np.atleast_2d(P) - c
+    d = q @ z
+    return np.stack([fl * (q @ x) / d, -fl * (q @ y) / d], 1), d
 
 
-def look_up(f, F):
-    """The same cabinet, now fast and to the other side: the alarm goes up by itself."""
-    n = sum(f >= t for t in UP_T)
+TELE = (60.0, 2160, .2489, .0338, .215)                              # the teleprinter's place, paper width in px, paper length, where the line is struck, paper width (m)
 
+
+def look_tele(f, F):
+    """Nobody touches it: the line is finished, the paper moves up, the next line says the word that stands on the wall."""
+    strips = tele_lines(_PLATES[0])
+    X, w, L, s0, pw = TELE
+    row = 10
+    if f < 13:
+        head, r, lf = 27 + .62 * f, row, 0.0
+    else:
+        head, r, lf = max(-1, (f - 18) * .92), row + 1, 1 - ramp(f, 13, 17)
+    H_ = int(L / pw * w)
+    im = np.zeros((H_, w), np.float32)
+    n = strips.shape[1]
+    for k in range(r + 1):
+        y = H_ - (s0 / pw * w + (r - k - lf) * n) - n / 2
+        a = strips[k].astype(np.float32) / 255
+        x0 = 190 + (430 if k in (5, 11) else 0)
+        if k == r:
+            a = a * (np.arange(w) < x0 + head * 40 + 14)[None]
+        y = int(round(y))
+        if 0 <= y < H_ - n:
+            im[y:y + n] = np.maximum(im[y:y + n], a)
+    hx = lambda c, x0: ((x0 + c * 40 + 20) / w - .5) * pw
+    x1 = hx(27 + .62 * min(f, 13), 190)
+    x2 = hx(max(0, head), 620)
+    x = x1 + (x2 - x1) * ramp(f, 13, 18) if f < 18 else x2
+    x = round(x / .004) * .004 if f < 13 or f >= 18 else x                 # the unit steps from letter to letter
+    sh = _S["tele"]
+    p, _ = project(sh, np.array([[X, -.0145, .152], [X + x, -.0145, .152]]))
+    d = (p[1] - p[0]) / sh.s
+    k = .5 * math.sin(f * 2.4)
+    return dict(gain=dict(alarm=.60 * red(F), cold=.95), zref=.40, zoom=1.06 + .10 * smooth(f / 40), pan=(-.02 + .03 * smooth(f / 40), -.02), move=(-.004 + .010 * f / 40, 0, .004), focus=.372, ap=3.6, fg=(d[0], d[1] + k), ink=im, shade=(.62, .16)), 2.1
+
+
+@lru_cache(1)
+def tele_lines(plates):
+    return np.load(Path(plates) / "tele.npy")
+
+
+def look_slip(f, F):
+    """The duty order: post and date. The lamp's light and the red of the room lie across the paper."""
+    u = smooth(f / 46)
+    return dict(gain=dict(alarm=.75 * red(F, .75), cold=.90), zoom=1.0 + .07 * u, pan=(-.01 + .02 * u, .02 - .03 * u), move=(-.003 + .006 * u, 0, .002), focus=.300 - .010 * u, ap=2.4), 1.35
+
+
+def look_name(f, F):
+    """«подполковник / ПЕТРОВ С. Е.», letters pressed into the paper; the focus finds his name."""
+    u = smooth(f / 44)
+    return dict(gain=dict(alarm=.80 * red(F, .70), cold=.85), zoom=1.0 + .06 * u, pan=(-.055 + .035 * u, .01), move=(.002 - .004 * u, 0, .001), focus=.300 - .060 * ramp(f, 2, 15), ap=2.6), 1.35
+
+
+def look_blank(f, F):
+    """«What will he report?» A sharpened pencil lies on the page. The lines under the date are empty."""
+    u = smooth(f / 56)
+    return dict(gain=dict(alarm=.45 * red(F, .60), cold=.85), zoom=1.05 + .08 * u, pan=(.03 - .05 * u, .03 - .02 * u), move=(-.004 + .008 * u, 0, .003), focus=.215 + .110 * ramp(f, 14, 36), ap=5.5), 1.7
+
+
+def look_walls(f, F):
+    """The two maps on the wall, seen along the glass: first one country is sharp, then the other."""
+    u = ramp(f, 14, 38)
+    return dict(gain=dict(alarm=.60 * red(F, .75), cold=1.05), zoom=1.03 + .08 * smooth(f / 54), pan=(-.02 + .05 * smooth(f / 54), .0), move=(-.02 + .06 * f / 54, 0, .03), zref=1.8, focus=1.35 + 1.75 * u, ap=17), 1.9
+
+
+def look_glass(f, F):
+    """His own picture: the edge of the Earth, and no trace over it. The red light sinks; everything waits for him."""
+    k = 1 - .80 * ramp(f, 4, 44)
+    return dict(gain=dict(alarm=.85 * k * red(F, .85, 60), cold=.40 * k + .06, crt=.7), zref=.40, zoom=1.02 + .14 * f / 62, move=(.0, .0, .004), focus=.405, ap=6, tube=phosphor(tube_limb, f + 60), tube_k=.55), 1.8
+
+
+def look_board(f, F):
+    """A line at a higher post lights up, blinks, stays: he is through."""
     def ids(i):
-        c = 11 - i % 12
-        return 12.0 if c == n - 1 else (5.0 if c < n else .06)
-    return dict(gain=dict(alarm=.42 * red(F), cold=.55), zoom=1.22, move=(.040 - .085 * f / 40, 0, .02 + .05 * f / 40), focus=.62 + .30 * ramp(f, 0, 30), ap=15, ids=ids), 2.4
+        if i == 272:
+            return .04 if f < 5 else (8.5 if (f - 5) % 8 < 4 or f > 26 else .3)
+        return .55 if (i * 2654435761) % 997 / 997 > .86 else .03
+    return dict(gain=dict(alarm=.55, cold=.85), zref=.55, zoom=1.06 + .10 * smooth(f / 52), move=(-.012 + .020 * f / 52, 0, .006), focus=.530, ap=6, ids=ids), 2.0
+
+
+def look_sign(f, F):
+    """«And he was not sure»: the word is still on."""
+    a = red(F, .84, 60) * (.35 if f in (17, 18, 21) else 1)
+    return dict(gain=dict(alarm=.26 * a, cold=.55), zref=1.3, zoom=1.12 + .05 * f / 57, pan=(-.03 + .05 * f / 57, .02), move=(-.03 + .06 * f / 57, 0, .02), focus=1.15 + 1.0 * ramp(f, 8, 44), ap=15), 1.7
+
+
+def look_radar(f, F):
+    """Other eyes look at the same sky: the beam goes round and finds nothing."""
+    return dict(gain=dict(alarm=.0, cold=.85, crt=.9), zref=.85, zoom=.98 + .08 * f / 42, move=(.012 - .024 * f / 42, 0, .008), focus=.90, ap=8, tube=phosphor(tube_radar, f, lines=230, persist=0), tube_k=1.15), 2.0
+
+
+def look_chair(f, F):
+    """«If you were in his place»: the chair is empty."""
+    u = smooth(clip01(f / 44))
+    return dict(gain=dict(alarm=.66 * red(F, .85), cold=.55, crt=.9), zref=1.6, zoom=1.03 + .10 * u, pan=(.01, .02 - .03 * u), move=(.02 - .03 * u, 0, .06 * u), focus=1.10 + .75 * ramp(f, 16, 38), ap=13, tube=phosphor(tube_alert, f + 25), tube_k=1.0), 2.0
 
 
 def look_command(f, F):
     k = ramp(f, 0, 5)
     return dict(gain=dict(alarm=.75 * k * red(F, .75, 24), cold=.42, crt=.75), zref=3.6, move=(.03 - .05 * f / 47, 0, .05 + .50 * f / 47), focus=3.4, ap=16, tube=phosphor(tube_far, f + 30), tube_k=.85), 1.9
-
-
-def look_hover(f, F):
-    """«What will he report?» The hand waits over the receiver, moves back a little, stays."""
-    y = 26 - 30 * ramp(f, 8, 24) + 16 * ramp(f, 34, 50)
-    return dict(gain=dict(alarm=.60 * red(F), cold=.45, crt=.8), zoom=1.20, pan=(-.02, .03), move=(-.010 + .016 * f / 58, 0, .010 + .045 * f / 58), focus=.60, ap=15, keep=dict(fg=(0, 1, 0, .55)), fg=(1.4 * math.sin(f * .41) - 6 * ramp(f, 8, 24), y + 1.8 * math.sin(f * .53)),
-                tube=phosphor(tube_alert, f + 60), tube_k=.8), 2.3
 
 
 def look_crew(f, F):
@@ -768,17 +887,6 @@ def look_only(f, F):
     return dict(gain=dict(alarm=1.0 * red(F), cold=1.2, crt=.8), zoom=1.42 - .38 * smooth(f / 62), move=(0, 0, .02), focus=.66, ap=11, tube=phosphor(tube_track, f + 20), tube_k=1.1), 1.45
 
 
-def look_pov(f, F):
-    p = ramp(f, 20, 36)
-    return dict(gain=dict(alarm=.62 * red(F), cold=.62, crt=.8), zref=1.4, move=(.010 - .016 * f / 54, 0, .01 + .11 * f / 54), focus=.86 + 3.4 * (1 - p), ap=13, tube=phosphor(tube_limb, f + 60), tube_k=.95), 1.9
-
-
-def look_still(f, F):
-    """Everything waits for him."""
-    k = 1 - .45 * ramp(f, 0, 30)
-    return dict(gain=dict(alarm=.80 * k * red(F, .85, 60), cold=.36 * k), zoom=1.10 + .06 * f / 37, pan=(-.03, .0), move=(0, 0, 0), focus=.80, ap=20, fg=(0, .8 * breathe(f + 25)), tube=phosphor(tube_alert, f + 40), tube_k=.7), 2.6
-
-
 def look_lift(f, F):
     """The receiver goes up 11 cm; the cord follows. The hand was already heard on it."""
     u = 1 - ramp(f, 1, 24) - .035 * math.sin(clip01((f - 22) / 16) * math.pi)
@@ -786,51 +894,52 @@ def look_lift(f, F):
     return dict(gain=dict(alarm=.50 * red(F, .85, 60), cold=.75, crt=.8), move=(-.002 + .004 * f / 65, 0, .030 + .035 * f / 65), focus=.66, ap=11, fg=(x, y), cord=(y, x, .49, .745), keep=dict(fg=(0, 1, 0, .60), cd=(0, .32, 0, 1)), tube=phosphor(tube_alert, f + 77), tube_k=.8), 2.1
 
 
-def look_empty(f, F):
-    """The empty cradle while he says it."""
-    return dict(gain=dict(alarm=.42 * red(F, .85, 60), cold=.90, crt=.8), move=(.003 - .006 * f / 56, 0, .020 + .030 * f / 56), focus=.33, ap=6), 2.1
-
-
-def look_alone(f, F):
-    a = red(F, .8, 60)
-    return dict(gain=dict(alarm=.62 * a, cold=.30, crt=.45), zref=4.0, zoom=1.52 - .16 * smooth(f / 61), pan=(-.06 + .03 * f / 61, .17 - .03 * f / 61), move=(0, 0, .04), focus=2.1, ap=10, fg=(0, .9 * breathe(f)), tube=phosphor(tube_limb, f + 20), tube_k=.8), 2.0
-
-
-def hands(minutes, blur=0.0):
-    """The hands of the wall clock, laid on its dial in the plate: dark steel, a soft shadow, blurred when they run."""
+def hands(minutes, lean=0.0):
+    """The hands of the wall clock in the plane above its dial, seen by the plate's own camera: painted steel with a ridge, a soft shadow under them."""
     def paint(v, sh):
         h, w = v.shape[:2]
-        fl, d = sh.cam["lens"] / 36 * h, 1.25 - .030
-        cx, cy, R = w / 2 + fl * .012 / d, h / 2 - fl * .075 / d, fl * .150 / d
-        def cover(ox, oy, soft):
-            m = np.zeros((h, w), np.float32)
-            N = 1 if blur < .05 else 8
-            for q in range(N):
-                t = minutes + blur * (q / N - .5)
-                o = np.zeros((h, w), np.uint8)
-                for a, L, th in ((t / 720 * 2 * math.pi, .50, .050), (t / 60 * 2 * math.pi, .80, .034)):
-                    c, n = np.array([math.sin(a), -math.cos(a)]), np.array([math.cos(a), math.sin(a)])
-                    b = np.array([cx + ox, cy + oy])
-                    p = np.array([b - c * R * .13 + n * R * th * .6, b - c * R * .13 - n * R * th * .6, b + c * R * L - n * R * th * .35, b + c * R * L + n * R * th * .35])
-                    cv2.fillPoly(o, [np.round(p * 16).astype(np.int32).reshape(-1, 1, 2)], 255, cv2.LINE_AA, 4)
-                cv2.circle(o, (int((cx + ox) * 16), int((cy + oy) * 16)), int(R * .055 * 16), 255, -1, cv2.LINE_AA, 4)
-                m += o.astype(np.float32) / 255 / N
-            return cv2.GaussianBlur(m, (0, 0), soft)[..., None]
-        v[..., :3] *= 1 - .45 * cover(R * .035, R * .05, R * .022)
-        a = cover(0, 0, .7)
-        v[..., :3] = v[..., :3] * (1 - a) + v[..., :3] * .09 * a
+        C0, R = np.array([40.0, -.0555, 2.05]), .150
+
+        def cover(polys, off, soft):
+            o = np.zeros((h, w), np.uint8)
+            for q in polys:
+                P = C0 + np.array([[x * R, 0, z * R] for x, z in q]) + np.array(off)
+                xy, _ = project(sh, P)
+                cv2.fillPoly(o, [np.round((xy + [w / 2, h / 2]) * 16).astype(np.int32).reshape(-1, 1, 2)], 255, cv2.LINE_AA, 4)
+            return cv2.GaussianBlur(o.astype(np.float32) / 255, (0, 0), soft)[..., None]
+        full, half = [], []
+        for a, L, th, tail in ((minutes / 720 * 2 * math.pi, .54, .046, .13), ((minutes + lean) / 60 * 2 * math.pi, .845, .030, .17)):
+            c, n = np.array([math.sin(a), math.cos(a)]), np.array([math.cos(a), -math.sin(a)])
+            A = [-c * tail + n * th * .50, c * L * .80 + n * th * .62, c * L]
+            B = [c * L * .80 - n * th * .62, -c * tail - n * th * .50]
+            full.append(A + B), half.append([-c * tail, c * L] + B)
+        cap = [[(.060 * math.cos(t), .060 * math.sin(t)) for t in np.linspace(0, 6.283, 48)]]
+        px = sh.size[1] / 1920
+        v[..., :3] *= 1 - .50 * cover(full + cap, (.0042, .0050, -.0062), 5.5 * px)
+        for polys, k in ((full, .055), (half, .115), (cap, .10)):
+            a = cover(polys, (0, -.001, 0), .7)
+            v[..., :3] = v[..., :3] * (1 - a) + (v[..., :3] * .25 + v[..., :3].mean() * .75) * k * a
     return paint
 
 
+STEPS = [6 + 3.32 * k for k in range(23)]                             # one jump for each minute, over both shots (frames from the first of them); petrov_sound.py strikes on the same ones
+
+
+def minutes_at(g):
+    """About 23 minutes of waiting. The start is only «after midnight»: no source here gives the minute. A slave clock's hand jumps and shivers."""
+    n = sum(g >= t for t in STEPS)
+    e = g - STEPS[n - 1] if n else 9
+    return 9 + n, (.30 * math.exp(-e / .8) * math.cos(e * 2.6) if n and e < 4 else 0)
+
+
 def look_clock(f, F):
-    """About 23 minutes of waiting pass on the dial. The start is only «after midnight»: no source here gives the minute."""
-    q = lambda x: 9 + 23 * ramp(x, 9, 50)
-    return dict(gain=dict(alarm=.42 * red(F, .75, 60), cold=.85), zref=1.2, pan=(.035, .0), move=(0, 0, .0 + .09 * f / 59), focus=1.22, ap=8, paint=hands(q(f), q(f + .5) - q(f - .5))), 1.75
+    return dict(gain=dict(alarm=.26 * red(F, .70, 60), cold=.78), zref=1.2, zoom=1.02, pan=(.0, .0), move=(.006 - .012 * f / 43, 0, .02 + .10 * f / 43), focus=1.19, ap=8, paint=hands(*minutes_at(f))), 1.9
 
 
-def look_breath(f, F):
-    a = red(F, .8, 60)
-    return dict(gain=dict(alarm=.40 * a, cold=.36, crt=.55), zref=2.4, zoom=1.50 + .05 * f / 36, pan=(.12, .10), move=(0, 0, .02), focus=1.55, ap=15, fg=(0, 1.5 * breathe(f * 1.4)), tube=phosphor(tube_far, f + 90), tube_k=.8), 2.2
+def look_clockm(f, F):
+    """Close to the minute hand."""
+    g = f + 43
+    return dict(gain=dict(alarm=.26 * red(F, .70, 60), cold=.72), zref=.43, zoom=1.04 + .06 * f / 48, move=(.004 - .008 * f / 48, 0, .003), focus=.480, ap=5, paint=hands(*minutes_at(g))), 1.8
 
 
 def look_quiet(f, F):
@@ -844,37 +953,24 @@ def look_drop(f, F):
     return dict(gain=dict(alarm=.60 * k, cold=.50, crt=.75), zref=3.6, zoom=1.12, pan=(.0, .04), move=(-.03 + .05 * f / 43, 0, .30 - .24 * f / 43), focus=3.4, ap=16, tube=phosphor(tube_drop, f), tube_k=.85), 1.9
 
 
-def look_others(f, F):
-    ids = lambda i: 5.0 if (i * 2654435761 + f // 7 * 389) % 997 / 997 > .35 else .10
-    return dict(gain=dict(alarm=0, cold=.75, crt=.8), zref=1.9, zoom=1.16, pan=(.05, -.02), move=(.03 - .05 * f / 42, 0, .03), focus=3.3 - 1.55 * ramp(f, 6, 24), ap=14, ids=ids, tube=phosphor(tube_limb, f + 30), tube_k=.7), 3.0
-
-
 def look_wait(f, F):
     """«But he did not know»: the red light of that night is back on him alone; the picture leaves him there."""
     return dict(gain=dict(alarm=.62 * red(F, .85, 60), cold=.20, crt=.5), zref=2.4, zoom=1.34 - .30 * smooth(f / 60), pan=(.10 - .08 * smooth(f / 60), .07 - .06 * smooth(f / 60)), move=(0, 0, .02), focus=1.55, ap=17, fg=(0, 1.1 * breathe(f)), tube=phosphor(tube_track, f), tube_k=.7), 2.0
 
 
-def look_seat(f, F):
-    """«If you were in his place»: his chair, his telephone; then we turn to the screen."""
-    u = smooth(clip01(f / 45))
-    return dict(gain=dict(alarm=.55 * red(F, .85), cold=.60, crt=.9), zref=1.4, zoom=1.02 + .16 * u, pan=(-.02 + .125 * u, -.02 * u), move=(0, 0, .02), focus=.70 + .15 * u, ap=12, tube=phosphor(tube_alert, f + 25), tube_k=1.0), 1.9
-
-
-LOOK = dict(duty=look_duty, rank=look_rank, keys=look_keys, phone2=look_phone2, up=look_up, command=look_command, hover=look_hover, crew=look_crew, test=look_test, only=look_only, pov=look_pov, still=look_still, lift=look_lift,
-            empty=look_empty, alone=look_alone, clock=look_clock, breath=look_breath, quiet=look_quiet, drop=look_drop, others=look_others, wait=look_wait, seat=look_seat,
-            five=look_five, ask=look_ask, end=look_end, wide=look_wide, crt=look_crt, shoulder=look_shoulder, hand=look_hand, log=look_log, relay=look_relay, map=look_map, macro=look_macro)
-_S = {}
+LOOK = {n: globals()[f"look_{n}"] for n, _, _ in CUTS if n != "clouds"}
+_S, _PLATES = {}, [None]
 
 
 def frame(args):
     F, plates, s = args
     n, a, b = next(c for c in CUTS if c[1] <= F < c[2])
     if n == "clouds":
-        y = film(clouds(F, F - a, plates, s), F, s, 1.35)
+        y = film(clouds(F - a + 1245, F - a, plates, s), F, s, 1.35)
         return (y * 255 + np.random.default_rng(F).uniform(-.5, .5, y.shape).astype(np.float32)).clip(0, 255).astype(np.uint8)
     if n not in _S:
         _S.clear()
-        _S[n] = Shot(Path(plates) / SAME.get(n, n), s)
+        _S[n], _PLATES[0] = Shot(Path(plates) / SAME.get(n, n), s), plates
     look, expo = LOOK[n](F - a, F)
     r = np.random.default_rng(F)                                      # gate weave: well under a pixel
     look["roll"] = look.get("roll", 0) + .0004 * math.sin(F * .31)
@@ -891,7 +987,7 @@ def frame(args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("plates"), ap.add_argument("out"), ap.add_argument("--from", dest="a", type=int, default=0), ap.add_argument("--to", dest="b", type=int, default=310)
+    ap.add_argument("plates"), ap.add_argument("out"), ap.add_argument("--from", dest="a", type=int, default=0), ap.add_argument("--to", dest="b", type=int, default=T.END)
     ap.add_argument("--scale", type=float, default=1.0), ap.add_argument("--still")
     q = ap.parse_args()
     if q.still:
