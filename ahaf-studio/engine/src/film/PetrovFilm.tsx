@@ -66,11 +66,12 @@ const LIGHT = {x: 705, y: 662}, FIN = {x: 540 - D / 2 + (LIGHT.x - RING.x + RING
 
 export const PetrovEnd: React.FC<EndProps> = ({video, audio, logo, cues, lead, lines, startFrom}) => {
   const f = useCurrentFrame() - lead;
-  const u = tw(f, [-6, 13], [0, 1], Easing.bezier(0.45, 0, 0.12, 1)), k = Math.exp(Math.log(10) * (1 - u));
+  const u = tw(f, [-6, 9], [0, 1], Easing.bezier(0.45, 0, 0.12, 1)), k = Math.exp(Math.log(10) * (1 - u));
   const px = 540 + (FIN.x - 540) * u, py = 960 + (FIN.y - 960) * u;
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <OffthreadVideo src={staticFile(video)} startFrom={startFrom} muted />
+      <AbsoluteFill style={{background: '#030507', opacity: tw(f, [-2, 4], [0, 0.86])}} />
       <div style={{position: 'absolute', left: 540 - D / 2, top: 150, transformOrigin: `${FIN.x - 540 + D / 2}px ${FIN.y - 150}px`, transform: `translate(${px - FIN.x}px, ${py - FIN.y}px) scale(${k})`, width: D, height: D, borderRadius: '50%', overflow: 'hidden', background: '#000', boxShadow: '0 30px 90px rgba(0,0,0,.75)',
         opacity: tw(f, [-6, -2], [0, 1])}}>
         {logo
@@ -78,8 +79,8 @@ export const PetrovEnd: React.FC<EndProps> = ({video, audio, logo, cues, lead, l
           : <div style={{width: '100%', height: '100%', boxSizing: 'border-box', borderRadius: '50%', border: '5px dashed rgba(238,228,206,.55)', background: 'rgba(5,8,12,.72)', display: 'flex', alignItems: 'center',
               justifyContent: 'center', textAlign: 'center', direction: 'rtl', fontFamily: FONT.arabic, fontWeight: 600, fontSize: 50, lineHeight: 1.5, color: 'rgba(238,228,206,.8)'}}>مكان صورة القناة الأصلية<br />بانتظار الملف</div>}
       </div>
-      <div style={{...TITLE2, position: 'absolute', top: 1078, width: '100%', textAlign: 'center', direction: 'rtl', lineHeight: 1.34, fontSize: 104, color: C.gold, opacity: tw(f, [cues[0] - 3, cues[0] + 5], [0, 1], easeOut)}}>{SLOGAN}</div>
-      <div style={{position: 'absolute', top: 1262, width: '100%', textAlign: 'center', direction: 'ltr', fontFamily: FONT.latin, fontWeight: 600, fontSize: 60, color: C.ivory, textShadow: '0 3px 14px rgba(0,0,0,.8)', opacity: tw(f, [cues[0] + 8, cues[0] + 15], [0, 1], easeOut)}}>@nfqdoc</div>
+      <div style={{...TITLE2, position: 'absolute', top: 1078, width: '100%', textAlign: 'center', direction: 'rtl', lineHeight: 1.34, fontSize: 104, color: C.gold, opacity: tw(f, [cues[0], cues[0] + 6], [0, 1], easeOut)}}>{SLOGAN}</div>
+      <div style={{position: 'absolute', top: 1262, width: '100%', textAlign: 'center', direction: 'ltr', fontFamily: FONT.latin, fontWeight: 600, fontSize: 60, color: C.ivory, textShadow: '0 3px 14px rgba(0,0,0,.8)', opacity: tw(f, [cues[0] + 6, cues[0] + 12], [0, 1], easeOut)}}>@nfqdoc</div>
       <Spoken lines={lines} />
       {audio && <Audio src={staticFile(audio)} />}
     </AbsoluteFill>

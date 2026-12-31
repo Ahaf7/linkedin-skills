@@ -199,7 +199,7 @@ tube_drop = lambda f, ghost=False: tube_track(f, ghost, g0=.70, gone=22)
 tube_far = lambda f, ghost=False: tube_track(f, ghost, g0=.58, v=1 / 500)
 
 
-def tube_ask(f, off=37):
+def tube_ask(f, off=36):
     """The question: the alert still stands on the tube. Then the set is switched off: the picture falls to a line, then to a point."""
     if f < off:
         return tube_alert(f + 70)
@@ -496,10 +496,11 @@ def compose(sh, f, look):
         lx, ly = (sh.s * q for q in look.get("fg", (0, 0))) if l == "fg" else (0, 0)
         if l == "cd" and look.get("cord"):                             # a cord between a fixed end and a moving one: (dy px, x px, row of the moving end, row of the fixed end)
             cy, cx, r0, r1 = look["cord"]
-            c = min(cy / H, .92 * (r1 - r0)) / (r1 - r0)
+            b = .78                                                    # the far end sinks nearly as much: the cord lies down on the desk instead of being pressed together
+            g = cy / H * (1 - b) / (r1 - r0)
             row = Y / oh * 1.0 + .5
-            src = np.where(row < r1, (row - c * r1) / (1 - c), row)              # linear stretch between the two ends, solved for the place it came from
-            wt = np.clip((r1 - src) / (r1 - r0), 0, 1)
+            src = (row - cy / H * b - g * r1) / (1 - g)
+            wt = b + (1 - b) * np.clip((r1 - src) / (r1 - r0), 0, 1)
             lx, ly = cx * sh.s * wt, (row - src) * oh
         for _ in range(3):
             zz = cv2.remap(Z, qx.astype(np.float32), qy.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
@@ -724,8 +725,8 @@ def look_five(f, F):
 
 def look_ask(f, F):
     """«Would you believe the screen?»: closer and closer to it, then it is switched off and only a point of light is left."""
-    k = 1 - ramp(f, 36, 43)
-    z = 1.12 + .30 * smooth(f / 46) + .75 * ramp(f, 35, 50)
+    k = 1 - ramp(f, 35, 42)
+    z = 1.12 + .30 * smooth(f / 46) + .75 * ramp(f, 34, 49)
     return dict(gain=dict(alarm=.34 * k, cold=.55 * k + .02, crt=.8 * k), move=(0, 0, 0), zoom=z, aim=ramp(f, -30, 42), focus=.86, ap=17, tube=phosphor(tube_ask, f, persist=2), tube_k=1.0), 1.9
 
 
@@ -816,7 +817,7 @@ def look_name(f, F):
 def look_blank(f, F):
     """«What will he report?» A sharpened pencil lies on the page. The lines under the date are empty."""
     u = smooth(f / 56)
-    return dict(gain=dict(alarm=.45 * red(F, .60), cold=.85), zoom=1.05 + .08 * u, pan=(.03 - .05 * u, .03 - .02 * u), move=(-.004 + .008 * u, 0, .003), focus=.215 + .110 * ramp(f, 14, 36), ap=5.5), 1.7
+    return dict(gain=dict(alarm=.45 * red(F, .60), cold=.85), zoom=1.05 + .08 * u, pan=(.03 - .05 * u, .03 - .02 * u), move=(-.004 + .008 * u, 0, .003), focus=.215 + .110 * ramp(f, 14, 36), ap=5.5, shade=(.42, .30)), 1.75
 
 
 def look_walls(f, F):
@@ -891,7 +892,7 @@ def look_lift(f, F):
     """The receiver goes up 11 cm; the cord follows. The hand was already heard on it."""
     u = 1 - ramp(f, 1, 24) - .035 * math.sin(clip01((f - 22) / 16) * math.pi)
     y, x = 405 * u + 1.6 * math.sin(f * .37), -40 * u + 1.2 * math.sin(f * .29)
-    return dict(gain=dict(alarm=.50 * red(F, .85, 60), cold=.75, crt=.8), move=(-.002 + .004 * f / 65, 0, .030 + .035 * f / 65), focus=.66, ap=11, fg=(x, y), cord=(y, x, .49, .745), keep=dict(fg=(0, 1, 0, .60), cd=(0, .32, 0, 1)), tube=phosphor(tube_alert, f + 77), tube_k=.8), 2.1
+    return dict(gain=dict(alarm=.50 * red(F, .85, 60), cold=.75, crt=.8), move=(-.002 + .004 * f / 65, 0, .030 + .035 * f / 65), focus=.66, ap=11, fg=(x, y), cord=(y, x, .49, .745), keep=dict(fg=(0, 1, 0, .60), cd=(0, .34, 0, 1)), tube=phosphor(tube_alert, f + 77), tube_k=.8), 2.1
 
 
 def hands(minutes, lean=0.0):

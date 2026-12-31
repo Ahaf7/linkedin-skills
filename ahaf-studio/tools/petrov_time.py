@@ -59,7 +59,8 @@ def main():
     for l in d["lines"] + d["words"]:
         l.update({k: q(l[k]) for k in ("from", "to", "end") if k in l})
     base = q(1555)
-    d.update(endFrom=base, frames=END, lead=43, cues=[q(1621) - base - 43], video="projects/petrov/film/reel.mp4", audio="projects/petrov/film/reel.wav")
+    d["endLines"][-1]["end"] = 45                                   # the question leaves as the channel image takes the picture
+    d.update(endFrom=base, frames=END, lead=48, cues=[q(1621) - base - 43], video="projects/petrov/film/reel.mp4", audio="projects/petrov/film/reel.wav")
     (pr / "film_reel.json").write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
     strip = lambda s: s.replace("*", "")
     ts = lambda f: "%02d:%02d:%02d,%03d" % (f / 30 // 3600, f / 30 // 60 % 60, f / 30 % 60, round(f / 30 * 1000) % 1000)

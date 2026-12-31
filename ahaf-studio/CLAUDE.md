@@ -78,6 +78,12 @@ efficiency always. Every scene earns its place; every extra cost must buy someth
   Style approved from the opening and end («حلو», 2026-12-31). Pipeline, for a filmed place without footage: `three-d/petrov_film.py` renders
   each camera once as layers x light groups (~5 min each), `tools/film.py` moves camera, focus, lamps and screens over them (~0.45 s/frame;
   `--still f,f` gives a review sheet), `tools/petrov_sound.py` mixes, Remotion `PetrovReel` adds text and identity (`film_reel.json`).
+- **Repair round, founder 2026-12-31 (EP.005 v4), rules for every reel:** 1080x1920 at 30 fps; 50-55 s with the closing inside; the closing takes 3 s at
+  most (question, channel image, slogan, handle, nothing else); no view is shown again unless it brings new information (his back twice, the
+  phone three times at most); a fact or an open question every 5-7 s; every object fits its year. The full tracked text stays on screen.
+  **Mix by hand:** a fixed gain for each phrase, drawn curves for the room, more than 1 s of near silence before the decision, then one single gain
+  for the whole mix; never `loudnorm`, never a compressor; loudness range 6 LU or more. One time map (`tools/petrov_time.py`) moves voice, picture,
+  sound and captions together. Period props: `three-d/petrov_more.py`; procedural skin: `three-d/petrov_skin.py`; aged plastic: `Kit.aged`.
 - **No icons, stickers or floating symbols; every idea is a real thing in the scene** (founder, second EP.005 review, 2026-12-30:
   «كل معنى يظهر كشيء حقيقي داخل العالم، لا كرمز فوقه»; replaces the icon rule of the same day). A picture change about every 2 s
   comes from framing, focus, light or new information inside the shot. Text is one NFQ key word over the film, never the film itself.
