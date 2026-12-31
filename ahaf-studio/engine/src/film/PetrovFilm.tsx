@@ -99,3 +99,15 @@ export const PetrovReel: React.FC<ReelProps> = ({video, audio, logo, cues, lead,
     {audio && <Audio src={staticFile(audio)} />}
   </AbsoluteFill>
 );
+
+/** Cover: one frame of the film with the title over the officer's dark back. */
+export const PetrovCoverArt: React.FC = () => (
+  <AbsoluteFill style={{background: '#000'}}>
+    <Img src={staticFile('projects/petrov/film/cover_bg.jpg')} style={{width: 1080, height: 1920}} />
+    <AbsoluteFill style={{background: 'radial-gradient(80% 17% at 50% 71%, rgba(3,5,8,.80) 0%, rgba(3,5,8,.45) 55%, rgba(3,5,8,0) 100%)'}} />
+    <div style={{...TITLE2, position: 'absolute', top: 1190, width: '100%', textAlign: 'center', direction: 'rtl', lineHeight: 1.22}}>
+      <div style={{fontSize: 150, color: C.ivory}}>لم يصدّق</div>
+      <div style={{fontSize: 184, color: C.gold}}>الشاشة</div>
+    </div>
+  </AbsoluteFill>
+);

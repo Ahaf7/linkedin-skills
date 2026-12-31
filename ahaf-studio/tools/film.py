@@ -700,7 +700,7 @@ red = lambda F, lo=.8, T=40: lo + (1 - lo) * math.sin(2 * math.pi * F / T)     #
 
 
 def look_duty(f, F):
-    return dict(gain=dict(alarm=.66 * red(F, .85), cold=.55, crt=.7), zref=2.4, move=(-.010 + .018 * f / 50, 0, .10 + .20 * f / 50), focus=1.55 + 3 * (1 - ramp(f, 3, 15)), ap=15, fg=(0, 1.1 * breathe(f)), tube=phosphor(tube_track, f), tube_k=.9), 1.9
+    return dict(gain=dict(alarm=.66 * red(F, .85), cold=.55, crt=.7), zref=2.4, pan=(-.058 + .012 * f / 50, 0), move=(0, 0, .02 + .16 * f / 50), focus=1.55 + 3 * (1 - ramp(f, 3, 15)), ap=15, fg=(0, 1.1 * breathe(f)), tube=phosphor(tube_track, f), tube_k=.9), 1.9
 
 
 def look_rank(f, F):
@@ -743,18 +743,15 @@ def look_hover(f, F):
                 tube=phosphor(tube_alert, f + 60), tube_k=.8), 2.3
 
 
-CREW_T = [3, 8, 13, 19, 25, 31, 37, 43]
-
-
 def look_crew(f, F):
     """The crew runs its checks: lamp row after lamp row is called up and answers."""
-    n = sum(f >= t for t in CREW_T)
-    last = CREW_T[n - 1] if n else 0
-
     def ids(i):
-        c = (i // 8) % 8
-        return 9.0 if c == n - 1 and (f - last) >= (i % 8) * .5 else (2.4 if c < n - 1 else .10)
-    return dict(gain=dict(alarm=.50 * red(F), cold=.62, crt=.8), zref=1.9, move=(-.014 + .028 * f / 52, 0, .10 + .14 * f / 52), focus=1.75 + 1.9 * ramp(f, 14, 32), ap=14, ids=ids, tube=phosphor(tube_limb, f), tube_k=.9), 2.0
+        for first, count, t0 in ((105, 8, 3), (50, 7, 17), (98, 7, 31)):    # the three lamp rows in view, one after the other
+            if first <= i < first + count:
+                q = f - t0 - (i - first) * 1.6
+                return .06 if q < 0 else 4.5 + 16 * math.exp(-q / 2.5)
+        return .3
+    return dict(gain=dict(alarm=.62 * red(F), cold=.80, crt=.8), zref=1.9, move=(-.014 + .028 * f / 52, 0, .10 + .14 * f / 52), focus=1.75 + 1.9 * ramp(f, 14, 32), ap=14, ids=ids, tube=phosphor(tube_limb, f), tube_k=.7), 2.7
 
 
 def look_test(f, F):
@@ -773,7 +770,7 @@ def look_only(f, F):
 
 def look_pov(f, F):
     p = ramp(f, 20, 36)
-    return dict(gain=dict(alarm=.62 * red(F), cold=.62, crt=.8), zref=1.4, move=(.010 - .016 * f / 54, 0, .02 + .16 * f / 54), focus=.86 + 3.4 * (1 - p), ap=13, tube=phosphor(tube_limb, f + 60), tube_k=.95), 1.9
+    return dict(gain=dict(alarm=.62 * red(F), cold=.62, crt=.8), zref=1.4, move=(.010 - .016 * f / 54, 0, .01 + .11 * f / 54), focus=.86 + 3.4 * (1 - p), ap=13, tube=phosphor(tube_limb, f + 60), tube_k=.95), 1.9
 
 
 def look_still(f, F):
@@ -828,7 +825,7 @@ def hands(minutes, blur=0.0):
 def look_clock(f, F):
     """About 23 minutes of waiting pass on the dial. The start is only «after midnight»: no source here gives the minute."""
     q = lambda x: 9 + 23 * ramp(x, 9, 50)
-    return dict(gain=dict(alarm=.42 * red(F, .75, 60), cold=.85), zref=1.2, move=(0, 0, .01 + .14 * f / 59), focus=1.22, ap=8, paint=hands(q(f), q(f + .5) - q(f - .5))), 1.75
+    return dict(gain=dict(alarm=.42 * red(F, .75, 60), cold=.85), zref=1.2, pan=(.035, .0), move=(0, 0, .0 + .09 * f / 59), focus=1.22, ap=8, paint=hands(q(f), q(f + .5) - q(f - .5))), 1.75
 
 
 def look_breath(f, F):
@@ -848,8 +845,8 @@ def look_drop(f, F):
 
 
 def look_others(f, F):
-    ids = lambda i: 3.2 if (i * 2654435761) % 997 / 997 > .45 + .1 * math.sin(f * .2 + i) else .12
-    return dict(gain=dict(alarm=0, cold=.75, crt=.8), zref=1.9, zoom=1.16, pan=(.05, -.02), move=(.03 - .05 * f / 42, 0, .03), focus=3.3 - 1.55 * ramp(f, 6, 24), ap=14, ids=ids, tube=phosphor(tube_limb, f + 30), tube_k=.9), 2.3
+    ids = lambda i: 5.0 if (i * 2654435761 + f // 7 * 389) % 997 / 997 > .35 else .10
+    return dict(gain=dict(alarm=0, cold=.75, crt=.8), zref=1.9, zoom=1.16, pan=(.05, -.02), move=(.03 - .05 * f / 42, 0, .03), focus=3.3 - 1.55 * ramp(f, 6, 24), ap=14, ids=ids, tube=phosphor(tube_limb, f + 30), tube_k=.7), 3.0
 
 
 def look_wait(f, F):
