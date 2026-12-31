@@ -7,21 +7,23 @@ import {easeOut, tw} from '../lib/anim';
 
 export type Word = {t: string; from: number; to: number; y: number; size: number; num?: boolean; gold?: boolean};
 /** One spoken phrase. A word between asterisks is the one that carries the meaning: pale gold. */
-export type Line = {t: string; from: number; to: number; end: number; size?: number};
+export type Line = {t: string; from: number; to: number; end: number; size?: number; y?: number};
 export type FilmProps = {video: string; audio?: string; frames: number; words: Word[]; lines: Line[]};
 
 const SAY_Y = 318;
-/** What is being said, word by word, in one fixed place at the top: clear of the subject and of the apps' own buttons. */
+/** What is being said, word by word, in one fixed place at the top: clear of the subject and of the apps' own buttons.
+ *  `y` moves a line to the dark lower part when lettering in the picture (the red board, the clock's numerals) stands in that place. */
 const Spoken: React.FC<{lines: Line[]}> = ({lines}) => {
   const f = useCurrentFrame();
   const l = lines.find((x) => f >= x.from && f < x.end);
   if (!l) return null;
+  const y = l.y ?? SAY_Y;
   const w = l.t.split(' '), len = w.map((x) => x.replace(/[*،.؟:]/g, '').length + 1), sum = len.reduce((a, b) => a + b, 0);
   let at = 0;
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{opacity: tw(f, [l.from, l.from + 5], [0, 1]), background: `radial-gradient(75% 11% at 50% ${(SAY_Y / 19.2).toFixed(1)}%, rgba(3,5,8,.72) 0%, rgba(3,5,8,.42) 55%, rgba(3,5,8,0) 100%)`}} />
-      <div style={{...NUM2, position: 'absolute', left: 540, top: SAY_Y, translate: '-50% -50%', width: 940, textAlign: 'center', direction: 'rtl', fontSize: l.size ?? 92, lineHeight: 1.3}}>
+      <AbsoluteFill style={{opacity: tw(f, [l.from, l.from + 5], [0, 1]), background: `radial-gradient(75% 11% at 50% ${(y / 19.2).toFixed(1)}%, rgba(3,5,8,.72) 0%, rgba(3,5,8,.42) 55%, rgba(3,5,8,0) 100%)`}} />
+      <div style={{...NUM2, position: 'absolute', left: 540, top: y, translate: '-50% -50%', width: 940, textAlign: 'center', direction: 'rtl', fontSize: l.size ?? 92, lineHeight: 1.3}}>
         {w.map((x, i) => {
           const t0 = l.from + (at / sum) * (l.to - l.from) - 1;
           at += len[i];
