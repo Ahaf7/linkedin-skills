@@ -3,11 +3,13 @@
  "audio": "projects/petrov/film/reel.wav",
  "logo": "brand/nfq-identity.png",
  "cues": [
-  4
+  4,
+  50,
+  107
  ],
  "lead": 48,
  "endFrom": 1508,
- "frames": 1603,
+ "frames": 1723,
  "lines": [
   {
    "t": "الشاشة قالت:",

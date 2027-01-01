@@ -10,7 +10,8 @@ from pathlib import Path
 CUT = [(164, 3), (231, 3), (305, 3), (340, 4), (435, 3), (491, 3), (533, 5), (621, 4), (678, 5), (731, 4), (771, 2), (987, 5), (1044, 4), (1105, 4), (1200, 4), (1241, 4), (1361, 4),
        (1446, 4), (1505, 5), (1553, 2), (1600, 19)]                  # (first old frame that goes, how many)
 HOLD, INS = 916, 28                                                 # old frame at which time stands still, and for how many frames
-LAST = 1669                                                         # the slogan's first phrase has ended (old frame)
+LAST = 1778                                                         # the whole slogan has been spoken (old frame)
+SLOGAN = ((1622, "لكلِّ قصةٍ رواية،"), (1674, "وهنا ستجدُ رواياتٍ"), (1731, "شكّلتْ عالمَنا الحالي."))   # the official slogan, complete (founder, 2027-01-01)
 
 
 def new(f):
@@ -31,7 +32,7 @@ def old(g):
 
 
 ASK = new(1560)                                                     # the last question begins
-END = ASK + 90                                                      # three seconds later the reel is over
+END = int(round(new(1774))) + 15                                    # half a second after its last word the reel is over
 
 
 def main():
@@ -60,11 +61,11 @@ def main():
         l.update({k: q(l[k]) for k in ("from", "to", "end") if k in l})
     base = q(1555)
     d["endLines"][-1]["end"] = 45                                   # the question leaves as the channel image takes the picture
-    d.update(endFrom=base, frames=END, lead=48, cues=[q(1621) - base - 43], video="projects/petrov/film/reel.mp4", audio="projects/petrov/film/reel.wav")
+    d.update(endFrom=base, frames=END, lead=48, cues=[q(1621) - base - 43] + [q(f) - base - 50 for f, _ in SLOGAN[1:]], video="projects/petrov/film/reel.mp4", audio="projects/petrov/film/reel.wav")
     (pr / "film_reel.json").write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
     strip = lambda s: s.replace("*", "")
     ts = lambda f: "%02d:%02d:%02d,%03d" % (f / 30 // 3600, f / 30 // 60 % 60, f / 30 % 60, round(f / 30 * 1000) % 1000)
-    L = [(l["from"], l["end"], strip(l["t"])) for l in d["lines"]] + [(base + l["from"], base + l["end"], strip(l["t"])) for l in d["endLines"]] + [(max(q(1621), base + d["endLines"][-1]["end"]), END - 1, "لكلِّ قصةٍ رواية…")]
+    L = [(l["from"], l["end"], strip(l["t"])) for l in d["lines"]] + [(base + l["from"], base + l["end"], strip(l["t"])) for l in d["endLines"]] + [(max(q(f), base + d["endLines"][-1]["end"]), q(SLOGAN[i + 1][0]) if i < 2 else END - 1, t) for i, (f, t) in enumerate(SLOGAN)]
     (pr / "out/petrov.ar.srt").write_text("".join(f"{i}\n{ts(a)} --> {ts(b)}\n{t}\n\n" for i, (a, b, t) in enumerate(L, 1)))
     print(f"{END} frames, {END / 30:.2f} s; closing from {ASK} ({(END - ASK) / 30:.2f} s); picture cut {base}, {q(1619)}; silence {new(911):.0f}-{new(922):.0f}")
 

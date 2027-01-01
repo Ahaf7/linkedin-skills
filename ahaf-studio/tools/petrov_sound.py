@@ -22,7 +22,7 @@ import petrov_time as T  # noqa: E402
 
 SR, FPS = 48000, 30
 ap = argparse.ArgumentParser()
-ap.add_argument("src"), ap.add_argument("voice"), ap.add_argument("out"), ap.add_argument("--lufs", type=float, default=-15.0)
+ap.add_argument("src"), ap.add_argument("voice"), ap.add_argument("out"), ap.add_argument("--gain", type=float, default=2.20)
 a = ap.parse_args()
 N = int(T.END / FPS * SR)
 at = lambda f: int(round(f / FPS * SR))                            # a length in frames
@@ -126,7 +126,7 @@ for f, d in SAY:
     gv[pos(f):] = db(d)
 gv = np.convolve(np.pad(gv, 480, "edge"), np.ones(961) / 961, "valid")[:N, None].astype(np.float32)
 env = np.sqrt(np.maximum(0, flt((v.mean(1) ** 2)[:, None], None, 4, 1)[:, 0]))
-duck = np.clip(env / (np.percentile(env, 80) + 1e-9), 0, 1)[:, None]
+duck = np.clip(env / (np.percentile(env[:at(1603)], 80) + 1e-9), 0, 1)[:, None]
 v = v * gv
 
 # ------------------------------------------------------------------ the room: air, tubes, machines, mains. It breathes with the story: loud, a hole, loud, a hole
@@ -255,10 +255,14 @@ put(tog(3), 1020, -9, .06, -.1)
 put(flt(load("fluo2", 0, 1.6), 100, 6500), 1049, -17, .25, -.2)
 for f, g in ((1065, -19), (1069, -17)):
     put(flt(rel2, 700, 7000), f, g, .20, -.1)
-# about 23 minutes: one jump of the minute hand for every minute; a small armature and the works behind it
-for n in range(23):
-    f = T.old(T.new(1109) + 6 + 3.32 * n)
-    put(flt(rel1 if n % 2 else rel2, 180, 4200), f, -20 - 2.5 * rng.random() + (3 if n in (0, 22) else 0), .10, .05), put(tick * (1 if n % 2 else .8), f + .4, -17 - 3 * rng.random(), .12, .1)
+# about 23 minutes: a real clock, tick and tock in the order they were recorded, on every third jump of the minute hand (founder, 2027-01-01)
+rng.random(46)                                                        # the draws of the sound that stood here before: everything after it stays as approved
+clock = load("clock", 9.0, 5)
+for n, t in enumerate((9.175, 9.450, 9.775, 10.050, 10.370, 10.650, 10.970, 11.255, 11.570)):
+    i = int((t - 9.0 - .012) * SR)
+    x = flt(clock[i:i + int(.27 * SR)], 160, 11000)
+    x *= np.minimum(1, np.minimum(np.arange(len(x)) / 200, np.arange(len(x), 0, -1) / (.12 * SR)))[:, None].astype(np.float32)
+    put(x, T.old(T.new(1109) + 6 + 9.96 * n - .36), (-9.5, -11.5)[n % 2], .14, .1)
 # nothing came: the tracks are dropped one by one, the panel's contactor lets go
 for n in range(5):
     put(flt((rel1, rel2, H(n))[n % 3], 500, 5200), 1210 + 6 * n, -11 - .8 * n, .10, (-.3, -.1, .1, .3, 0)[n])
@@ -284,12 +288,12 @@ Q = pos(1597)
 n = N - Q
 tun = np.stack([fftconvolve(flt(load("room2", 2, n / SR + 1), 70, 1100)[:, c], FAR[:, c])[SR // 2:SR // 2 + n] for c in (0, 1)], 1).astype(np.float32)
 mix[Q:N] += level(tun, -28) * np.interp(np.arange(n) / SR * FPS, (0, 10, 40, n / SR * FPS), (0, 1.2, .9, .5))[:, None].astype(np.float32) * (1 - .4 * duck[Q:N])
-for k, (t0, f) in enumerate(((3.40, 1621), (3.95, 1636), (3.40, 1651), (3.95, 1665))):
-    put(flt(LONG["steps"][int(t0 * SR):int((t0 + .42) * SR)], 90, 4200), f, -13 - 2.2 * k, .55 + .07 * k)
+for k, (t0, f) in enumerate(((3.40, 1621), (3.95, 1636), (3.40, 1651), (3.95, 1666), (3.40, 1682), (3.95, 1698), (3.40, 1715))):
+    put(flt(LONG["steps"][int(t0 * SR):int((t0 + .42) * SR)], 90, 4200), f, -13 - 2.2 * k, .55 + .06 * k)
 
 # ------------------------------------------------------------------ together
 edge = np.ones((N, 1), np.float32)
-edge[-at(5):] = np.linspace(1, 0, at(5))[:, None] ** .7
+edge[-at(13):] = np.linspace(1, 0, at(13))[:, None] ** .7
 fx = mix[:N] * edge
 
 
@@ -299,7 +303,7 @@ def measure(x):
     return [float(re.findall(k, q)[-1]) for k in (r"I:\s+(-?[\d.]+) LUFS", r"LRA:\s+(-?[\d.]+) LU", r"Peak:\s+(-?[\d.]+) dBFS")]
 
 
-g = db(a.lufs - measure(v + fx)[0])                                  # one gain for the whole mix
+g = db(a.gain)                                                        # one gain for the whole mix, the approved one: a longer ending must not move the story's level
 out = (v + fx) * g
 o = resample_poly(out, 4, 1, axis=0)
 t, lim, q = db(-5), db(-1.7), np.abs(o)
@@ -310,7 +314,7 @@ sf.write(a.out, out.astype(np.float32), SR, subtype="PCM_24")
 sf.write(str(Path(a.out).with_name("room_only.wav")), (fx * g).astype(np.float32), SR, subtype="PCM_24")
 MARKS = [("siren", 2, 15), ("first line", 16, 103), ("he said", 111, 135), ("no", 140, 158), ("date", 169, 222), ("track", 236, 298), ("five", 310, 334), ("officer", 346, 434), ("button", 442, 489), ("phone", 499, 528), ("goes up", 540, 618), ("report?", 628, 674), ("crew", 685, 729), ("no fault", 739, 765),
          ("only five", 775, 832), ("who starts", 840, 911), ("SILENCE", 915.5, 921), ("lifts", 932, 982), ("false alarm", 999, 1036), ("not sure", 1054, 1100), ("23 min", 1111, 1186), ("nothing", 1205, 1236), ("satellite", 1247, 1300), ("sun", 1309, 1357), ("perhaps", 1367, 1445), ("not know", 1454, 1502),
-         ("his place", 1512, 1550), ("believe?", 1559, 1597), ("slogan", 1622, 1667)]
+         ("his place", 1512, 1550), ("believe?", 1559, 1597), ("slogan 1", 1622, 1665), ("slogan 2", 1674, 1721), ("slogan 3", 1731, 1773)]
 seg = lambda x, p, q: 20 * np.log10(rms(x[pos(p):pos(q)]))
 I, LRA, TP = measure(out)
 print(f"one gain {20 * np.log10(g):.2f} dB; loudness {I:.1f} LUFS, range {LRA:.1f} LU, peak {TP:.1f} dBTP; peaks rounded {hot:.2%} of the time")

@@ -54,12 +54,12 @@ export const PetrovFilm: React.FC<FilmProps> = ({video, audio, words, lines}) =>
 };
 
 export type EndProps = {video: string; audio?: string; logo: string | null; cues: number[]; frames: number; lead: number; lines: Line[]; startFrom?: number};
-const SLOGAN = 'لكلِّ قصةٍ رواية…';
+const SLOGAN = ['لكلِّ قصةٍ رواية،', 'وهنا ستجدُ رواياتٍ', 'شكّلتْ عالمَنا الحالي.'];
 const D = 860;
 // the channel image is shown as it is: its bronze ring (centre 622, 616.5, radius 621 of 1254 px) is the edge of the circle
 const RING = {x: 622, y: 616.5, r: 621, size: 1254}, KS = D / (2 * RING.r);
 
-// Three seconds from the question to the last frame (founder, 2026-12-31): question, the channel image, the first words of the slogan, the handle; nothing else.
+// Question, the channel image, the whole official slogan as it is spoken (founder, 2027-01-01), the handle; nothing else.
 // The way into the identity: the screen is switched off, its last point of light becomes the light at the end of the tunnel in the
 // channel image, and the camera backs out of that tunnel until the whole image stands there. Only size and place change, never a pixel's colour.
 const LIGHT = {x: 705, y: 662}, FIN = {x: 540 - D / 2 + (LIGHT.x - RING.x + RING.r) * KS, y: 150 + (LIGHT.y - RING.y + RING.r) * KS};
@@ -79,8 +79,10 @@ export const PetrovEnd: React.FC<EndProps> = ({video, audio, logo, cues, lead, l
           : <div style={{width: '100%', height: '100%', boxSizing: 'border-box', borderRadius: '50%', border: '5px dashed rgba(238,228,206,.55)', background: 'rgba(5,8,12,.72)', display: 'flex', alignItems: 'center',
               justifyContent: 'center', textAlign: 'center', direction: 'rtl', fontFamily: FONT.arabic, fontWeight: 600, fontSize: 50, lineHeight: 1.5, color: 'rgba(238,228,206,.8)'}}>مكان صورة القناة الأصلية<br />بانتظار الملف</div>}
       </div>
-      <div style={{...TITLE2, position: 'absolute', top: 1078, width: '100%', textAlign: 'center', direction: 'rtl', lineHeight: 1.34, fontSize: 104, color: C.gold, opacity: tw(f, [cues[0], cues[0] + 6], [0, 1], easeOut)}}>{SLOGAN}</div>
-      <div style={{position: 'absolute', top: 1262, width: '100%', textAlign: 'center', direction: 'ltr', fontFamily: FONT.latin, fontWeight: 600, fontSize: 60, color: C.ivory, textShadow: '0 3px 14px rgba(0,0,0,.8)', opacity: tw(f, [cues[0] + 6, cues[0] + 12], [0, 1], easeOut)}}>@nfqdoc</div>
+      {SLOGAN.map((t, i) => (
+        <div key={i} style={{...TITLE2, position: 'absolute', top: [1066, 1208, 1306][i], width: '100%', textAlign: 'center', direction: 'rtl', lineHeight: 1.34, fontSize: i ? 76 : 104, color: i ? C.ivory : C.gold, opacity: tw(f, [cues[i], cues[i] + 6], [0, 1], easeOut)}}>{t}</div>
+      ))}
+      <div style={{position: 'absolute', top: 1446, width: '100%', textAlign: 'center', direction: 'ltr', fontFamily: FONT.latin, fontWeight: 600, fontSize: 60, color: C.ivory, textShadow: '0 3px 14px rgba(0,0,0,.8)', opacity: tw(f, [cues[2] + 16, cues[2] + 24], [0, 1], easeOut)}}>@nfqdoc</div>
       <Spoken lines={lines} />
       {audio && <Audio src={staticFile(audio)} />}
     </AbsoluteFill>
