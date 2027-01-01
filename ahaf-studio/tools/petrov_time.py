@@ -32,7 +32,8 @@ def old(g):
 
 
 ASK = new(1560)                                                     # the last question begins
-END = int(round(new(1774))) + 15                                    # half a second after its last word the reel is over
+FOLLOW = int(round(new(1762)))                                       # the follow mark draws itself as the last word is spoken; 13 frames later its + turns into a check
+END = FOLLOW + 50                                                   # the check has stood for about a second: the reel is over
 
 
 def main():
@@ -61,7 +62,7 @@ def main():
         l.update({k: q(l[k]) for k in ("from", "to", "end") if k in l})
     base = q(1555)
     d["endLines"][-1]["end"] = 45                                   # the question leaves as the channel image takes the picture
-    d.update(endFrom=base, frames=END, lead=48, cues=[q(1621) - base - 43] + [q(f) - base - 50 for f, _ in SLOGAN[1:]], video="projects/petrov/film/reel.mp4", audio="projects/petrov/film/reel.wav")
+    d.update(endFrom=base, frames=END, lead=48, cues=[q(1621) - base - 43] + [q(f) - base - 50 for f, _ in SLOGAN[1:]] + [FOLLOW - base - 48], video="projects/petrov/film/reel.mp4", audio="projects/petrov/film/reel.wav")
     (pr / "film_reel.json").write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
     strip = lambda s: s.replace("*", "")
     ts = lambda f: "%02d:%02d:%02d,%03d" % (f / 30 // 3600, f / 30 // 60 % 60, f / 30 % 60, round(f / 30 * 1000) % 1000)

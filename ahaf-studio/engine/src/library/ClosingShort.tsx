@@ -77,7 +77,7 @@ export const OutroBadge: React.FC<{start: number; logo?: string; y?: number; d?:
 /** The follow mark: a small ⊕ ring draws itself beside «تابع نَفَق», the handle under it, and one light pulse runs
  * through it (synced with nfq_tap_d5 at sfx off 0.45 s). A sign, not a button. With `check` (outro from EP.004,
  * founder 2026-12-21) the + turns into ✓ right after the pulse: followed. */
-export const FollowMark: React.FC<{at: number; y: number; handleY: number; check?: boolean}> = ({at: c1, y, handleY, check = false}) => {
+export const FollowMark: React.FC<{at: number; y: number; handleY: number; check?: boolean; handleStyle?: React.CSSProperties}> = ({at: c1, y, handleY, check = false, handleStyle}) => {
   const f = useCurrentFrame();
   const fIn = tw(f, [c1 - 6, c1 + 4], [0, 1], easeOut);
   const draw = tw(f, [c1 - 4, c1 + 8], [0, 1], easeOut);
@@ -111,7 +111,7 @@ export const FollowMark: React.FC<{at: number; y: number; handleY: number; check
           WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'}}>{BRAND.followLabel}</div>
       </div>
       <div style={{position: 'absolute', top: handleY, width: '100%', textAlign: 'center', fontFamily: FONT.latin, fontWeight: 700, fontSize: 36,
-        letterSpacing: 1, color: C.silver, direction: 'ltr', opacity: tw(f, [c1 + 2, c1 + 12], [0, 1])}}>{BRAND.handle}</div>
+        letterSpacing: 1, color: C.silver, direction: 'ltr', opacity: tw(f, [c1 + 2, c1 + 12], [0, 1]), ...handleStyle}}>{BRAND.handle}</div>
     </>
   );
 };

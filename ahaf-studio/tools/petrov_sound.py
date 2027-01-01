@@ -291,6 +291,8 @@ mix[Q:N] += level(tun, -28) * np.interp(np.arange(n) / SR * FPS, (0, 10, 40, n /
 for k, (t0, f) in enumerate(((3.40, 1621), (3.95, 1636), (3.40, 1651), (3.95, 1666), (3.40, 1682), (3.95, 1698), (3.40, 1715))):
     put(flt(LONG["steps"][int(t0 * SR):int((t0 + .42) * SR)], 90, 4200), f, -13 - 2.2 * k, .55 + .06 * k)
 
+put(swi(5), T.old(T.FOLLOW + 14), -19, .20)                            # the + of the follow mark turns into a check: one small switch, after the last word
+
 # ------------------------------------------------------------------ together
 edge = np.ones((N, 1), np.float32)
 edge[-at(13):] = np.linspace(1, 0, at(13))[:, None] ** .7

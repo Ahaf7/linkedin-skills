@@ -80,7 +80,7 @@ efficiency always. Every scene earns its place; every extra cost must buy someth
   `--still f,f` gives a review sheet), `tools/petrov_sound.py` mixes, Remotion `PetrovReel` adds text and identity (`film_reel.json`).
 - **Repair round, founder 2026-12-31 (EP.005 v4), rules for every reel:** 1080x1920 at 30 fps; 50-55 s with the closing inside; the closing takes 3 s at
   most (question, channel image, slogan, handle, nothing else; **EP.005 v5, founder 2027-01-01: the ending is to be complete**, so the full official
-  slogan is spoken and written there, 7 s, 57.4 s in all: never cut the slogan to its first half); a clock on screen sounds like a real clock; no view is shown again unless it brings new information (his back twice, the
+  slogan is spoken and written there and the follow mark's + turns into ✓ after it, 7.8 s, 58.2 s in all: never cut the slogan to its first half or drop the mark); a clock on screen sounds like a real clock; no view is shown again unless it brings new information (his back twice, the
   phone three times at most); a fact or an open question every 5-7 s; every object fits its year. The full tracked text stays on screen.
   **Mix by hand:** a fixed gain for each phrase, drawn curves for the room, more than 1 s of near silence before the decision, then one single gain
   for the whole mix; never `loudnorm`, never a compressor; loudness range 6 LU or more. One time map (`tools/petrov_time.py`) moves voice, picture,

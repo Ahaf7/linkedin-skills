@@ -4,6 +4,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {C, FONT, NUM2, TITLE2} from '../theme';
 import {easeOut, tw} from '../lib/anim';
+import {FollowMark} from '../library/ClosingShort';
 
 export type Word = {t: string; from: number; to: number; y: number; size: number; num?: boolean; gold?: boolean};
 /** One spoken phrase. A word between asterisks is the one that carries the meaning: pale gold. */
@@ -59,7 +60,7 @@ const D = 860;
 // the channel image is shown as it is: its bronze ring (centre 622, 616.5, radius 621 of 1254 px) is the edge of the circle
 const RING = {x: 622, y: 616.5, r: 621, size: 1254}, KS = D / (2 * RING.r);
 
-// Question, the channel image, the whole official slogan as it is spoken (founder, 2027-01-01), the handle; nothing else.
+// Question, the channel image, the whole official slogan as it is spoken, then the follow mark whose + turns into a check, and the handle (founder, 2027-01-01); nothing else.
 // The way into the identity: the screen is switched off, its last point of light becomes the light at the end of the tunnel in the
 // channel image, and the camera backs out of that tunnel until the whole image stands there. Only size and place change, never a pixel's colour.
 const LIGHT = {x: 705, y: 662}, FIN = {x: 540 - D / 2 + (LIGHT.x - RING.x + RING.r) * KS, y: 150 + (LIGHT.y - RING.y + RING.r) * KS};
@@ -82,7 +83,7 @@ export const PetrovEnd: React.FC<EndProps> = ({video, audio, logo, cues, lead, l
       {SLOGAN.map((t, i) => (
         <div key={i} style={{...TITLE2, position: 'absolute', top: [1066, 1208, 1306][i], width: '100%', textAlign: 'center', direction: 'rtl', lineHeight: 1.34, fontSize: i ? 76 : 104, color: i ? C.ivory : C.gold, opacity: tw(f, [cues[i], cues[i] + 6], [0, 1], easeOut)}}>{t}</div>
       ))}
-      <div style={{position: 'absolute', top: 1446, width: '100%', textAlign: 'center', direction: 'ltr', fontFamily: FONT.latin, fontWeight: 600, fontSize: 60, color: C.ivory, textShadow: '0 3px 14px rgba(0,0,0,.8)', opacity: tw(f, [cues[2] + 16, cues[2] + 24], [0, 1], easeOut)}}>@nfqdoc</div>
+      <FollowMark at={lead + cues[3]} y={1412} handleY={1512} check handleStyle={{fontWeight: 600, fontSize: 60, letterSpacing: 0, color: C.ivory, textShadow: '0 3px 14px rgba(0,0,0,.8)'}} />
       <Spoken lines={lines} />
       {audio && <Audio src={staticFile(audio)} />}
     </AbsoluteFill>
