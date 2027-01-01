@@ -1,0 +1,842 @@
+{
+ "theme": "copper",
+ "formats": [
+  "9x16"
+ ],
+ "style": {
+  "text": {
+   "color": "#DDEBDC",
+   "dark": "#1C2A22",
+   "color_grad": [
+    "#F8FCF4",
+    "#DDEBDC",
+    "#B4D0BD",
+    "#EADFC6"
+   ],
+   "title_font": "ArefRuqaa-Regular"
+  },
+  "grade": "gold_warm",
+  "grain": 7
+ },
+ "title": {
+  "ar": "لا تبرح الباب",
+  "en": "Keep Knocking",
+  "dur": 2.4
+ },
+ "audio": {
+  "ambience": [
+   "du_amb"
+  ],
+  "ambience_open_db": -14,
+  "transition_sounds": {
+   "default": [
+    "du_swish",
+    "du_airy"
+   ],
+   "cut": [
+    "du_swish",
+    "du_airy"
+   ],
+   "title": [
+    "du_whoosh"
+   ]
+  },
+  "cut_talk_db": -10
+ },
+ "meta": {
+  "title": "لا تبرح الباب",
+  "title_en": "Keep Knocking",
+  "category": "friday",
+  "slug": "dua",
+  "date": "2027-01-01",
+  "hashtags": [
+   "#الدعاء",
+   "#جمعة_مباركة",
+   "#ساعة_الاستجابة",
+   "#تذكير",
+   "#أفول"
+  ],
+  "research": {
+   "summary": "Friday video on supplication. Baajour opens with a dua he made for four years until Allah gave it to him; Al-Qasim (khutbah, the Prophet's Mosque): do not hasten the answer, whoever keeps knocking will soon have the door opened (the knocking words are an athar of Abu al-Darda); Baajour knocks on his table and says the same in English; Al-Qasim: the hadith that Allah is too generous to return raised hands empty (Abu Dawud 1488, Tirmidhi 3556, Ibn Majah 3865); Al-Muslih completes it; Al-Qasim and Al-Muslih close with the Friday hour, sought in the last hour after Asr (Abu Dawud 1048, Nasai 1389).",
+   "references": [
+    "https://podcasts.apple.com/us/podcast/id1738898759?i=1000660622941",
+    "https://archive.org/details/0194m",
+    "https://archive.org/details/www.forsanhaq.com_9133"
+   ]
+  }
+ },
+ "voice": [
+  {
+   "id": "baj1",
+   "src": "media/baj1.wav",
+   "in": 0,
+   "out": 3.22,
+   "gap": 0,
+   "speaker": "Ustadh Mohamad Baajour",
+   "lang": "en",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 40
+  },
+  {
+   "id": "baj2",
+   "src": "media/baj2.wav",
+   "in": 0,
+   "out": 3.48,
+   "gap": 0.3,
+   "speaker": "Ustadh Mohamad Baajour",
+   "lang": "en",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 60
+  },
+  {
+   "id": "qas1",
+   "src": "media/qas1.wav",
+   "in": 0,
+   "out": 10.7,
+   "gap": 0.42,
+   "speaker": "الشيخ د. عبدالمحسن القاسم، إمام وخطيب المسجد النبوي",
+   "lang": "ar",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 60
+  },
+  {
+   "id": "baj3",
+   "src": "media/baj3.wav",
+   "in": 0,
+   "out": 5.98,
+   "gap": 0.42,
+   "speaker": "Ustadh Mohamad Baajour",
+   "lang": "en",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 80
+  },
+  {
+   "id": "qas2",
+   "src": "media/qas2.wav",
+   "in": 0,
+   "out": 6.57,
+   "gap": 0.42,
+   "speaker": "الشيخ د. عبدالمحسن القاسم، إمام وخطيب المسجد النبوي",
+   "lang": "ar",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 120
+  },
+  {
+   "id": "mus1",
+   "src": "media/mus1.wav",
+   "in": 0,
+   "out": 3.72,
+   "gap": 0.4,
+   "speaker": "الشيخ أ.د. خالد بن عبدالله المصلح",
+   "lang": "ar",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 80
+  },
+  {
+   "id": "qas3",
+   "src": "media/qas3.wav",
+   "in": 0,
+   "out": 2.58,
+   "gap": 0.5,
+   "speaker": "الشيخ د. عبدالمحسن القاسم، إمام وخطيب المسجد النبوي",
+   "lang": "ar",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 100
+  },
+  {
+   "id": "mus2",
+   "src": "media/mus2.wav",
+   "in": 0,
+   "out": 3.32,
+   "gap": 0.35,
+   "speaker": "الشيخ أ.د. خالد بن عبدالله المصلح",
+   "lang": "ar",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 120
+  }
+ ],
+ "cues": [
+  {
+   "ar": "والله، ثمة دعوة سألتها لنفسي",
+   "en": "Wallahi, there’s a dua that I asked for myself,",
+   "voice": "baj1",
+   "at": [
+    0.101,
+    2.35
+   ]
+  },
+  {
+   "ar": "دعوة خاصة بي",
+   "en": "personal dua.",
+   "voice": "baj1",
+   "at": [
+    2.351,
+    3.22
+   ]
+  },
+  {
+   "ar": "ظللت أدعو بها أربع سنوات",
+   "en": "I kept on doing it for four years",
+   "voice": "baj2",
+   "at": [
+    0.141,
+    2.16
+   ]
+  },
+  {
+   "ar": "حتى أعطاني الله إياها",
+   "en": "until Allah gave it to me.",
+   "voice": "baj2",
+   "at": [
+    2.161,
+    3.46
+   ]
+  },
+  {
+   "ar": "ولا تستعجل الإجابة إذا دعوت",
+   "en": "Do not hasten the answer when you call,",
+   "voice": "qas1",
+   "at": [
+    0.051,
+    3.03
+   ]
+  },
+  {
+   "ar": "ولا تستبطئها إذا تأخرت",
+   "en": "nor think it slow when it is delayed.",
+   "voice": "qas1",
+   "at": [
+    3.131,
+    5.63
+   ]
+  },
+  {
+   "ar": "ومن يكثر قرع الأبواب",
+   "en": "Whoever keeps knocking at the doors,",
+   "voice": "qas1",
+   "at": [
+    5.831,
+    7.93
+   ]
+  },
+  {
+   "ar": "يوشك أن يفتح، يوشك أن يفتح له",
+   "en": "soon they will open, soon they will open for him.",
+   "voice": "qas1",
+   "at": [
+    7.931,
+    10.68
+   ]
+  },
+  {
+   "ar": "من يداوم على طرق الباب",
+   "en": "Whomsoever keeps knocking,",
+   "voice": "baj3",
+   "at": [
+    0.081,
+    3.18
+   ]
+  },
+  {
+   "ar": "فعاجلا أو آجلا سيفتح له أحد",
+   "en": "sooner or later someone is going to open.",
+   "voice": "baj3",
+   "at": [
+    3.221,
+    5.94
+   ]
+  },
+  {
+   "ar": "وربك حيي كريم",
+   "en": "Your Lord is modest and generous;",
+   "voice": "qas2",
+   "at": [
+    0.021,
+    2.2
+   ]
+  },
+  {
+   "ar": "يستحي من عبده",
+   "en": "He is too shy, when His servant",
+   "voice": "qas2",
+   "at": [
+    2.201,
+    3.42
+   ]
+  },
+  {
+   "ar": "إذا رفع يديه إليه",
+   "en": "raises his hands to Him,",
+   "voice": "qas2",
+   "at": [
+    3.421,
+    4.8
+   ]
+  },
+  {
+   "ar": "أن يردهما صفرا",
+   "en": "to return them empty.",
+   "voice": "qas2",
+   "at": [
+    4.871,
+    6.57
+   ]
+  },
+  {
+   "ar": "بل كل من قال يا الله",
+   "en": "Indeed, everyone who says “O Allah”",
+   "voice": "mus1",
+   "at": [
+    0.121,
+    1.72
+   ]
+  },
+  {
+   "ar": "لا بد أن يعود منه بفضل",
+   "en": "is sure to come back with His bounty.",
+   "voice": "mus1",
+   "at": [
+    1.721,
+    3.67
+   ]
+  },
+  {
+   "ar": "وفي الجمعة ساعة مستجابة",
+   "en": "And on Friday there is an hour of answered prayer.",
+   "voice": "qas3",
+   "at": [
+    0.021,
+    2.53
+   ]
+  },
+  {
+   "ar": "فالتمسوها آخر ساعة",
+   "en": "So seek it in the last hour",
+   "voice": "mus2",
+   "at": [
+    0.061,
+    2.48
+   ]
+  },
+  {
+   "ar": "بعد العصر",
+   "en": "after Asr.",
+   "voice": "mus2",
+   "at": [
+    2.521,
+    3.3
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "src": "mixkit:1038",
+   "sfx": [
+    {
+     "name": "du_breath",
+     "db": -15
+    }
+   ],
+   "in": 0.3,
+   "gain": 0.95,
+   "x": -0.093,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:2"
+  },
+  {
+   "src": "mixkit:3350",
+   "sfx": [
+    {
+     "name": "du_gust",
+     "db": -12
+    }
+   ],
+   "in": 1.0,
+   "gain": 0.42,
+   "x": 0.37,
+   "zoom": 1.25,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:3"
+  },
+  {
+   "src": "mixkit:1707",
+   "sfx": [
+    {
+     "name": "du_rain",
+     "db": -10
+    }
+   ],
+   "in": 3.0,
+   "gain": 0.42,
+   "x": 0.795,
+   "zoom": 1.2,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:4"
+  },
+  {
+   "src": "mixkit:42030",
+   "sfx": [
+    {
+     "name": "du_rush",
+     "db": -15
+    }
+   ],
+   "in": 4.3,
+   "gain": 0.85,
+   "x": -0.122,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:5"
+  },
+  {
+   "src": "mixkit:1945",
+   "sfx": [
+    {
+     "name": "du_plain",
+     "db": -14
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.42,
+   "x": -0.356,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:6"
+  },
+  {
+   "src": "mixkit:4208",
+   "sfx": [
+    {
+     "name": "du_knock",
+     "db": -9
+    }
+   ],
+   "in": 0.62,
+   "gain": 1.15,
+   "x": -0.02,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "speed": 0.35,
+   "until": "cue:7"
+  },
+  {
+   "src": "mixkit:2026",
+   "sfx": [
+    {
+     "name": "du_tunnel",
+     "db": -13
+    }
+   ],
+   "in": 2.6,
+   "gain": 1.0,
+   "x": -0.141,
+   "zoom": 1.3,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     -1,
+     -1
+    ]
+   },
+   "until": "cue:8"
+  },
+  {
+   "src": "mixkit:2401",
+   "sfx": [
+    {
+     "name": "du_city",
+     "db": -17
+    }
+   ],
+   "in": 0.0,
+   "gain": 0.56,
+   "x": 0.754,
+   "zoom": 1.15,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:9"
+  },
+  {
+   "src": "mixkit:39809",
+   "sfx": [
+    {
+     "name": "du_door",
+     "db": -10
+    }
+   ],
+   "in": 1.12,
+   "gain": 0.55,
+   "x": -0.005,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "speed": 0.55,
+   "until": "cue:10"
+  },
+  {
+   "src": "mixkit:1610",
+   "sfx": [
+    {
+     "name": "du_night",
+     "db": -10
+    }
+   ],
+   "in": 3.0,
+   "gain": 0.55,
+   "x": -0.005,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:11"
+  },
+  {
+   "src": "mixkit:39937",
+   "sfx": [
+    {
+     "name": "du_dawn",
+     "db": -13
+    }
+   ],
+   "in": 1.0,
+   "gain": 0.42,
+   "x": -0.288,
+   "zoom": 1.3,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:13"
+  },
+  {
+   "src": "mixkit:966",
+   "sfx": [
+    {
+     "name": "du_leaves",
+     "db": -14
+    }
+   ],
+   "in": 0.3,
+   "gain": 0.4,
+   "x": 0.386,
+   "zoom": 1.2,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:14"
+  },
+  {
+   "src": "mixkit:1926",
+   "sfx": [
+    {
+     "name": "du_sea",
+     "db": -12
+    }
+   ],
+   "in": 0.3,
+   "gain": 0.55,
+   "x": -0.239,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:15"
+  },
+  {
+   "src": "mixkit:569",
+   "sfx": [
+    {
+     "name": "du_stream",
+     "db": -13
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.72,
+   "x": -0.039,
+   "zoom": 1.3,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     -1,
+     -1
+    ]
+   },
+   "until": "cue:16"
+  },
+  {
+   "src": "mixkit:4005",
+   "sfx": [
+    {
+     "name": "du_pigeon",
+     "db": -14
+    }
+   ],
+   "in": 2.9,
+   "gain": 0.35,
+   "x": -0.054,
+   "zoom": 1.3,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     -1,
+     -1
+    ]
+   },
+   "until": "cue:17"
+  },
+  {
+   "src": "mixkit:1587",
+   "sfx": [
+    {
+     "name": "du_clock",
+     "db": -10
+    }
+   ],
+   "in": 3.6,
+   "gain": 0.58,
+   "x": -0.054,
+   "zoom": 1.3,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "title"
+  },
+  {
+   "src": "mixkit:1950",
+   "sfx": [
+    {
+     "name": "du_shore",
+     "db": -15
+    }
+   ],
+   "in": 5.0,
+   "gain": 0.5,
+   "x": -0.122,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "sources": [
+  {
+   "program": "Islam & Knowledge Podcast",
+   "title": "If your sins reach the clouds, 40 Hadith Qudsi (7)",
+   "speaker": "Ustadh Mohamad Baajour",
+   "handles": [
+    "ustadhbaajourofficial"
+   ]
+  },
+  {
+   "program": "خطبة من المسجد النبوي",
+   "title": "أهمية الدعاء وفضله",
+   "speaker": "الشيخ د. عبدالمحسن القاسم، إمام وخطيب المسجد النبوي",
+   "handles": []
+  },
+  {
+   "program": "ادعوني أستجب لكم",
+   "title": "تحري أوقات الإجابة",
+   "speaker": "الشيخ أ.د. خالد بن عبدالله المصلح",
+   "handles": [
+    "dr_almosleh"
+   ]
+  }
+ ]
+}
