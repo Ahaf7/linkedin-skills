@@ -56,6 +56,28 @@ def slip(K, ART, light, RED, COLD):
     return []
 
 
+NX, NTIP, NAX = 90.0, (-.0172, -.0022, .0006), (.640, -.215, .738)      # the sheet's place; where the pencil's point touches first; the way the pencil leans (film.py knows the same numbers)
+
+
+def strike(K, ART, light, RED, COLD):
+    """The printer's sheet on the desk and a pencil held over it, the hand outside the picture. -> the pencil (its own layer)"""
+    K.box("no_top", (NX, 0, -.04), (1.0, 1.0, .0395), K.mat("desk_top"), .004)
+    m = pressed(K, "strike", np.load(ART / "strike.npy").astype(np.float32), np.load(ART / "strike_h.npy").astype(np.float32))
+    sheet(K, "no_paper", .210, .200, m).location = (NX, 0, 0)
+    pen = [K.lathe("no_pencil", [(.0036, .0148), (.0037, .0165), (.0037, .170), (.0035, .172)], K.aged("pencil", (.150, .016, .014), .34, .25, 1.6), 6),
+           K.lathe("no_wood", [(.0009, .0036), (.00355, .0172)], K.mat("pen_wood"), 32), K.lathe("no_lead", [(.0003, 0), (.00095, .0038)], K.mat("pen_lead"), 20)]
+    e = K.group("E_no_pen", pen, (NX + NTIP[0], NTIP[1], NTIP[2]))
+    e.rotation_euler = Vector(NAX).to_track_quat("Z", "Y").to_euler()
+    for o in pen:
+        o.visible_shadow = False                                      # it moves in film.py, which draws its shadow too
+    light("no_lamp", "cold", (NX - .16, .17, .20), (NX, 0, 0), .05, .05, .62, (1, .90, .76))
+    o = bpy.data.objects["no_lamp"]                                   # a hooded lamp: a pool of light round the word, the rest of the sheet falls into the dark
+    o.data.spread = math.radians(34)
+    light("no_fill", "cold", (NX + .2, -.45, .7), (NX, 0, 0), .4, .3, .55, COLD)
+    light("no_red", "alarm", (NX + .24, .20, .10), (NX, 0, 0), .10, .10, 1.9, RED)
+    return pen
+
+
 def tele(K, ART, light, RED, COLD):
     """A page teleprinter: enamelled hood, paper off a roll over a rubber platen, a small print unit that runs along the line. -> (paper, moving print unit)"""
     hood = K.aged("tele_hood", (.150, .165, .150), .46, .42, 1.0)

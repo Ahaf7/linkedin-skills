@@ -640,7 +640,7 @@ def strike(f, t0):
 
 breathe = lambda f: math.sin(2 * math.pi * f / 118)
 # in frames of the first timing; petrov_time.py turns them into frames of the reel
-CUTS = [("wide", 0, 57), ("crt", 57, 108), ("shoulder", 108, 139), ("hand", 139, 167), ("log", 167, 203), ("relay", 203, 234), ("map", 234, 272), ("macro", 272, 308), ("five", 308, 344),
+CUTS = [("wide", 0, 57), ("crt", 57, 108), ("shoulder", 108, 139), ("no", 139, 167), ("log", 167, 203), ("relay", 203, 234), ("map", 234, 272), ("macro", 272, 308), ("five", 308, 344),
         # the officer on duty: his post, his rank and name on the duty order; no launch button, a telephone
         ("slip", 344, 392), ("name", 392, 438), ("keys", 438, 494), ("phone2", 494, 538),
         # the alarm went up by itself; what will he report? The page is empty
@@ -680,9 +680,56 @@ def look_shoulder(f, F):
     return dict(gain=dict(alarm=.95 * p, cold=.42), move=(.012 - .026 * f / 31, .002 * breathe(f + 20), .02 + .05 * f / 31), focus=.80, ap=20, fg=(0, 1.3 * breathe(f + 25)), tube=phosphor(tube_alert, f + 40), tube_k=.7), 2.6
 
 
-def look_hand(f, F):
-    return dict(gain=dict(alarm=.62 * strike(F, -99), cold=.40, crt=.8), move=(.010 - .012 * f / 28, 0, .012 + .030 * f / 28), focus=.60, ap=15, keep=dict(fg=(0, 1, 0, .55)), fg=(1.2 * math.sin(f * .33), 1.6 * math.sin(f * .45) + 34 * ramp(f, 1, 17) - 9 * ramp(f, 19, 27)),
-                tube=phosphor(tube_alert, f + 51), tube_k=.8), 2.3
+NO = dict(x=90.0, tip=(-.0172, -.0022, .0006), a=(-.0174, -.0015), b=(.0184, .0019), ax=(.640, -.215, .738), lamp=(-.16, .17, .20))       # petrov_more.strike: the sheet's place, the stroke from a to b, how the pencil leans, the lamp
+
+
+def look_no(f, F):
+    """«No.» A pencil crosses out the word the screen and the wall are showing; then it leaves, and the crossed word stays."""
+    u = smooth(np.clip((f - 2.5) / 6.5, 0, 1))                        # one stroke, seven frames, as the word is spoken
+    out = np.clip((f - 10.5) / 6.5, 0, 1) ** 1.7                      # lifted and gone
+    A, B = np.array([NO["x"] + NO["a"][0], NO["a"][1], 0]), np.array([NO["x"] + NO["b"][0], NO["b"][1], 0])
+    bow = lambda t: np.array([0, .00055 * math.sin(3.0 * t + .3) + .00012 * math.sin(23 * t), 0])
+    tip = A + (B - A) * u + bow(u) + out * np.array([.050, .004, .030]) + np.array([0, 0, .0032 * (1 - min(1, max(0, f - .5) / 2)) ** 2])
+
+    def paint(v, sh):
+        h, w = v.shape[:2]
+        mid, px = np.array([w / 2, h / 2]), sh.size[1] / 1920
+        poly = lambda o, q, k=255: cv2.fillPoly(o, [np.round((q + mid) * 16).astype(np.int32).reshape(-1, 1, 2)], k, cv2.LINE_AA, 4)
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)                # the hooded lamp: a pool of light round the word
+        v[..., :3] *= (.10 + .90 * np.exp(-(((xx - w * .50) / (w * .62)) ** 2 + ((yy - h * .55) / (h * .27)) ** 2) ** 1.15))[..., None]
+        v[..., :3] *= (.035 + .965 * np.clip((yy / h - .245) / .19, 0, 1) ** 1.5)[..., None]      # the hood's edge: the spoken word stands in the dark above it
+        if u > 0:                                                     # graphite: broad, a little uneven, caught by the grain of the paper
+            t = np.linspace(0, u, 90)
+            c = np.stack([A + (B - A) * q + bow(q) for q in t])
+            wd = .00088 * (1 + .13 * np.sin(t * 19) + .07 * np.sin(t * 47 + 1)) * np.clip(t / .03 + .45, 0, 1) * np.clip((1 - t) / .05 + .35, 0, 1)
+            e = np.array([-(B - A)[1], (B - A)[0], 0]) / np.linalg.norm(B - A)
+            q, _ = project(sh, np.concatenate([c + e * wd[:, None], (c - e * wd[:, None])[::-1]]))
+            o = np.zeros((h, w), np.uint8)
+            poly(o, q)
+            g = np.random.default_rng(7).random((h // 2 + 1, w // 2 + 1)).astype(np.float32)
+            g = cv2.resize(cv2.GaussianBlur(g, (0, 0), 1.1 * px + .3), (w, h), interpolation=cv2.INTER_LINEAR)
+            g = np.clip(.5 + (g - g.mean()) / (g.std() + 1e-6) * .30, 0, 1)
+            k = cv2.GaussianBlur(o.astype(np.float32) / 255, (0, 0), .9 * px + .2) * (.90 + .10 * g)
+            v[..., :3] = v[..., :3] * (1 - .965 * k[..., None]) + .004 * k[..., None]
+        if out < 1:                                                   # the lamp's shadow of the pencil, sharp at the point, soft where the pencil is high
+            L, ax = np.array([NO["x"] + NO["lamp"][0], *NO["lamp"][1:]]), np.array(NO["ax"]) / np.linalg.norm(NO["ax"])
+            sh_ = np.zeros((h, w), np.float32)
+            for s0, s1, soft in ((.0, .020, 1.6), (.018, .045, 4.5), (.042, .10, 10)):
+                ss = np.linspace(s0, s1, 12)
+                r = np.interp(ss, (0, .004, .0172, .1), (.0003, .0010, .0037, .0037))
+                P3 = tip + ax * ss[:, None]
+                G = L + (P3 - L) * (L[2] / np.maximum(L[2] - P3[:, 2], .02))[:, None]
+                d = (G[-1] - G[0])[:2] / (np.linalg.norm((G[-1] - G[0])[:2]) + 1e-9)
+                e = np.array([-d[1], d[0], 0])
+                q, _ = project(sh, np.concatenate([G + e * r[:, None], (G - e * r[:, None])[::-1]]))
+                o = np.zeros((h, w), np.uint8)
+                poly(o, q)
+                sh_ = np.maximum(sh_, cv2.GaussianBlur(o.astype(np.float32) / 255, (0, 0), soft * px + .2))
+            v[..., :3] *= 1 - .62 * sh_[..., None]
+    a, b = project(_S["no"], np.array([np.array([NO["x"], 0, 0]) + NO["tip"], tip + np.array([0, 0, .0006])]))[0]
+    d = (b - a) / _S["no"].s
+    z = smooth(f / 27)
+    return dict(gain=dict(alarm=.13 * strike(F, -99), cold=.046), zref=.16, zoom=1.03 + .07 * z, pan=(.0, .0), move=(0, 0, 0), focus=.158, ap=1.1, fg=(float(d[0]), float(d[1])), paint=paint, shade=(.36, .55)), 1.45
 
 
 def look_log(f, F):

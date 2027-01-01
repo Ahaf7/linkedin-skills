@@ -401,6 +401,7 @@ for x, y in ((-.66, .45), (.74, .75)):
 CX, CZ = petrov_more.CX, 2.05
 CGL = petrov_more.clock(K, ART, light, RED, COLD)
 petrov_more.slip(K, ART, light, RED, COLD)
+NOX, NOPEN = petrov_more.NX, petrov_more.strike(K, ART, light, RED, COLD)
 TPAP, TUNIT, TLEN = petrov_more.tele(K, ART, light, RED, COLD)
 BLINE = petrov_more.board(K, ID, lamps, light, RED, COLD)
 RGL = petrov_more.radar(K, crtm, light, RED, COLD, GREEN)
@@ -447,7 +448,6 @@ SHOTS = {
     "wide": dict(cam=(.10, -2.30, 1.40), at=(-.02, 3.0, 1.62), lens=33.5, layers=[("bg", None), ("fg", OFFS)], hide=HAND + STS, uv=[glass1, *far_glass], groups=("alarm", "cold", "crt")),
     "crt": dict(cam=(.03, -1.02, .955), at=(.06, .60, 1.135), lens=35.5, layers=[("bg", None), ("fg", E1S + desk)], hide=HAND + STS + OFFS + PHS + HSS + SHS, tube_at=((.06, .03), -5), uv=[glass1], groups=("alarm", "cold", "crt")),
     "shoulder": dict(cam=(.36, -1.24, 1.30), at=(-.085, -.45, 1.165), lens=56, layers=[("bg", None), ("fg", OFFS)], hide=HAND + STS, uv=far_glass, groups=("alarm", "cold")),
-    "hand": dict(cam=(-.30, -.46, 1.03), at=(.055, .10, .915), lens=49, layers=[("bg", None), ("fg", HAND)], hide=STS + OFFS, uv=[glass1, *far_glass], groups=("alarm", "cold", "crt")),
     "log": dict(cam=(.155, -.505, .985), at=(.094, -.205, .800), lens=60, layers=[("bg", None)], hide=HAND + OFFS, uv=[], groups=("alarm", "cold"), stamp=8),
     "relay": dict(cam=(-2.66, -.12, 1.30), at=(-3.09, .53, 1.19), lens=42, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[], groups=("alarm", "cold"), ids=True),
     "map": dict(cam=(-.03, -.63, 1.12), at=(.395, .00, .985), lens=51, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[glass1], groups=("alarm", "cold", "crt")),
@@ -469,6 +469,8 @@ SHOTS = {
     "sign": dict(cam=(-1.86, 4.72, 1.72), at=(-.55, 5.72, 2.44), lens=33, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[], groups=("alarm", "cold")),
     "walls": dict(cam=(-2.02, 4.66, 1.30), at=(-.42, 5.93, 1.43), lens=37, layers=[("bg", None)], hide=HAND + STS + OFFS + CREW, uv=[], groups=("alarm", "cold")),
     "glass": dict(cam=(.170, -.360, .900), at=(.368, .00, 1.000), lens=37, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[glass1], groups=("alarm", "cold", "crt")),
+    # he said no: the word from the printer's sheet, and a pencil that crosses it out
+    "no": dict(cam=(NOX + .002, -.092, .128), at=(NOX + .002, .0035, 0), lens=56, layers=[("bg", None), ("fg", NOPEN)], hide=[], uv=[], groups=("alarm", "cold")),
     "chair": dict(cam=(.46, -2.34, 1.52), at=(.09, -.10, .87), lens=31, layers=[("bg", None)], hide=HAND + STS + OFFS + PHS + HSS, show=kids(CHAIR), uv=[glass1, *far_glass], groups=("alarm", "cold", "crt")),
     "macro": dict(cam=(.238, -.335, 1.02), at=(.376, .00, 1.005), lens=60, layers=[("bg", None)], hide=HAND + STS + OFFS, uv=[glass1], groups=("alarm", "cold", "crt")),
 }

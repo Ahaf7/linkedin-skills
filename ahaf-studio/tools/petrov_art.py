@@ -134,6 +134,25 @@ def tele(rows=15, w=2160, h=76):
     Image.fromarray(255 - out.reshape(-1, w)).save(OUT / "tele.png")
 
 
+def strike(w=3360, h=3200):
+    """The printer's sheet from close: groups of figures (texture, not a claim) and the word that is on the wall. film.py crosses it out."""
+    r, f = np.random.default_rng(91), font("PTM55FT.ttf", 92)
+    p = np.ones((h, w, 3), np.float32) * np.array([.80, .765, .665])
+    p *= (.90 + .10 * noise(w, h, 300, 92) + .05 * noise(w, h, 7, 93) + .045 * noise(w, h, 2, 94))[..., None]
+    k = Image.new("L", (w, h), 0)
+    for i in range(-15, 16):
+        y = h / 2 + 104 * i
+        if i == 0:
+            for _ in range(3):                                        # struck three times over: a heading of the machine
+                typed(k, "СТАРТ", w / 2 - 2 * 112, y, font("PTM55FT.ttf", 176), r, 112, 255)
+        elif abs(i) > 1:
+            typed(k, " ".join("".join(str(x) for x in r.integers(0, 10, 5)) for _ in range(9)), w / 2 - 26.5 * 56, y, f, r, 56, 250)
+    T_ = np.asarray(k.filter(ImageFilter.GaussianBlur(1.5)), np.float32) / 255 * np.clip(.60 + .70 * noise(w, h, 6, 95), 0, 1.1)
+    p *= 1 - np.clip(T_, 0, 1)[..., None] * np.array([.93, .93, .86])
+    np.save(OUT / "strike.npy", (np.clip(p, 0, 1)[::-1] ** 2.2).astype(np.float16))
+    np.save(OUT / "strike_h.npy", np.clip(.6 - .45 * np.clip(T_, 0, 1) + .20 * noise(w, h, 3, 96), 0, 1)[::-1].astype(np.float16))
+
+
 def sheet(w=2100, h=2970):
     p = np.ones((h, w, 3), np.float32) * np.array([.80, .755, .655])
     p *= (.90 + .10 * noise(w, h, 260, 7) + .05 * noise(w, h, 5, 8) + .03 * noise(w, h, 2, 9))[..., None]
@@ -251,5 +270,5 @@ def maps(w=2600, h=900):
 if __name__ == "__main__":
     F, OUT = Path(sys.argv[1]), Path(sys.argv[2])
     OUT.mkdir(parents=True, exist_ok=True)
-    for f in sys.argv[3].split(",") if len(sys.argv) > 3 else ("start", "sheet", "maps", "clock", "slip", "tele"):
+    for f in sys.argv[3].split(",") if len(sys.argv) > 3 else ("start", "sheet", "maps", "clock", "slip", "tele", "strike"):
         globals()[f]()

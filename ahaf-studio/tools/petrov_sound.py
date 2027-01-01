@@ -194,6 +194,8 @@ mix[:N] += shift(r2, 57) * curve([(0, -60), (57, -60), (66, 0), (98, 0), (106, -
 mix[:N] += shift(r1, 241) * curve([(0, -60), (241, -60), (246, -2), (271, -3), (272, 0), (306, 0), (310, 0), (332, 2), (344, 8), (346, -40), (362, -80)]) * (1 - .40 * duck)
 for f, g in ((112, -24), (127, -19), (161, -16)):                     # nobody speaks: the wall clock does
     put(tick, f, g, .30, .25)
+x = flt(load("page", .10, .30), 1500, 9000)[:at(7.5)]                 # «no»: a pencil crosses the word out, one stroke of graphite on paper
+put(x * (np.sin(np.pi * np.linspace(0, 1, len(x)) ** .8) ** .7)[:, None].astype(np.float32), 141.2, -12, .04, -.05)
 for n, f in enumerate((60, 66, 71, 79, 84, 92, 97)):                  # lines of figures arrive on the display in front of us
     put(flt(rel1 if n % 2 else rel2, 500, 5200), f, -22 - 4 * rng.random(), .15, .1)
 put(load("stamp", .44, .75), 166.2, -4.5, .05, -.05)                  # we hear the stamp a frame before we see it

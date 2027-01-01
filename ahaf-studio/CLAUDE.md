@@ -78,6 +78,8 @@ efficiency always. Every scene earns its place; every extra cost must buy someth
   Style approved from the opening and end («حلو», 2026-12-31). Pipeline, for a filmed place without footage: `three-d/petrov_film.py` renders
   each camera once as layers x light groups (~5 min each), `tools/film.py` moves camera, focus, lamps and screens over them (~0.45 s/frame;
   `--still f,f` gives a review sheet), `tools/petrov_sound.py` mixes, Remotion `PetrovReel` adds text and identity (`film_reel.json`).
+- **No static hand hovering over an object (founder, 2027-01-01, EP.005 «لا»):** a decision is shown by an action that changes something in the
+  picture. There a pencil crosses the word out (`look_no` in `tools/film.py`, `strike` in `petrov_more.py`). EP.005 v7 is the approved version.
 - **Repair round, founder 2026-12-31 (EP.005 v4), rules for every reel:** 1080x1920 at 30 fps; 50-55 s with the closing inside; the closing takes 3 s at
   most (question, channel image, slogan, handle, nothing else; **EP.005 v5, founder 2027-01-01: the ending is to be complete**, so the full official
   slogan is spoken and written there and the follow mark's + turns into ✓ after it, 7.8 s, 58.2 s in all: never cut the slogan to its first half or drop the mark); a clock on screen sounds like a real clock; no view is shown again unless it brings new information (his back twice, the
