@@ -27,6 +27,11 @@ def preflight(name, fmt=None) -> list[tuple[str, str]]:
     issues: list[tuple[str, str]] = []
     add = lambda lvl, msg: issues.append((lvl, msg))
 
+    for key in ("ar_font", "title_font"):
+        if "ruqaa" in str(st.get(key, "")).lower():
+            add("error", f"{key} {st[key]}: Ruq'ah is not used (owner, 2027-01-02); remove it, the title then uses {st['ar_font']}"
+                if key == "title_font" else f"ar_font {st[key]}: Ruq'ah is not used (owner, 2027-01-02)")
+
     for i, q in enumerate(raw.get("cues", [])):
         ar = q.get("ar", "")
         if AR_DIACRITICS.search(ar) and not q.get("keep_tashkeel"):
