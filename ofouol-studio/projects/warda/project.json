@@ -1,0 +1,848 @@
+{
+ "theme": "copper",
+ "formats": [
+  "9x16"
+ ],
+ "style": {
+  "text": {
+   "color": "#F2E9DC",
+   "dark": "#2A1F1C",
+   "color_grad": [
+    "#FFFBF4",
+    "#F2E9DC",
+    "#D9C2B0",
+    "#E7D3D6"
+   ],
+   "title_font": "ArefRuqaa-Regular"
+  },
+  "grade": "gold_warm",
+  "grain": 7
+ },
+ "title": {
+  "ar": "وردة في حياته",
+  "en": "Say It Now",
+  "dur": 2.4
+ },
+ "audio": {
+  "ambience": [
+   "wd_amb"
+  ],
+  "ambience_open_db": -14,
+  "true_peak": -2.3,
+  "transition_sounds": {
+   "default": [
+    "wd_swish",
+    "wd_airy"
+   ],
+   "cut": [
+    "wd_swish",
+    "wd_airy"
+   ],
+   "title": [
+    "wd_whoosh"
+   ]
+  },
+  "cut_talk_db": -10
+ },
+ "meta": {
+  "title": "وردة في حياته",
+  "title_en": "Say It Now",
+  "category": "poetry",
+  "slug": "warda",
+  "date": "2027-01-02",
+  "hashtags": [
+   "#شعر",
+   "#شعر_فصيح",
+   "#أدب_عربي",
+   "#قصيدة",
+   "#أفول"
+  ],
+  "research": {
+   "summary": "Classical Arabic poetry: tell people their worth while they live. Walter Green recalls the tributes at Tim Russert's funeral that the man would never hear; Hamoud Al-Sahoud recites Elia Abu Madi's elegy for his friend Yaqub, then the verse attributed to Abid ibn al-Abras; Green: why do we wait, wake up, let that person know; Al-Sahoud closes with the rose given in life (he credits it to Gibran; no primary source found).",
+   "references": [
+    "https://podcasts.apple.com/sa/podcast/id1776829290?i=1000692496728",
+    "https://podcasts.apple.com/us/podcast/id1449052965?i=1000629888132"
+   ]
+  }
+ },
+ "voice": [
+  {
+   "id": "grn1",
+   "src": "media/grn1.wav",
+   "in": 0,
+   "out": 5.81,
+   "gap": 0,
+   "speaker": "Walter Green",
+   "lang": "en",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 50
+  },
+  {
+   "id": "sah1",
+   "src": "media/sah1.wav",
+   "in": 0,
+   "out": 5.42,
+   "gap": 0.5,
+   "speaker": "حمود الصاهود",
+   "lang": "ar",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 60
+  },
+  {
+   "id": "sah2",
+   "src": "media/sah2.wav",
+   "in": 0,
+   "out": 5.84,
+   "gap": 0.45,
+   "speaker": "حمود الصاهود",
+   "lang": "ar",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 90
+  },
+  {
+   "id": "sah3",
+   "src": "media/sah3.wav",
+   "in": 0,
+   "out": 3.97,
+   "gap": 0.4,
+   "speaker": "حمود الصاهود",
+   "lang": "ar",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 60
+  },
+  {
+   "id": "grn2",
+   "src": "media/grn2.wav",
+   "in": 0,
+   "out": 2.35,
+   "gap": 0.35,
+   "speaker": "Walter Green",
+   "lang": "en",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 30
+  },
+  {
+   "id": "sah4",
+   "src": "media/sah4.wav",
+   "in": 0,
+   "out": 4.98,
+   "gap": 0.45,
+   "speaker": "حمود الصاهود",
+   "lang": "ar",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 80
+  },
+  {
+   "id": "grn3",
+   "src": "media/grn3.wav",
+   "in": 0,
+   "out": 4.16,
+   "gap": 0.45,
+   "speaker": "Walter Green",
+   "lang": "en",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 70
+  },
+  {
+   "id": "sah5",
+   "src": "media/sah5.wav",
+   "in": 0,
+   "out": 4.725,
+   "gap": 0.55,
+   "speaker": "حمود الصاهود",
+   "lang": "ar",
+   "gain_db": 0,
+   "fade_in_ms": 8,
+   "fade_out_ms": 40
+  }
+ ],
+ "cues": [
+  {
+   "ar": "كان الثناء عليه يفوق الوصف",
+   "en": "The tributes paid to him were unbelievable.",
+   "voice": "grn1",
+   "at": [
+    0.021,
+    2.26
+   ]
+  },
+  {
+   "ar": "فقلت في نفسي: يا للعجب",
+   "en": "And I thought, wow,",
+   "voice": "grn1",
+   "at": [
+    2.331,
+    4.18
+   ]
+  },
+  {
+   "ar": "لن يسمع منه كلمة واحدة",
+   "en": "he’s not going to hear a word of it.",
+   "voice": "grn1",
+   "at": [
+    4.271,
+    5.79
+   ]
+  },
+  {
+   "ar": "هَجَروا الكلامَ إلى الدموعِ",
+   "en": "They gave up words for tears,",
+   "voice": "sah1",
+   "at": [
+    0.051,
+    2.16
+   ],
+   "keep_tashkeel": true
+  },
+  {
+   "ar": "لأنهم وَجَدوا البلاغةَ كلَّها في الأدمُعِ",
+   "en": "for in tears they found all eloquence.",
+   "voice": "sah1",
+   "at": [
+    2.181,
+    5.38
+   ],
+   "keep_tashkeel": true
+  },
+  {
+   "ar": "عَرَفوا مكانَكَ بعدما فارَقتَهم",
+   "en": "They knew your worth once you had left them.",
+   "voice": "sah2",
+   "at": [
+    0.041,
+    2.83
+   ],
+   "keep_tashkeel": true
+  },
+  {
+   "ar": "يا ليتَهم عَرَفوهُ قبلَ المَصرَعِ",
+   "en": "If only they had known it before your death.",
+   "voice": "sah2",
+   "at": [
+    2.901,
+    5.79
+   ],
+   "keep_tashkeel": true
+  },
+  {
+   "ar": "هنا الغبنة أنك ما تعرف مكان الشخص",
+   "en": "The real loss: not knowing a person’s worth",
+   "voice": "sah3",
+   "at": [
+    0.021,
+    2.77
+   ]
+  },
+  {
+   "ar": "إلا بعد ذهابه",
+   "en": "until they are gone.",
+   "voice": "sah3",
+   "at": [
+    2.791,
+    3.94
+   ]
+  },
+  {
+   "ar": "لماذا نفعل ذلك؟ لماذا ننتظر؟",
+   "en": "Why do we do that? Why do we wait?",
+   "voice": "grn2",
+   "at": [
+    0.041,
+    2.33
+   ]
+  },
+  {
+   "ar": "لا أُلفِيَنَّكَ بعدَ الموتِ تَندُبُني",
+   "en": "Let me not find you mourning me in death,",
+   "voice": "sah4",
+   "at": [
+    0.031,
+    2.8
+   ],
+   "keep_tashkeel": true
+  },
+  {
+   "ar": "وفي حياتيَ ما زَوَّدتَني زادي",
+   "en": "when in my life you gave me nothing.",
+   "voice": "sah4",
+   "at": [
+    2.871,
+    4.95
+   ],
+   "keep_tashkeel": true
+  },
+  {
+   "ar": "استيقظ",
+   "en": "Wake up,",
+   "voice": "grn3",
+   "at": [
+    0.021,
+    1.01
+   ]
+  },
+  {
+   "ar": "وأخبر ذلك الشخص",
+   "en": "let that person know:",
+   "voice": "grn3",
+   "at": [
+    1.111,
+    2.69
+   ]
+  },
+  {
+   "ar": "ما زلت أذكر ما قلته لي",
+   "en": "I remember what you said.",
+   "voice": "grn3",
+   "at": [
+    2.711,
+    4.11
+   ]
+  },
+  {
+   "ar": "وردة تهديها لشخص في حياته",
+   "en": "A rose you give someone in their lifetime",
+   "voice": "sah5",
+   "at": [
+    0.021,
+    2.45
+   ]
+  },
+  {
+   "ar": "أفضل من باقة ترميها على قبره",
+   "en": "is better than a bouquet thrown on their grave.",
+   "voice": "sah5",
+   "at": [
+    2.881,
+    4.7
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "src": "mixkit:5207",
+   "sfx": [
+    {
+     "name": "wd_petal",
+     "db": -9
+    }
+   ],
+   "in": 3.0,
+   "gain": 0.5,
+   "x": 0.326,
+   "zoom": 1.42,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:1"
+  },
+  {
+   "src": "mixkit:41288",
+   "sfx": [
+    {
+     "name": "wd_sigh",
+     "db": -11
+    }
+   ],
+   "in": 0.3,
+   "gain": 0.4,
+   "x": 0.001,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:2"
+  },
+  {
+   "src": "mixkit:3110",
+   "sfx": [
+    {
+     "name": "wd_room",
+     "db": -10
+    }
+   ],
+   "in": 5.0,
+   "gain": 0.38,
+   "x": 0.521,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:3"
+  },
+  {
+   "src": "mixkit:4632",
+   "sfx": [
+    {
+     "name": "wd_hall",
+     "db": -10
+    }
+   ],
+   "in": 0.3,
+   "gain": 0.95,
+   "x": 0.181,
+   "zoom": 1.2,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     1,
+     1
+    ]
+   },
+   "until": "cue:4"
+  },
+  {
+   "src": "mixkit:44697",
+   "sfx": [
+    {
+     "name": "wd_rain",
+     "db": -13
+    }
+   ],
+   "in": 6.2,
+   "gain": 1.1,
+   "x": -0.035,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:5"
+  },
+  {
+   "src": "mixkit:1914",
+   "sfx": [
+    {
+     "name": "wd_wave",
+     "db": -12
+    }
+   ],
+   "in": 1.5,
+   "gain": 0.8,
+   "x": 0.931,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:6"
+  },
+  {
+   "src": "mixkit:2641",
+   "sfx": [
+    {
+     "name": "wd_crickets",
+     "db": -13
+    }
+   ],
+   "in": 5.2,
+   "gain": 0.48,
+   "x": 0.463,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:7"
+  },
+  {
+   "src": "mixkit:808",
+   "sfx": [
+    {
+     "name": "wd_cup",
+     "db": -12
+    }
+   ],
+   "in": 1.0,
+   "gain": 0.9,
+   "x": -0.005,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:8"
+  },
+  {
+   "src": "mixkit:2181",
+   "sfx": [
+    {
+     "name": "wd_pines",
+     "db": -13
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.95,
+   "x": 0.375,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:9"
+  },
+  {
+   "src": "mixkit:40671",
+   "sfx": [
+    {
+     "name": "wd_train",
+     "db": -12
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.48,
+   "x": 0.001,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:10"
+  },
+  {
+   "src": "mixkit:1248",
+   "sfx": [
+    {
+     "name": "wd_fall",
+     "db": -12
+    }
+   ],
+   "in": 3.5,
+   "gain": 0.85,
+   "x": -0.079,
+   "zoom": 1.4,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     -1,
+     -1
+    ]
+   },
+   "until": "cue:11"
+  },
+  {
+   "src": "mixkit:248",
+   "sfx": [
+    {
+     "name": "wd_city",
+     "db": -13
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.62,
+   "x": -0.649,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:12"
+  },
+  {
+   "src": "mixkit:2464",
+   "sfx": [
+    {
+     "name": "wd_birds",
+     "db": -12
+    }
+   ],
+   "in": 0,
+   "gain": 0.7,
+   "x": 0.053,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:13"
+  },
+  {
+   "src": "mixkit:307",
+   "sfx": [
+    {
+     "name": "wd_pen",
+     "db": -8
+    }
+   ],
+   "in": 3.0,
+   "gain": 0.5,
+   "x": 0.506,
+   "zoom": 1.4,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     -1,
+     -1
+    ]
+   },
+   "until": "cue:14"
+  },
+  {
+   "src": "mixkit:347",
+   "sfx": [
+    {
+     "name": "wd_buzz",
+     "db": -12
+    }
+   ],
+   "in": 2.5,
+   "gain": 0.31,
+   "x": 0.463,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:15"
+  },
+  {
+   "src": "mixkit:40294",
+   "sfx": [
+    {
+     "name": "wd_bees",
+     "db": -13
+    }
+   ],
+   "in": 2.0,
+   "gain": 0.36,
+   "x": -0.035,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "cue:16"
+  },
+  {
+   "src": "mixkit:5189",
+   "sfx": [
+    {
+     "name": "wd_grass",
+     "db": -13
+    }
+   ],
+   "in": 6.0,
+   "gain": 0.3,
+   "x": -0.298,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   },
+   "until": "title"
+  },
+  {
+   "src": "mixkit:2219",
+   "sfx": [
+    {
+     "name": "wd_fog",
+     "db": -14
+    }
+   ],
+   "in": 0.5,
+   "gain": 0.5,
+   "x": -0.005,
+   "zoom": 1,
+   "motion": {
+    "zoom": [
+     1,
+     1
+    ],
+    "x": [
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "sources": [
+  {
+   "program": "بودكاست مع الصاهود",
+   "title": "نافذة على الأدب الحديث",
+   "speaker": "حمود الصاهود",
+   "handles": [
+    "huomod6"
+   ]
+  },
+  {
+   "program": "3 Things with Ric Elias",
+   "title": "Say It Now (Walter Green)",
+   "speaker": "Walter Green",
+   "handles": []
+  }
+ ]
+}
